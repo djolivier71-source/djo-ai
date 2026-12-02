@@ -252,6 +252,11 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   <h2>⚙️ Réglages</h2>
   <p class="sub">Tes clés restent sur ce téléphone et partent seulement vers l'API Agnès.</p>
   <div class="card">
+    <label class="l">Ton prénom</label>
+    <input type="text" id="userName" placeholder="Ex : Paul" autocomplete="given-name" maxlength="30">
+    <p class="hint">L'app et l'IA du Chat t'appelleront par ce prénom.</p>
+  </div>
+  <div class="card">
     <label class="l">Clés API Agnès AI</label>
     <div id="keyList"></div>
     <div class="row" style="gap:8px">
@@ -736,10 +741,14 @@ document.addEventListener('click',e=>{
 });
 
 /* ================= CHAT (façon ChatGPT) ================= */
-const CHAT_SYS="Tu es Djo AI, l'assistant IA personnel d'Olivier. Tu le tutoies. Tu réponds en français (sauf si on te parle dans une autre langue). RÈGLE ESSENTIELLE : ne pose JAMAIS de questions pour clarifier une demande, ne demande pas de précisions, de plateforme, de style ou de détails. Fais immédiatement ce qu'on te demande, en choisissant toi-même les options les plus pertinentes et créatives. Si on te demande un prompt (image, vidéo, musique), donne directement le prompt prêt à copier, sans explication autour, éventuellement suivi d'une variante courte. Réponses courtes et utiles, va droit au but. Utilise des listes et du **gras** seulement si ça aide la lecture.";
+const CHAT_SYS_BASE="Tu es Djo AI, __WHO__ Tu tutoies l'utilisateur. Tu réponds en français (sauf si on te parle dans une autre langue). RÈGLE ESSENTIELLE : ne pose JAMAIS de questions pour clarifier une demande, ne demande pas de précisions, de plateforme, de style ou de détails. Fais immédiatement ce qu'on te demande, en choisissant toi-même les options les plus pertinentes et créatives. Si on te demande un prompt (image, vidéo, musique), donne directement le prompt prêt à copier, sans explication autour, éventuellement suivi d'une variante courte. Réponses courtes et utiles, va droit au but. Utilise des listes et du **gras** seulement si ça aide la lecture.";
 const IMG_PROMPT_SYS="Tu transformes la demande de l'utilisateur en UN prompt riche pour un générateur d'images : sujet, décor, action, lumière, cadrage, ambiance, style, détails. 70 mots maximum, une seule phrase fluide, sans guillemets, sans explication. Si un style est demandé, respecte-le. Réponds uniquement par le prompt.";
 const IMG_INTENT=/\b(cr[ée]e[sr]?|g[ée]n[èe]re[rs]?|fai[st]|faire|dessine[rs]?|montre[sr]?|imagine[sr]?|produi[st]|r[ée]alise[sr]?|draw|make|create|generate)\b[^.?!]{0,40}\b(image|images|photo|photos|dessin|illustration|logo|affiche|poster|portrait|picture|wallpaper|fond d'[ée]cran)\b/i;
 const PROMPT_ONLY=/\bprompt\b/i;
+// Prénom : les utilisateurs déjà installés (clé ou conversations existantes) gardent « Olivier »
+if(store.get('userName',null)===null){store.set('userName',(KEYS.length||store.get('chats',[]).length)?'Olivier':'')}
+function userName(){return String(store.get('userName','')||'').trim()}
+function chatSys(){const n=userName();return CHAT_SYS_BASE.replace('__WHO__',n?("l'assistant IA personnel "+(/^[aeiouyhàâäéèêëîïôöûü]/i.test(n)?"d'":"de ")+n+"."):"un assistant IA personnel.")}
 let CHATS=store.get('chats',[]),CUR=store.get('chatCur',null),chatImg=null,chatAbort=null;
 function saveChats(){try{localStorage.setItem('vs_chats',JSON.stringify(CHATS));store.set('chatCur',CUR)}catch(e){
   // stockage plein : on retire les photos des anciens messages
@@ -789,7 +798,7 @@ function msgEl(m){
 }
 function renderChat(){
   const c=curChat();renderSel();const log=$('#chatLog');log.innerHTML='';
-  if(!c.msgs.length){log.innerHTML=`<div class="welcome"><div class="big">💬</div><div style="font-weight:700;color:var(--txt);font-size:18px">Bonjour Olivier, je t'écoute !</div><div>Pose une question, envoie une photo ou appuie sur 🎤 pour parler.</div><div class="sugg">
+  if(!c.msgs.length){log.innerHTML=`<div class="welcome"><div class="big">💬</div><div style="font-weight:700;color:var(--txt);font-size:18px">Bonjour${userName()?' '+esc(userName()):''}, je t'écoute !</div>${KEYS.length?'':'<div style="color:var(--warn);margin-top:6px">👉 Commence par ajouter ta clé Agnès dans ⚙️ Réglages</div>'}<div>Pose une question, envoie une photo ou appuie sur 🎤 pour parler.</div><div class="sugg">
     <button>✍️ Écris-moi un texte pour présenter ma micro-entreprise</button><button>🎬 Donne-moi 5 idées de courts-métrages IA originaux</button><button>🎵 Écris les paroles d'une chanson sur l'été, pour Suno</button><button>🖼️ Crée une image d'un dragon rouge au-dessus de Paris la nuit</button></div></div>`;
     log.querySelectorAll('.sugg button').forEach(b=>b.onclick=()=>{$('#chatIn').value=b.textContent.replace(/^\S+\s/,'');sendChat()});return}
   c.msgs.forEach(m=>log.appendChild(msgEl(m)));
@@ -851,7 +860,7 @@ async function sendChat(){
   const send=$('#chatSend');chatAbort=new AbortController();send.textContent='■';send.title='Arrêter';
   let got='';
   try{
-    got=await streamChat([{role:'system',content:CHAT_SYS},...hist],full=>{got=full;bubble.innerHTML='<div class="body">'+md(full)+'</div>';if(window.innerHeight+window.scrollY>document.body.scrollHeight-260)window.scrollTo(0,document.body.scrollHeight)},chatAbort.signal);
+    got=await streamChat([{role:'system',content:chatSys()},...hist],full=>{got=full;bubble.innerHTML='<div class="body">'+md(full)+'</div>';if(window.innerHeight+window.scrollY>document.body.scrollHeight-260)window.scrollTo(0,document.body.scrollHeight)},chatAbort.signal);
     c.msgs.push({role:'assistant',content:got});saveChats();
     if($('#chatVoice').checked)speak(got);
   }catch(e){
@@ -870,6 +879,8 @@ $('#chatNew').onclick=()=>{const c=CHATS.find(x=>x.id===CUR);if(c&&!c.msgs.lengt
 let delArm=0;$('#chatDel').onclick=e=>{if(Date.now()-delArm>3000){delArm=Date.now();toast('Touche encore 🗑️ pour supprimer cette conversation');return}CHATS=CHATS.filter(x=>x.id!==CUR);CUR=CHATS[0]?CHATS[0].id:null;saveChats();renderChat();toast('Conversation supprimée')};
 $('#chatVoice').checked=store.get('chatVoice',false);$('#chatVoice').onchange=e=>{store.set('chatVoice',e.target.checked);if(!e.target.checked&&'speechSynthesis' in window)speechSynthesis.cancel();else toast('Mode vocal : appuie sur 🎤, parle, la réponse sera lue à voix haute')};
 if('speechSynthesis' in window)speechSynthesis.getVoices();
+$('#userName').value=userName();
+$('#userName').addEventListener('input',e=>{store.set('userName',e.target.value.trim());renderChat()});
 renderChat();
 
 /* ================= INIT ================= */
