@@ -1,7 +1,7 @@
 /* Djo AI 2.0 — application web installable (PWA), 100 % côté navigateur.
    Aucune clé API n'est écrite dans ce fichier : l'utilisateur saisit la sienne dans Réglages.
-   Sources des modèles : catalogue officiel github.com/AgnesAI-Labs/AgnesAI-Models (2026-07-30)
-   et pages officielles wiki.agnes-ai.com (Agnes Video 2.5 / 2.5 Flash / 3.0 Preview, Agnes Image 2.5 Flash). */
+   Sources des modèles : documentation officielle wiki.agnes-ai.com (llms-full.txt, vérifiée le 21/12/2026) :
+   Agnes 3.0 Flash, Agnes Image 2.5 Flash, Agnes Video 2.5 / 2.5 Flash / 3.0 Preview, page Tarifs. */
 "use strict";
 const APP_VERSION='2.0.0';
 
@@ -9,12 +9,12 @@ const APP_VERSION='2.0.0';
 const API='https://apihub.agnes-ai.com/v1';
 const POLL='https://apihub.agnes-ai.com/agnesapi';
 
-// Modèles de conversation (documentés : agnes-2.5-flash, agnes-2.0-flash, agnes-1.5-flash)
+// Modèles de conversation. auto:true = utilisable en secours automatique (gratuit ou très peu cher).
 const TXT_MODELS=[
-  {id:'agnes-2.5-flash',label:'Agnes 2.5 Flash (recommandé)'},
-  {id:'agnes-2.0-flash',label:'Agnes 2.0 Flash'},
-  {id:'agnes-1.5-flash',label:'Agnes 1.5 Flash (le plus rapide)'},
-  {id:'agnes-3.0-flash',label:'Agnes 3.0 Flash (absent du catalogue officiel, à confirmer)',unconfirmed:true}
+  {id:'agnes-3.0-flash',label:'Agnes 3.0 Flash (recommandé, gratuit actuellement)',auto:true},
+  {id:'agnes-3.0-pro',label:'Agnes 3.0 Pro (payant au jeton)'},
+  {id:'agnes-2.5-pro',label:'Agnes 2.5 Pro (payant au jeton)'},
+  {id:'agnes-2.5-flash',label:'Agnes 2.5 Flash (ancien, retiré de la doc actuelle)',auto:true,legacy:true}
 ];
 // Modèles d'image
 const IMG_MODELS=[
@@ -32,22 +32,22 @@ const IMG_REF_MAX=4,IMG_REF_FREE=3,IMG_REF_PRICE=0.003;
 // price = tarif public en $ par seconde de vidéo produite (peut être offert selon ton compte/ta formule).
 const VIDEO_MODELS={
   'agnes-video-v2.0':{
-    name:'Standard',desc:'agnes-video-v2.0 · texte ou image → vidéo',
+    name:'Ancien modèle v2.0',desc:'agnes-video-v2.0 · retiré de la documentation actuelle',
     kind:'v2',i2v:true,last:false,
     ratios:[['9:16','📱 Vertical'],['16:9','🖥️ Horizontal'],['1:1','⬜ Carré']],
     // num_frames documentés (règle 8n+1), 24 images/s
     durations:[[3,81],[5,121],[7,161],[10,241]],defDur:5,
     res:{'480p':{'9:16':[480,832],'16:9':[832,480],'1:1':[640,640]},'720p':{'9:16':[704,1280],'16:9':[1280,704],'1:1':[960,960]}},
     resList:['480p','720p'],defRes:'480p',
-    price:()=>0.005,priceNote:'Tarif indicatif non confirmé ; souvent inclus dans le quota gratuit.'
+    price:()=>0.005,legacy:true,priceNote:'⚠️ Ce modèle n\'apparaît plus dans la documentation officielle actuelle d\'Agnès : il peut cesser de fonctionner. Tarif indicatif non confirmé.'
   },
   'agnes-video-2.5-flash':{
-    name:'Rapide 720p',desc:'agnes-video-2.5-flash · texte ou image → vidéo',
+    name:'Rapide 720p',desc:'agnes-video-2.5-flash · texte ou image → vidéo · gratuit actuellement',
     kind:'v25',i2v:true,last:true,
     ratios:[['9:16','📱 Vertical'],['16:9','🖥️ Horizontal'],['1:1','⬜ Carré'],['3:4','3:4'],['4:3','4:3'],['21:9','21:9']],
     durations:[[4],[5],[6],[8],[10],[12]],defDur:5,
     resList:['720P'],defRes:'720P',
-    price:()=>0.025
+    price:()=>0.025,trial:()=>0,priceNote:'Offre d\'essai Agnès : 0 $ par seconde pour une durée limitée (tarif public 0,025 $/s).'
   },
   'agnes-video-2.5':{
     name:'Haute qualité',desc:'agnes-video-2.5 · texte ou image → vidéo, jusqu\'à 2K',
@@ -63,10 +63,13 @@ const VIDEO_MODELS={
     ratios:[['16:9','🖥️ Horizontal'],['9:16','📱 Vertical'],['1:1','⬜ Carré']],
     durations:[[5],[10],[15]],defDur:5,
     resList:['1080P'],defRes:'1080P',
-    price:()=>0.08,priceNote:'Modèle en aperçu : seuls le format 16:9 et la durée 5 s figurent dans l\'exemple officiel.'
+    price:()=>0.08,priceNote:'Modèle en aperçu, accès prioritaire via l\'Agent Plan. La doc ne donne que l\'exemple 16:9 / 5 s : les autres durées et formats sont à confirmer. La création peut être longue.'
   }
 };
-const VIDEO_ORDER=['agnes-video-v2.0','agnes-video-2.5-flash','agnes-video-2.5','agnes-video-3.0-preview'];
+const VIDEO_ORDER=['agnes-video-2.5-flash','agnes-video-2.5','agnes-video-3.0-preview','agnes-video-v2.0'];
+// Prix actuel (offre d'essai) si différent du tarif public
+const vidNowPrice=(m,res)=>m.trial?m.trial(res):m.price(res);
+const IMG_TRIAL_FREE=true; // page Tarifs : toutes les images sont actuellement à 0 $
 
 /* ================= OUTILS ================= */
 const $=s=>document.querySelector(s);
@@ -154,7 +157,7 @@ async function apiOnce(path,body,key,signal){
   if(!r.ok){const m=(d.error&&(d.error.message||d.error))||d.message||d.detail||d.raw||'';const raw=typeof m==='string'?m:JSON.stringify(m);log('HTTP',r.status,path,raw.slice(0,300));throw new ApiError(friendly(r.status,raw),r.status,raw)}
   return d;
 }
-function chatModelOrder(){const pref=store.get('chatModel','agnes-2.5-flash');const ids=TXT_MODELS.filter(m=>!m.unconfirmed).map(m=>m.id);return [pref,...ids.filter(i=>i!==pref)]}
+function chatModelOrder(){let pref=store.get('chatModel','agnes-3.0-flash');if(!TXT_MODELS.find(m=>m.id===pref))pref='agnes-3.0-flash';const ids=TXT_MODELS.filter(m=>m.auto).map(m=>m.id);return [pref,...ids.filter(i=>i!==pref)]}
 // Texte uniquement (coût négligeable) : on peut essayer un autre modèle si le premier ne répond pas.
 async function chat(system,user,{temperature=.8,max_tokens=1200}={}){
   let lastErr;
@@ -195,6 +198,8 @@ function blobToDataURL(b){return new Promise(r=>{const f=new FileReader();f.onlo
 async function save(type,src,prompt,extra={}){
   const blob=src instanceof Blob?src:await toBlob(src);
   const it={id:Date.now()+'_'+Math.random().toString(36).slice(2,7),type,prompt,created:Date.now(),blob:blob||null,url:blob?null:src,...extra};
+  // Adresse publique d'origine (utile pour animer l'image avec les modèles vidéo 2.5)
+  if(typeof src==='string'&&/^https:/.test(src))it.srcUrl=src;
   try{await dbPut(it)}catch(e){log('Galerie',e.message);toast('Stockage plein : la création n\'a pas pu être gardée dans la Galerie. Télécharge-la.',1)}
   return it;
 }
@@ -224,8 +229,8 @@ function setExpert(on){document.body.classList.toggle('expert',!!on);store.set('
 $('#expertTgl').checked=store.get('expert',false);setExpert($('#expertTgl').checked);
 $('#expertTgl').onchange=e=>{setExpert(e.target.checked);renderImgOpts();renderVideoOpts();toast(e.target.checked?'Mode expert activé':'Mode simple')};
 $('#chatModel').innerHTML=TXT_MODELS.map(m=>`<option value="${m.id}">${esc(m.label)}</option>`).join('');
-$('#chatModel').value=store.get('chatModel','agnes-2.5-flash');
-$('#chatModel').onchange=e=>{store.set('chatModel',e.target.value);if(TXT_MODELS.find(m=>m.id===e.target.value&&m.unconfirmed))toast('Ce modèle n\'apparaît pas dans la documentation officielle : en cas d\'échec, l\'app passera sur un modèle documenté.')};
+$('#chatModel').value=chatModelOrder()[0];
+$('#chatModel').onchange=e=>{store.set('chatModel',e.target.value);const m=TXT_MODELS.find(x=>x.id===e.target.value);if(m&&m.legacy)toast('Modèle ancien : en cas d\'échec, l\'app passera sur Agnes 3.0 Flash.');else if(m&&!m.auto)toast('Modèle facturé au jeton (prix public de la doc Agnès).')};
 $('#imgModel').innerHTML=IMG_MODELS.map(m=>`<option value="${m.id}">${esc(m.label)}</option>`).join('');
 $('#imgModel').value=store.get('imgModel','agnes-image-2.5-flash');
 $('#imgModel').onchange=e=>store.set('imgModel',e.target.value);
@@ -245,7 +250,8 @@ function renderImgOpts(){
   updImgCost();
 }
 function updImgCost(){const n=+$('#imgN').value;const c=imgCost(n,imgSize,imgRefs.length);const el=$('#imgCost');
-  el.innerHTML=`<span>💰 Coût estimé (tarif public)</span><span class="v">≈ ${money(c)}</span>`;el.title='Les images sont actuellement annoncées gratuites par Agnès ; le tarif public est affiché par prudence.'}
+  el.className='costbar'+(IMG_TRIAL_FREE?' free':'');
+  el.innerHTML=IMG_TRIAL_FREE?`<span>💰 Coût : gratuit actuellement (tarif public ≈ ${money(c)})</span><span class="v">0 $</span>`:`<span>💰 Coût estimé (tarif public)</span><span class="v">≈ ${money(c)}</span>`}
 $('#imgN').oninput=e=>{$('#imgNLab').textContent=e.target.value;updImgCost()};
 
 async function fileToSmallDataURL(file,max=1280){
@@ -269,7 +275,7 @@ $('#imgIdea').onclick=()=>{$('#imgPrompt').value=IDEAS[Math.floor(Math.random()*
 // Confirmation avant une génération d'image payante
 function confirmImages(n,size,nrefs,what){
   const c=imgCost(n,size,nrefs);
-  return confirmBox('Confirmer la création',`<p>${esc(what)}</p><p><b>${n} image${n>1?'s':''}</b> · résolution ${esc(size)}${nrefs?' · '+nrefs+' image(s) de référence':''}</p><div class="costbar"><span>💰 Coût estimé (tarif public)</span><span class="v">≈ ${money(c)}</span></div><p class="hint">Agnès annonce actuellement les images comme gratuites ; le coût réel dépend de ton compte. Aucune nouvelle tentative automatique ne sera faite.</p>`,{yes:'Créer',remember:'noConfirmImg'});
+  return confirmBox('Confirmer la création',`<p>${esc(what)}</p><p><b>${n} image${n>1?'s':''}</b> · résolution ${esc(size)}${nrefs?' · '+nrefs+' image(s) de référence':''}</p><div class="costbar${IMG_TRIAL_FREE?' free':''}"><span>💰 ${IMG_TRIAL_FREE?'Gratuit actuellement · tarif public ≈ '+money(c):'Coût estimé (tarif public)'}</span><span class="v">${IMG_TRIAL_FREE?'0 $':'≈ '+money(c)}</span></div><p class="hint">D'après la page Tarifs d'Agnès, les images sont actuellement à 0 $ ; cette offre peut changer. Aucune nouvelle tentative automatique ne sera faite.</p>`,{yes:'Créer',remember:'noConfirmImg'});
 }
 
 function resCard(kind,src,prompt,item){
@@ -278,7 +284,7 @@ function resCard(kind,src,prompt,item){
   d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;const name='djo-ai-'+Date.now()+(item?extOf(item):(kind==='image'?'.jpg':'.mp4'));
     if(a==='dl')downloadAny(item&&item.blob||src,name);
     if(a==='share')shareAny(item&&item.blob||src,name,kind==='image'?'image/png':'video/mp4');
-    if(a==='anim')useAsFrame(item&&item.blob||src);
+    if(a==='anim')useAsFrame(item&&item.blob||src,item&&item.srcUrl);
     if(a==='var'){$('#imgPrompt').value=prompt;go('image');$('#imgGo').click()}};
   return d;
 }
@@ -305,10 +311,11 @@ $('#imgGo').onclick=async()=>{
 };
 
 /* ================= VIDÉO ================= */
-// Migration : l'ancien réglage « Formule » (free / paid) choisit le modèle par défaut.
+// Migration : l'ancien réglage « Formule » (Gratuite = v2.0, Payante = 2.5 Flash) est remplacé par
+// agnes-video-2.5-flash, documenté et gratuit actuellement (v2.0 n'est plus dans la doc officielle).
 let vidModel=store.get('vidModel',null);
-if(!vidModel||!VIDEO_MODELS[vidModel]){vidModel=store.get('plan','free')==='paid'?'agnes-video-2.5-flash':'agnes-video-v2.0';store.set('vidModel',vidModel)}
-let vidRatio=store.get('vidRatio','9:16'),vidDur=null,vidRes=null,vidFrame=null,vidLast=null,vidCam='';
+if(!vidModel||!VIDEO_MODELS[vidModel]){vidModel='agnes-video-2.5-flash';store.set('vidModel',vidModel)}
+let vidRatio=store.get('vidRatio','9:16'),vidDur=null,vidRes=null,vidFrame=null,vidFrameUrl=null,vidLast=null,vidCam='';
 const CAMS=[['','Auto'],['slow dolly-in, camera slowly pushes forward','Travelling avant'],['slow dolly-out revealing the scene','Travelling arrière'],['smooth orbit around the subject','Tour autour'],['drone aerial shot rising up','Drone'],['handheld camera, documentary feel','Caméra à l\'épaule'],['static locked-off shot','Plan fixe'],['slow motion','Ralenti']];
 chips($('#vidCam'),CAMS,'',v=>vidCam=v);
 const vm=()=>VIDEO_MODELS[vidModel];
@@ -316,7 +323,8 @@ const isExpert=()=>document.body.classList.contains('expert');
 
 function renderVideoModels(){
   $('#vidModels').innerHTML=VIDEO_ORDER.map(id=>{const m=VIDEO_MODELS[id];const pr=m.resList.map(r=>m.price(r));const lo=Math.min(...pr),hi=Math.max(...pr);
-    return `<button type="button" class="mcard ${id===vidModel?'on':''}" data-id="${id}" aria-pressed="${id===vidModel}"><div><b>${esc(m.name)}</b><small>${esc(m.desc)}</small></div><div class="price">${lo===hi?money(lo):money(lo)+' à '+money(hi)}<br>par seconde</div></button>`}).join('');
+    const pz=m.trial?'<b style="color:var(--ok)">Gratuit</b>actuellement':(lo===hi?money(lo):money(lo)+' à '+money(hi))+'<br>par seconde';
+    return `<button type="button" class="mcard ${id===vidModel?'on':''}" data-id="${id}" aria-pressed="${id===vidModel}"><div><b>${esc(m.name)}</b><small>${esc(m.desc)}</small></div><div class="price">${pz}</div></button>`}).join('');
 }
 $('#vidModels').onclick=e=>{const b=e.target.closest('.mcard');if(!b)return;vidModel=b.dataset.id;store.set('vidModel',vidModel);renderVideoModels();renderVideoOpts()};
 
@@ -336,26 +344,30 @@ function renderVideoOpts(){
   $('#vidModelInfo').textContent=(m.priceNote?m.priceNote+' ':'')+'Le coût affiché est le tarif public d\'Agnès ; il peut être offert selon ton compte.';
   updVidCost();
 }
-function updVidCost(){const m=vm();const c=m.price(vidRes)*vidDur;$('#vidCost').innerHTML=`<span>💰 Coût estimé : ${vidDur} s × ${money(m.price(vidRes))}</span><span class="v">≈ ${money(c)}</span>`}
+function vidCostText(m,res,dur){const list=m.price(res)*dur,now=vidNowPrice(m,res)*dur;return {list,now,txt:now<list?`Offre d'essai : ${money(now)} (tarif public ${dur} s × ${money(m.price(res))} = ${money(list)})`:`${dur} s × ${money(m.price(res))} (tarif public)`}}
+function updVidCost(){const c=vidCostText(vm(),vidRes,vidDur);const el=$('#vidCost');el.className='costbar'+(c.now===0?' free':'');el.innerHTML=`<span>💰 ${esc(c.txt)}</span><span class="v">≈ ${money(c.now)}</span>`}
 
+function setFrame(data,url){vidFrame=data;vidFrameUrl=url&&/^https:/.test(url)?url:null;showFrame()}
 function showFrame(){$('#vidThumb').innerHTML=vidFrame?`<div><img src="${safeUrl(vidFrame)}" alt=""><button type="button" aria-label="Retirer">✕</button></div>`:'';$('#vidDropTxt').textContent=vidFrame?'Image de départ choisie ✓ (toucher pour changer)':'Choisir une photo, ou « Animer » depuis Images / Galerie'}
 function showLast(){$('#vidLastThumb').innerHTML=vidLast?`<div><img src="${safeUrl(vidLast)}" alt=""><button type="button" aria-label="Retirer">✕</button></div>`:'';$('#vidLastTxt').textContent=vidLast?'Image de fin choisie ✓':'Choisir l\'image de fin'}
-$('#vidThumb').onclick=e=>{if(e.target.closest('button')){vidFrame=null;showFrame()}};
+$('#vidThumb').onclick=e=>{if(e.target.closest('button'))setFrame(null,null)};
 $('#vidLastThumb').onclick=e=>{if(e.target.closest('button')){vidLast=null;showLast()}};
-$('#vidImgIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){try{vidFrame=await fileToSmallDataURL(f,1280);showFrame()}catch(err){toast(err.message,1)}}};
+$('#vidImgIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){try{setFrame(await fileToSmallDataURL(f,1280),null)}catch(err){toast(err.message,1)}}};
 $('#vidLastIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){try{vidLast=await fileToSmallDataURL(f,1280);showLast()}catch(err){toast(err.message,1)}}};
-async function useAsFrame(src){
-  try{const b=src instanceof Blob?src:await toBlob(src);vidFrame=b?await fileToSmallDataURL(b,1280):src}catch(e){vidFrame=typeof src==='string'?src:null}
-  if(!vm().i2v){vidModel='agnes-video-v2.0';store.set('vidModel',vidModel);renderVideoModels();renderVideoOpts();toast('Modèle « Standard » choisi : il sait animer une image 🎬')}
+async function useAsFrame(src,url){
+  let data=null;try{const b=src instanceof Blob?src:await toBlob(src);data=b?await fileToSmallDataURL(b,1280):src}catch(e){data=typeof src==='string'?src:null}
+  if(!url&&typeof src==='string'&&/^https:/.test(src))url=src;
+  setFrame(data,url);
+  if(!vm().i2v){vidModel='agnes-video-2.5-flash';store.set('vidModel',vidModel);renderVideoModels();renderVideoOpts();toast('Modèle « Rapide 720p » choisi : il sait animer une image 🎬')}
   else toast('Image prête à être animée 🎬');
-  showFrame();go('video');
+  go('video');
 }
 $('#vidMakeFrame').onclick=e=>busy(e.currentTarget,'Création de l\'image…',async()=>{
   const p=$('#vidPrompt').value.trim();if(!p)throw new Error('Décris d\'abord la scène');
   if(!KEYS.length)throw new Error('Ajoute ta clé Agnès dans ⚙️ Réglages');
   if(!await confirmImages(1,'1K',0,'Créer l\'image de départ de la vidéo.'))return;
   const u=await genImage(p+', cinematic film still, first frame',vidRatio,[],{size:'1K'});const it=await save('image',u,p);
-  vidFrame=it.blob?await fileToSmallDataURL(it.blob,1280):u;showFrame();toast('Image de départ créée ✓');
+  setFrame(it.blob?await fileToSmallDataURL(it.blob,1280):u,u);toast('Image de départ créée ✓');
 });
 $('#vidEnhance').onclick=e=>busy(e.currentTarget,'…',async()=>{const p=$('#vidPrompt').value.trim();if(!p)throw new Error('Écris d\'abord une idée');
   $('#vidPrompt').value=await chat('Tu es réalisateur. Transforme l\'idée en description d\'UN plan vidéo de '+vidDur+' secondes : sujet, action précise, mouvement de caméra, lumière, ambiance. 50 mots max, une seule phrase fluide, dans la langue de l\'utilisateur. Réponds uniquement par la description.',p,{temperature:.7,max_tokens:220})});
@@ -371,7 +383,8 @@ function buildVideoBody(model,prompt,o){
     return b;
   }
   const b={model,prompt,seconds:String(o.dur),size:o.res,aspect_ratio:o.ratio};
-  if(m.kind==='v25'&&o.frame){b.mode='keyframe';b.first_frame=o.frame;if(o.last)b.last_frame=o.last}
+  // La doc demande une adresse publique : on l'utilise quand l'image vient d'Agnès, sinon l'image en data URI.
+  if(m.kind==='v25'&&o.frame){b.mode='keyframe';b.first_frame=o.frameUrl||o.frame;if(o.last)b.last_frame=o.last}
   else b.mode='text';
   return b;
 }
@@ -397,7 +410,7 @@ function saveJobs(){JOBS=JOBS.slice(0,30);store.set('vjobs',JOBS)}
 const jobById=id=>JOBS.find(j=>j.id===id);
 const polling=new Set(),stopReq=new Set();
 const JOB_LIVE=['queued','processing'];
-const ST_TXT={submitting:'Envoi de la demande…',queued:'En file d\'attente chez Agnès',processing:'Création en cours',downloading:'Téléchargement de la vidéo…',saved:'Vidéo prête ✓',failed:'Échec',unknown:'Statut inconnu',paused:'Suivi arrêté',timeout:'Suivi interrompu (30 min)',nokey:'Clé manquante'};
+const ST_TXT={submitting:'Envoi de la demande…',queued:'En file d\'attente chez Agnès',processing:'Création en cours',downloading:'Téléchargement de la vidéo…',saved:'Vidéo prête ✓',failed:'Échec',unknown:'Statut inconnu',paused:'Suivi arrêté',timeout:'Suivi interrompu (délai local)',nokey:'Clé manquante'};
 
 let vidSubmitting=false;
 $('#vidGo').onclick=async()=>{
@@ -407,15 +420,18 @@ $('#vidGo').onclick=async()=>{
   const frame=m.i2v?vidFrame:null;
   if(!p&&!frame)return toast(m.i2v?'Décris la vidéo ou choisis une image':'Ce modèle a besoin d\'une description',1);
   if(!KEYS.length){toast('Ajoute ta clé Agnès dans Réglages',1);return go('settings')}
-  const o={ratio:vidRatio,dur:vidDur,res:vidRes,frame,last:(m.last&&isExpert()&&frame)?vidLast:null};
-  const cost=m.price(o.res)*o.dur;
+  const o={ratio:vidRatio,dur:vidDur,res:vidRes,frame,frameUrl:frame?vidFrameUrl:null,last:(m.last&&isExpert()&&frame)?vidLast:null};
+  const cc=vidCostText(m,o.res,o.dur),cost=cc.now;
+  const localImg=m.kind==='v25'&&frame&&!o.frameUrl;
   const live=JOBS.filter(j=>['submitting',...JOB_LIVE].includes(j.status)).length;
   vidSubmitting=true;const btn=$('#vidGo');btn.disabled=true;
   try{
     const ok=await confirmBox('Confirmer la création de la vidéo',
       `<p><b>${esc(m.name)}</b> <span class="badge">${esc(model)}</span></p>
        <p>${o.dur} s · ${esc(o.res)} · format ${esc(o.ratio)} · ${frame?'image → vidéo':'texte → vidéo'}${o.last?' + image de fin':''}</p>
-       <div class="costbar"><span>💰 Coût estimé (tarif public)</span><span class="v">≈ ${money(cost)}</span></div>
+       <div class="costbar${cost===0?' free':''}"><span>💰 ${esc(cc.txt)}</span><span class="v">≈ ${money(cost)}</span></div>
+       ${localImg?'<p class="hint" style="color:var(--warn)">⚠️ L\'image vient de ton appareil. La doc Agnès demande une adresse publique : l\'image est envoyée en données intégrées et peut être refusée (erreur 400). Une image créée dans Djo AI est envoyée par son adresse publique.</p>':''}
+       ${m.legacy?'<p class="hint" style="color:var(--warn)">⚠️ Modèle retiré de la documentation actuelle.</p>':''}
        <p class="hint">Agnès peut facturer la vidéo dès l'envoi. Elle ne sera <b>jamais relancée automatiquement</b>. Le suivi de progression, lui, est gratuit.</p>
        ${live?`<p class="hint" style="color:var(--warn)">⚠️ ${live} vidéo(s) déjà en cours : ta formule limite le nombre de vidéos par minute.</p>`:''}`,
       {yes:'Lancer la vidéo'});
@@ -450,7 +466,8 @@ async function pollJob(job){
   job.error='';saveJobs();renderJob(job);
   const t0=Date.now();let i=0,fails=0;
   try{
-    while(Date.now()-t0<30*60*1000){
+    const maxMin=(VIDEO_MODELS[job.model]||{}).kind==='v30'?60:30;
+    while(Date.now()-t0<maxMin*60*1000){
       await sleep(i===0?2500:7000);
       if(!jobById(job.id))return;
       if(stopReq.has(job.id)){stopReq.delete(job.id);job.status='paused';job.error='';saveJobs();renderJob(job);return}
@@ -474,7 +491,7 @@ async function pollJob(job){
       if(FAIL.includes(s)){const er=(p.error&&(p.error.message||p.error))||p.message||p.fail_reason||(p.data&&(p.data.error||p.data.fail_reason))||'La génération a échoué côté Agnès.';job.status='failed';job.error=String(typeof er==='string'?er:JSON.stringify(er)).slice(0,240);break}
       job.status='processing';saveJobs();renderJob(job);
     }
-    if(JOB_LIVE.includes(job.status)){job.status='timeout';job.error='Toujours en cours après 30 minutes de suivi. Tu peux reprendre le suivi (gratuit) plus tard.'}
+    if(JOB_LIVE.includes(job.status)){job.status='timeout';job.error='Toujours en cours après '+maxMin+' minutes de suivi. La vidéo n\'est pas annulée : reprends le suivi (gratuit) plus tard.'}
     saveJobs();renderJob(job);
   }finally{polling.delete(job.id)}
 }
@@ -724,7 +741,7 @@ function openItem(it,src){
   $('#mActs').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;const s=it.blob||src;
     if(a==='dl')downloadAny(s,'djo-ai-'+it.id+ext);
     if(a==='share')shareAny(s,'djo-ai-'+it.id+ext,it.blob&&it.blob.type);
-    if(a==='anim'){closeM();useAsFrame(s)}
+    if(a==='anim'){closeM();useAsFrame(s,it.srcUrl)}
     if(a==='reuse'){closeM();const v=it.type==='image'?'image':it.type==='video'?'video':'music';$({image:'#imgPrompt',video:'#vidPrompt',music:'#musPrompt'}[v]).value=it.prompt||'';go(v)}
     if(a==='del'){const what=it.type==='image'?'cette image':it.type==='video'?'cette vidéo':'cette musique';
       if(!await confirmBox('Supprimer '+what+' ?','<p>Elle sera effacée définitivement de cet appareil.</p>',{yes:'Supprimer',danger:true}))return;
@@ -843,7 +860,7 @@ function msgEl(m){
   else if(m.genImg){d.innerHTML=`<img class="att" src="${safeUrl(m.genImg)}" alt="" style="max-width:100%;width:280px;cursor:pointer"><div class="body">${md(m.content)}</div><div class="macts"><button data-a="anim" type="button">🎬 Animer</button><button data-a="dl" type="button">⬇️ Télécharger</button><button data-a="again" type="button">🔁 Une autre</button></div>`;
     d.querySelector('img').onclick=()=>{$('#mTitle').textContent='Image';$('#mBody').innerHTML=`<img src="${safeUrl(m.genImg)}" alt="">`;$('#mPrompt').textContent=m.prompt||'';$('#mActs').innerHTML='';$('#modal').classList.add('on')};
     d.querySelector('.macts').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-      if(b.dataset.a==='anim')useAsFrame(m.genImg);
+      if(b.dataset.a==='anim')useAsFrame(m.genImg,m.url);
       if(b.dataset.a==='dl')downloadAny(m.genImg,'djo-ai-'+Date.now()+'.jpg');
       if(b.dataset.a==='again'){$('#chatIn').value=m.ask||('Crée une autre image : '+(m.prompt||''));sendChat()}}}
   else{d.innerHTML=`<div class="body">${md(m.content)}</div><div class="macts"><button data-a="copy" type="button">📋 Copier</button><button data-a="read" type="button">🔊 Lire</button><button data-a="img" type="button">🎨 En image</button></div>`;
@@ -912,7 +929,7 @@ async function sendChat(){
       const url=await genImage(prompt,ratio,um.img?[um.img]:[],{size:'1K'});
       const it=await save('image',url,prompt);
       let thumb=url;try{if(it.blob)thumb=await fileToSmallDataURL(it.blob,768)}catch(e){}
-      c.msgs.push({role:'assistant',content:'Voilà ton image 🎨 (elle est aussi dans ta Galerie)',genImg:thumb,prompt,ask:um.content});saveChats();
+      c.msgs.push({role:'assistant',content:'Voilà ton image 🎨 (elle est aussi dans ta Galerie)',genImg:thumb,url:/^https:/.test(url)?url:undefined,prompt,ask:um.content});saveChats();
       if($('#chatVoice').checked)speak('Voilà ton image.');
     }catch(e){c.msgs.push({role:'assistant',content:'⚠️ Je n\'ai pas pu créer l\'image : '+e.message});saveChats()}
     send.disabled=false;renderChat();return;

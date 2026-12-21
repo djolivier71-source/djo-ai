@@ -21,13 +21,17 @@ L'application était un fichier unique `index.html` (HTML, CSS et JavaScript, en
 
 ### Modèles obsolètes ou non documentés
 
+Comparaison avec la documentation officielle actuelle (wiki.agnes-ai.com, consultée le 21/12/2026) :
+
 | Utilisé dans la v1 | Constat | v2 |
 |---|---|---|
-| `agnes-3.0-flash` (chat, en premier choix) | **Absent du catalogue officiel Agnès.** Il existe selon des sources tierces (Artificial Analysis), mais n'est pas documenté. | Remplacé par `agnes-2.5-flash` (documenté). `agnes-3.0-flash` reste proposé en mode expert, marqué « à confirmer ». |
-| `agnes-2.5-flash` (chat, en secours) | Documenté | Conservé |
-| `agnes-image-2.5-flash` | Page officielle sur le wiki Agnès | Conservé par défaut. Ajout de 2.1 Flash et 2.0 Flash. |
-| `agnes-video-v2.0` / `agnes-video-2.5-flash` | Documentés | Conservés. Ajout de `agnes-video-2.5` et `agnes-video-3.0-preview`. |
-| Choix « Gratuite / Payante » | Trop limité | Remplacé par un choix entre 4 modèles. L'ancien réglage est repris automatiquement. |
+| `agnes-3.0-flash` (chat, 1er choix) | **Documenté**, gratuit actuellement (offre d'essai) | Conservé, modèle par défaut |
+| `agnes-2.5-flash` (chat, secours) | **N'est plus dans la documentation actuelle** | Gardé seulement en secours (marqué « ancien ») |
+| `agnes-image-2.5-flash` | Documenté, gratuit actuellement | Conservé par défaut, plus 2.1 et 2.0 Flash |
+| `agnes-video-v2.0` (formule « Gratuite ») | **N'est plus dans la documentation actuelle** (seulement dans l'ancien catalogue GitHub de juillet 2026) | Proposé en dernier sous « Ancien modèle v2.0 », avec avertissement |
+| `agnes-video-2.5-flash` (formule « Payante ») | Documenté, **gratuit pour une durée limitée** (tarif public 0,025 $/s) | Modèle par défaut |
+| — | `agnes-video-2.5` et `agnes-video-3.0-preview` documentés | Ajoutés |
+| Choix « Gratuite / Payante » | Dépassé | Remplacé par un choix de modèle. Les deux anciennes formules sont converties en `agnes-video-2.5-flash` (gratuit actuellement et documenté). |
 
 ### Sécurité
 
@@ -49,18 +53,24 @@ L'application était un fichier unique `index.html` (HTML, CSS et JavaScript, en
 
 ## 2. Vérification de la documentation Agnès
 
-Sources consultées :
-- Dépôt officiel **github.com/AgnesAI-Labs/AgnesAI-Models**, catalogue du 30/07/2026 (lu en entier) : URL de base, modèles texte et image, `agnes-video-v2.0`, suivi via `GET /agnesapi?video_id=`, codes d'erreur.
-- **Wiki officiel wiki.agnes-ai.com** (pages Agnes Video 2.5, 2.5 Flash, 3.0 Preview, Image 2.5 Flash, tarifs). Ces pages n'étaient **pas accessibles directement** depuis l'environnement de travail (réseau restreint). Les paramètres ont été relevés à partir d'extraits de ces pages, obtenus par recherche web.
+Sources :
+- **Documentation officielle complète** `https://wiki.agnes-ai.com/llms-full.txt` (lue le 21/12/2026), pages Agnes 3.0 Flash, Agnes Image 2.5 Flash, Agnes Video 2.5, Agnes Video 2.5 Flash, Agnes Video 3.0 Preview et Tarifs.
+- Dépôt GitHub officiel `AgnesAI-Labs/AgnesAI-Models` (catalogue du 30/07/2026, **plus ancien** que le wiki : il mentionne encore v2.0 et 2.5 Flash pour le chat).
 
-| Modèle (identifiant officiel) | Entrées | Paramètres utilisés | Tarif public |
+| Modèle (identifiant officiel) | Entrées | Paramètres utilisés (conformes à la doc) | Prix (doc Tarifs) |
 |---|---|---|---|
-| `agnes-video-v2.0` | texte, image (`image`) | `width`, `height`, `num_frames` (81 / 121 / 161 / 241, règle 8n+1), `frame_rate` 24 | ≈ 0,005 $/s (non confirmé, annoncé gratuit) |
-| `agnes-video-2.5-flash` | texte, image (`mode: keyframe`, `first_frame`, `last_frame`) | `seconds` "4" à "12", `size` "720P" uniquement, `aspect_ratio` | 0,025 $/s |
-| `agnes-video-2.5` | texte, image (`first_frame`, `last_frame`) | `seconds` "4" à "12", `size` 720P / 1080P / 1K / 2K, `aspect_ratio` | 0,025 à 0,055 $/s |
-| `agnes-video-3.0-preview` | **texte uniquement** (`mode: text`) | `seconds`, `size` "1080P", `aspect_ratio` | 0,08 $/s |
-| `agnes-image-2.5-flash` / `2.1-flash` / `2.0-flash` | texte + jusqu'à 4 images de référence | `size` 1K / 2K / 3K / 4K, `ratio` 1:1, 3:4, 4:3, 16:9, 9:16, 2:3, 3:2, 21:9 | 0,010 à 0,024 $/image (annoncé gratuit actuellement) |
-| `agnes-2.5-flash`, `agnes-2.0-flash`, `agnes-1.5-flash` | chat, vision, streaming | — | texte, coût négligeable |
+| `agnes-video-2.5-flash` | texte (`mode: text`), image (`mode: keyframe`, `first_frame`, `last_frame`) | `seconds` "4" à "12" (chaîne), `size` "720P" uniquement, `aspect_ratio` 21:9 / 16:9 / 4:3 / 1:1 / 3:4 / 9:16 | **0 $ actuellement** (tarif public 0,025 $/s) |
+| `agnes-video-2.5` | idem | `size` 720P / 1080P / 1K / 2K | 0,025 / 0,040 / 0,040 / 0,055 $/s |
+| `agnes-video-3.0-preview` | **texte uniquement** (`mode: text`) | `seconds` (exemple "5"), `size` "1080P", `aspect_ratio` (exemple "16:9") | 0,08 $/s, accès prioritaire via l'Agent Plan |
+| `agnes-video-v2.0` | texte, image | `width`, `height`, `num_frames`, `frame_rate` (d'après l'ancien catalogue) | non documenté |
+| `agnes-image-2.5-flash` (et 2.1, 2.0) | texte, `extra_body.image` (URL publique **ou data URI**) | `size` 1K–4K, `ratio` 1:1, 3:4, 4:3, 16:9, 9:16, 2:3, 3:2, 21:9, `extra_body.response_format` | **0 $ actuellement** (tarif public 0,010 à 0,024 $/image) |
+| `agnes-3.0-flash` | chat, images, streaming | `chat_template_kwargs.enable_thinking` | **0 $ actuellement** |
+
+Points de la doc appliqués dans le code :
+- Suivi : `GET /agnesapi?video_id=…&model_name=…`, champ `url` au premier niveau, statuts `queued`, `in_progress`, `completed`, `failed`.
+- 3.0 Preview : « un délai de suivi dépassé ne veut pas dire échec : garder le `video_id` et continuer à interroger plutôt que de relancer une génération payante ». C'est exactement le comportement de la v2 (suivi de 60 min pour 3.0, reprise possible, aucune relance).
+- « Si la création expire avant de renvoyer un identifiant, vérifier les relevés avant de relancer » : c'est le statut « Statut inconnu » de la v2.
+- Pour les vidéos 2.5, `first_frame` et `last_frame` doivent être des **adresses publiques**. La v2 envoie l'adresse publique d'Agnès quand l'image a été créée dans Djo AI. Une photo de l'appareil est envoyée en données intégrées (data URI), avec un avertissement avant l'envoi.
 
 **Musique** : Agnès ne propose **aucune API de musique** documentée. Le module garde son fonctionnement d'origine, sans fonction inventée : le chat Agnès écrit la partition, puis le téléphone la joue et l'enregistre en WAV. Le compositeur intégré prend le relais sans connexion.
 
@@ -77,10 +87,10 @@ Sources consultées :
 - `tests/e2e-api-simulee.js` : 50 tests automatiques avec une API simulée.
 
 ### Vidéo (prioritaire)
-- Choix entre les 4 modèles officiels sous forme de cartes, avec le prix par seconde.
+- Choix entre les modèles officiels sous forme de cartes, avec le prix par seconde ou « Gratuit actuellement ». 2.5 Flash est le modèle par défaut ; l'ancien v2.0 est placé en dernier, avec un avertissement.
 - Texte → vidéo et image → vidéo. Le modèle 3.0 Preview n'accepte que du texte : l'image de départ est alors désactivée, avec une explication.
 - Choix de la **durée**, de la **résolution** et du **format** (vertical, horizontal, carré ; d'autres formats en mode expert), limités aux valeurs de chaque modèle.
-- **Coût estimé** affiché en permanence.
+- **Coût estimé** affiché en permanence : prix actuel (offre d'essai) et tarif public.
 - **Confirmation obligatoire** avant chaque vidéo, avec le récapitulatif et le coût.
 - **Un seul envoi, jamais de relance automatique.** En cas de coupure pendant l'envoi, la vidéo passe en « Statut inconnu » avec un conseil : vérifier la console Agnès avant de relancer.
 - Suivi de progression (pourcentage, statut, barre).
@@ -91,7 +101,7 @@ Sources consultées :
 - Image de fin (`last_frame`) pour les modèles 2.5, en mode expert.
 
 ### Images
-- Modèle `agnes-image-2.5-flash` par défaut ; 2.1 et 2.0 en mode expert.
+- Modèle `agnes-image-2.5-flash` par défaut ; 2.1 et 2.0 en mode expert. Les images créées gardent leur adresse publique, pour pouvoir être animées par les modèles 2.5.
 - Résolutions 1K et 2K (3K et 4K en mode expert, car leur limite est d'une à deux images par minute).
 - Formats Portrait, Carré, Paysage (et 3:4, 2:3, 4:3, 3:2, 21:9 en mode expert).
 - Images de référence (4 au maximum, le coût des images au-delà de 3 est compté).
@@ -103,7 +113,7 @@ Sources consultées :
 - Nouvelle conversation, liste de toutes les conversations, **suppression individuelle avec confirmation**.
 - **Copier** un message ou toute la conversation. **Exporter** en Markdown, en texte, ou toutes les conversations en JSON (sauvegarde).
 - Une demande d'image dans le Chat demande maintenant confirmation, car elle est payante.
-- Choix du modèle en mode expert ; en cas de panne, passage automatique à un autre modèle documenté.
+- Modèle `agnes-3.0-flash` par défaut. 3.0 Pro et 2.5 Pro (payants au jeton) sont disponibles en mode expert. En cas de panne, le Chat passe seulement sur des modèles gratuits ou anciens, jamais automatiquement sur un modèle Pro payant.
 
 ### Galerie et entretien
 - Filtres Tout / Images / Vidéos / Musiques, avec un compteur.
@@ -137,7 +147,7 @@ Les noms de stockage d'origine n'ont pas changé : préfixe `vs_` dans le stocka
 - le prénom (`vs_userName`),
 - le mode vocal,
 - toute la galerie (images, vidéos, musiques),
-- l'ancien choix « Payante », converti en modèle `agnes-video-2.5-flash`.
+- l'ancien choix « Gratuite » ou « Payante », converti en `agnes-video-2.5-flash` (documenté et gratuit actuellement).
 
 Un test crée des données au format de la v1, ouvre la v2 et vérifie que tout est présent.
 
@@ -145,14 +155,15 @@ Un test crée des données au format de la v1, ouvre la v2 et vérifie que tout 
 
 ## 5. Tests
 
-### Réellement testés (API Agnès simulée, Chromium automatisé) : 50 sur 50 réussis
+### Réellement testés (API Agnès simulée, Chromium automatisé) : 53 sur 53 réussis
 
 - Préservation des données de la v1 : clés, conversations, prénom, galerie, migration du choix vidéo.
 - Absence de clé API dans le code. Absence de clé dans le journal.
 - Vidéo : annuler n'envoie rien. La confirmation affiche le coût. Un seul envoi. Contenu exact des requêtes pour 2.5 Flash, v2.0 (image → vidéo) et 3.0 Preview (texte seul). Suivi avec la bonne clé. Téléchargement et sauvegarde dans la galerie.
 - Coupure réseau pendant l'envoi : statut inconnu, **aucune relance**. Erreur 400 : message en français, une seule tentative.
 - **Reprise après fermeture de l'app** : le suivi reprend **sans nouvelle création facturable**.
-- Images : confirmation et coût, requête conforme (modèle, résolution, format). Erreur 500 : une seule tentative. Bouton « Animer ».
+- Images : confirmation et coût, requête conforme (modèle, résolution, format). Erreur 500 : une seule tentative. Bouton « Animer » : l'image est envoyée à la vidéo par son adresse publique (`first_frame`, mode `keyframe`). Affichage de l'offre d'essai.
+- Chat : le modèle `agnes-3.0-flash` est bien utilisé.
 - Chat : streaming, nouvelle conversation, export Markdown, suppression avec confirmation, liste des conversations.
 - Musique : composition (simulée), synthèse et enregistrement WAV.
 - Galerie : filtres, téléchargement individuel, suppression annulée puis confirmée.
@@ -163,19 +174,17 @@ Un test crée des données au format de la v1, ouvre la v2 et vérifie que tout 
 
 ### À tester avec l'API réelle (non testé : appels payants ou accès réseau impossible)
 
-1. **Valeurs exactes des paramètres vidéo**, en particulier :
-   - durées de `agnes-video-3.0-preview` (seule la durée 5 s figure dans l'exemple officiel ; 10 et 15 s sont proposées d'après l'annonce « jusqu'à 15 s ») ;
-   - formats autres que 16:9 pour 3.0 Preview ;
-   - dimensions 720p de v2.0 (1280×704, 704×1280, 960×960).
-2. **Image → vidéo envoyée en data URI (base64)**. La documentation parle d'URL. La v1 envoyait déjà des data URI ; il faut confirmer qu'Agnès les accepte pour `first_frame` et `last_frame`.
+1. **Agnes Video 3.0 Preview** : la doc ne donne que l'exemple 5 s / 16:9. Les durées 10 et 15 s et les formats 9:16 et 1:1 proposés sont **à confirmer**. Une valeur refusée renvoie une erreur 400.
+2. **Image de l'appareil → vidéo 2.5** : la doc demande une adresse publique. L'envoi en data URI (comme dans la v1) n'est pas documenté. Les images créées dans Djo AI, elles, sont envoyées par leur adresse publique, conformément à la doc.
+2 bis. **`agnes-video-v2.0`** : n'est plus documenté. Il faut vérifier qu'il fonctionne encore pour ta clé.
 3. Format exact des réponses réelles : champ de l'identifiant vidéo, statuts, emplacement du lien final. Le code accepte les variantes connues.
 4. Images 3K et 4K, et formats 2:3, 3:2, 21:9.
-5. `agnes-3.0-flash` : existe-t-il pour ta clé ?
+5. Accès de ta clé aux modèles payants (`agnes-3.0-pro`, `agnes-2.5-pro`, `agnes-video-2.5` en 1080P et 2K, `agnes-video-3.0-preview`).
 6. Tarifs et gratuité réels sur ton compte : le coût affiché est le tarif public.
 7. Installation réelle sur les appareils : Android, Galaxy Fold, iPhone, iPad, Windows, macOS. Les tests ont simulé les tailles d'écran, pas les vrais appareils.
 8. Dictée vocale et lecture à voix haute sur chaque appareil (inchangées par rapport à la v1).
 
-**Conseil pour le premier test réel** : commence par une vidéo `agnes-video-v2.0` de 3 s en 480p, puis une vidéo 2.5 Flash de 4 s.
+**Conseil pour le premier test réel** : commence par une vidéo `agnes-video-2.5-flash` de 4 s (gratuite actuellement d'après la page Tarifs), d'abord en texte → vidéo, puis en animant une image créée dans Djo AI.
 
 ---
 

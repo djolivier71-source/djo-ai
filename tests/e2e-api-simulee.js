@@ -24,6 +24,7 @@ async function setup(context, S) {
       if (u.pathname === '/v1/chat/completions') {
         S.posts.chat++;
         const body = JSON.parse(req.postData() || '{}');
+        S.chatModel = body.model;
         const sys = (body.messages && body.messages[0] && body.messages[0].content) || '';
         let txt = 'Bonjour ! Réponse **simulée**.';
         if (/compositeur/.test(sys)) txt = JSON.stringify({ title: 'Test Song', bpm: 100, root: 52, scale: 'minor', chords: [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 55, 59]], melodyA: [{ s: 0, n: 72, d: 2 }, { s: 4, n: 74, d: 2 }, { s: 8, n: 76, d: 4 }, { s: 16, n: 72, d: 2 }, { s: 24, n: 69, d: 4 }], melodyB: [], bass: 'x.....x...x.....', kick: 'x.......x.......', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', lead: 'triangle', pad: 'sine', drums: true, swing: 0 });
@@ -212,6 +213,12 @@ async function confirmSheet(page, yes = true) {
   await page.click('#imgOut .res [data-a=anim]');
   await page.waitForSelector('#v-video.on #vidThumb img');
   ok('Bouton « Animer » envoie l\'image vers la Vidéo', true);
+  S.pollMode = 'fast';
+  await page.click('#vidGo'); const tAnim = await confirmSheet(page, true);
+  await page.waitForFunction(n => JSON.parse(localStorage.getItem('vs_vjobs')).filter(j => j.status === 'saved').length >= n, 5, { timeout: 20000 });
+  const bA = S.vidBodies[S.vidBodies.length - 1];
+  ok('Image créée par Agnès animée via son adresse publique (first_frame URL, mode keyframe)', bA.mode === 'keyframe' && /^https:\/\/cdn\.mock\.test\//.test(bA.first_frame || ''), JSON.stringify(bA).slice(0, 200));
+  ok('Offre d\'essai 2.5 Flash affichée (0 $ et tarif public)', /Offre d'essai/.test(tAnim) && /0,025/.test(tAnim));
 
   // ===== 9. Chat =====
   await page.click('nav [data-v=chat]');
@@ -220,6 +227,7 @@ async function confirmSheet(page, yes = true) {
   await page.click('#chatSend');
   await page.waitForFunction(() => document.querySelector('#chatLog').innerText.includes('simulée'), null, { timeout: 8000 });
   ok('Chat : réponse en streaming affichée', true);
+  ok('Chat : modèle documenté agnes-3.0-flash utilisé', S.chatModel === 'agnes-3.0-flash', S.chatModel);
   ok('Chat : nouvelle conversation créée (3 au total)', (await page.$$('#chatSel option')).length === 3);
   const [dl] = await Promise.all([page.waitForEvent('download'), (async () => { await page.click('#chatExport'); await page.click('[data-x=md]'); })()]);
   const mdTxt = fs.readFileSync(await dl.path(), 'utf8');
