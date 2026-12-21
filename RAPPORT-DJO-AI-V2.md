@@ -213,3 +213,5 @@ Un test crée des données au format de la v1, ouvre la v2 et vérifie que tout 
 **Hébergement de la version de test.** GitHub Pages ne publie qu'un site par dépôt, et le site de `djo-ai` vient de `main`. La version de test doit donc passer par un **dépôt séparé `djo-ai-test`**. Comme elle est sur la même adresse de base (`djolivier71-source.github.io`), elle retrouve les données existantes sur Android et sur ordinateur. Un service tiers (de type raw.githack) a été écarté : d'autres sites y partagent la même adresse de base et pourraient lire les clés.
 
 Tests : **59 sur 59 réussis** avec l'API simulée. Aucune génération payante, aucune fusion avec `main`.
+
+**Version de test en ligne (vérifiée le 21/12/2026)** : https://djolivier71-source.github.io/djo-ai-test/ (guide : `/guide/`). Vérifications : tous les fichiers sont servis, le service worker est actif, l'app s'ouvre hors connexion, le QR code du guide s'affiche, aucune erreur JavaScript et aucun appel à Agnès sans action de l'utilisateur. La version publiée `djo-ai` sert toujours la v1.
