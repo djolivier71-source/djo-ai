@@ -1,0 +1,10 @@
+DJO AI - ANDROID (téléphone, tablette, Samsung Galaxy Fold)
+
+1. Ouvre Chrome ou Samsung Internet.
+2. Va sur : https://djolivier71-source.github.io/djo-ai-test/
+   (ou scanne le QR code QR-version-test.png)
+3. Menu ⋮ (trois points) -> "Installer l'application" ou "Ajouter à l'écran d'accueil".
+4. Ouvre Djo AI depuis l'écran d'accueil.
+5. Réglages ⚙️ -> colle TA clé Agnès (commence par sk-) -> Ajouter -> Tester la connexion.
+
+Aucun fichier APK n'est nécessaire : l'application s'installe directement depuis Chrome.

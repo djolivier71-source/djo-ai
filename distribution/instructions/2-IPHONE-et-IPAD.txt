@@ -1,0 +1,10 @@
+DJO AI - IPHONE ET IPAD
+
+1. Ouvre Safari (obligatoire pour l'installation).
+2. Va sur : https://djolivier71-source.github.io/djo-ai-test/
+   (ou scanne le QR code avec l'appareil photo)
+3. Bouton Partager (carré avec une flèche) -> "Sur l'écran d'accueil" -> Ajouter.
+4. Ouvre Djo AI depuis l'écran d'accueil.
+5. Réglages ⚙️ -> colle TA clé Agnès -> Ajouter -> Tester la connexion.
+
+Remarque : sur iPhone/iPad, chaque application installée a ses propres données.

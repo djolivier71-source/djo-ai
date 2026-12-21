@@ -124,7 +124,7 @@ async function confirmSheet(page, yes = true) {
   ok('Ancien réglage « Payante » migré vers agnes-video-2.5-flash', (await page.evaluate(() => localStorage.getItem('vs_vidModel'))) === '"agnes-video-2.5-flash"');
   await page.click('nav [data-v=gallery]'); await page.waitForTimeout(500);
   ok('Galerie existante conservée (3 éléments)', (await page.$$('#gal .gi')).length === 3, await page.textContent('#galInfo'));
-  ok('Aucune clé API dans le code source', !/sk-[A-Za-z0-9]{8,}/.test(fs.readFileSync(path.join(process.env.REPO, 'app.js'), 'utf8') + fs.readFileSync(path.join(process.env.REPO, 'index.html'), 'utf8')));
+  ok('Aucune clé API dans les fichiers distribués', !['app.js', 'index.html', 'sw.js', 'styles.css', 'manifest.webmanifest'].some(f => /(sk-|Bearer\s+)[A-Za-z0-9_\-]{12,}/.test(fs.readFileSync(path.join(process.env.REPO, f), 'utf8'))));
 
   // ===== 2. Vidéo 2.5 Flash : annulation puis confirmation =====
   await page.click('nav [data-v=video]');
@@ -148,7 +148,9 @@ async function confirmSheet(page, yes = true) {
   await page.waitForSelector('#vidThumb img');
   await page.click('#vidRatio [data-k="16:9"]');
   await page.click('#vidDur [data-k="10"]');
-  await page.click('#vidGo'); await confirmSheet(page, true);
+  ok('v2.0 : tarif inconnu clairement affiché', /Tarif inconnu/.test(await page.textContent('#vidCost')) && /inconnu/.test(await page.textContent('.mcard[data-id="agnes-video-v2.0"]')));
+  await page.click('#vidGo'); const tV2 = await confirmSheet(page, true);
+  ok('Photo de l\'appareil : essai non garanti signalé avant l\'envoi', /Essai non garanti/.test(tV2));
   await page.waitForFunction(() => document.querySelectorAll('[data-job] video').length >= 2, null, { timeout: 20000 });
   const b1 = S.vidBodies[1];
   ok('Requête v2.0 conforme (832x480, 241 images, 24 i/s, image)', b1 && b1.width === 832 && b1.height === 480 && b1.num_frames === 241 && b1.frame_rate === 24 && /^data:image\/jpeg/.test(b1.image || ''), JSON.stringify({ ...b1, image: (b1.image || '').slice(0, 20) }));
@@ -156,6 +158,8 @@ async function confirmSheet(page, yes = true) {
   // ===== 4. 3.0 Preview : texte uniquement =====
   await page.click('.mcard[data-id="agnes-video-3.0-preview"]');
   ok('3.0 Preview : image de départ désactivée', await page.$eval('#vidImgIn', e => e.disabled));
+  ok('3.0 Preview : uniquement 5 s et 16:9 (valeurs confirmées)', (await page.$$('#vidDur .chip')).length === 1 && (await page.$$('#vidRatio button')).length === 1 && (await page.$$('#vidRes .chip')).length === 1);
+  ok('3.0 Preview : affiché comme payant', /Payant/.test(await page.textContent('#vidCost')));
   await page.click('#vidDur [data-k="5"]');
   await page.click('#vidGo'); const t30 = await confirmSheet(page, false);
   ok('3.0 Preview : coût 5 s × 0,08 $ = 0,40 $', /0,40 \$/.test(t30), t30.replace(/\n/g, ' ').slice(0, 120));
@@ -218,7 +222,7 @@ async function confirmSheet(page, yes = true) {
   await page.waitForFunction(n => JSON.parse(localStorage.getItem('vs_vjobs')).filter(j => j.status === 'saved').length >= n, 5, { timeout: 20000 });
   const bA = S.vidBodies[S.vidBodies.length - 1];
   ok('Image créée par Agnès animée via son adresse publique (first_frame URL, mode keyframe)', bA.mode === 'keyframe' && /^https:\/\/cdn\.mock\.test\//.test(bA.first_frame || ''), JSON.stringify(bA).slice(0, 200));
-  ok('Offre d\'essai 2.5 Flash affichée (0 $ et tarif public)', /Offre d'essai/.test(tAnim) && /0,025/.test(tAnim));
+  ok('Gratuité temporaire 2.5 Flash affichée avec le tarif payant normal', /Gratuit temporairement/.test(tAnim) && /0,025/.test(tAnim));
 
   // ===== 9. Chat =====
   await page.click('nav [data-v=chat]');
@@ -232,6 +236,9 @@ async function confirmSheet(page, yes = true) {
   const [dl] = await Promise.all([page.waitForEvent('download'), (async () => { await page.click('#chatExport'); await page.click('[data-x=md]'); })()]);
   const mdTxt = fs.readFileSync(await dl.path(), 'utf8');
   ok('Chat : export Markdown', /Salut, ça va/.test(mdTxt) && /simulée/.test(mdTxt), dl.suggestedFilename());
+  const [dlj] = await Promise.all([page.waitForEvent('download'), (async () => { await page.click('#chatExport'); await page.click('[data-x=all]'); })()]);
+  const jsTxt = fs.readFileSync(await dlj.path(), 'utf8');
+  ok('Exports : aucune clé API dans la sauvegarde JSON ni le Markdown', !/AAAA1111BBBB2222|CCCC3333/.test(jsTxt + mdTxt) && /conversations/.test(jsTxt));
   await page.click('#chatDel'); await confirmSheet(page, true);
   ok('Chat : suppression individuelle avec confirmation', (await page.$$('#chatSel option')).length === 2);
   await page.click('#chatList'); await page.waitForSelector('.citem');
@@ -276,6 +283,19 @@ async function confirmSheet(page, yes = true) {
 
   ok('Aucune requête externe non simulée', S.external.length === 0, S.external.join(', '));
   ok('Aucune erreur JavaScript', errors.length === 0, errors.join(' | ').slice(0, 400));
+
+  // ===== 12 bis. Retour à la version précédente (v1) avec les mêmes données =====
+  const v1dir = path.join(process.env.REPO, 'tests', '.v1');
+  fs.mkdirSync(v1dir, { recursive: true });
+  fs.writeFileSync(path.join(v1dir, 'index.html'), require('child_process').execSync('git -C "' + process.env.REPO + '" show 53c6be7:index.html'));
+  const pv1 = await context.newPage(); const v1err = [];
+  pv1.on('pageerror', e => v1err.push(e.message));
+  await pv1.goto(BASE + 'tests/.v1/index.html'); await pv1.waitForTimeout(600);
+  const v1chats = await pv1.$$eval('#chatSel option', o => o.length);
+  await pv1.click('nav [data-v=gallery]'); await pv1.waitForTimeout(500);
+  const v1gal = (await pv1.$$('#gal .gi')).length;
+  ok('Retour à la v1 : elle relit les conversations, clés et créations faites avec la v2', v1chats === 2 && v1gal === nGal - 1 && (await pv1.textContent('#keydot span')) === '2 clés' && !v1err.length, `conv=${v1chats} galerie=${v1gal} err=${v1err.join('|')}`);
+  await pv1.close(); fs.rmSync(v1dir, { recursive: true, force: true });
 
   // ===== 13. Dimensions d'écran =====
   const sizes = [['android-360x780', 360, 780], ['fold-ferme-344x882', 344, 882], ['fold-ouvert-673x841', 673, 841], ['fold-ouvert-paysage-884x1104', 884, 1104], ['iphone-390x844', 390, 844], ['ipad-820x1180', 820, 1180], ['desktop-1440x900', 1440, 900]];

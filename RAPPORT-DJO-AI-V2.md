@@ -62,7 +62,7 @@ Sources :
 | `agnes-video-2.5-flash` | texte (`mode: text`), image (`mode: keyframe`, `first_frame`, `last_frame`) | `seconds` "4" à "12" (chaîne), `size` "720P" uniquement, `aspect_ratio` 21:9 / 16:9 / 4:3 / 1:1 / 3:4 / 9:16 | **0 $ actuellement** (tarif public 0,025 $/s) |
 | `agnes-video-2.5` | idem | `size` 720P / 1080P / 1K / 2K | 0,025 / 0,040 / 0,040 / 0,055 $/s |
 | `agnes-video-3.0-preview` | **texte uniquement** (`mode: text`) | `seconds` (exemple "5"), `size` "1080P", `aspect_ratio` (exemple "16:9") | 0,08 $/s, accès prioritaire via l'Agent Plan |
-| `agnes-video-v2.0` | texte, image | `width`, `height`, `num_frames`, `frame_rate` (d'après l'ancien catalogue) | non documenté |
+| `agnes-video-v2.0` | texte, image | `width`, `height`, `num_frames`, `frame_rate` (d'après l'ancien catalogue) | **tarif inconnu** |
 | `agnes-image-2.5-flash` (et 2.1, 2.0) | texte, `extra_body.image` (URL publique **ou data URI**) | `size` 1K–4K, `ratio` 1:1, 3:4, 4:3, 16:9, 9:16, 2:3, 3:2, 21:9, `extra_body.response_format` | **0 $ actuellement** (tarif public 0,010 à 0,024 $/image) |
 | `agnes-3.0-flash` | chat, images, streaming | `chat_template_kwargs.enable_thinking` | **0 $ actuellement** |
 
@@ -90,7 +90,7 @@ Points de la doc appliqués dans le code :
 - Choix entre les modèles officiels sous forme de cartes, avec le prix par seconde ou « Gratuit actuellement ». 2.5 Flash est le modèle par défaut ; l'ancien v2.0 est placé en dernier, avec un avertissement.
 - Texte → vidéo et image → vidéo. Le modèle 3.0 Preview n'accepte que du texte : l'image de départ est alors désactivée, avec une explication.
 - Choix de la **durée**, de la **résolution** et du **format** (vertical, horizontal, carré ; d'autres formats en mode expert), limités aux valeurs de chaque modèle.
-- **Coût estimé** affiché en permanence : prix actuel (offre d'essai) et tarif public.
+- **Coût** affiché en permanence, avec trois états distincts : « Gratuit temporairement », « Payant » (tarif public) et « Tarif inconnu ».
 - **Confirmation obligatoire** avant chaque vidéo, avec le récapitulatif et le coût.
 - **Un seul envoi, jamais de relance automatique.** En cas de coupure pendant l'envoi, la vidéo passe en « Statut inconnu » avec un conseil : vérifier la console Agnès avant de relancer.
 - Suivi de progression (pourcentage, statut, barre).
@@ -106,7 +106,7 @@ Points de la doc appliqués dans le code :
 - Formats Portrait, Carré, Paysage (et 3:4, 2:3, 4:3, 3:2, 21:9 en mode expert).
 - Images de référence (4 au maximum, le coût des images au-delà de 3 est compté).
 - Bouton **🎬 Animer**, qui choisit un modèle vidéo compatible.
-- Coût estimé, confirmation (avec option « ne plus demander »), un seul envoi par image.
+- Coût affiché, confirmation à chaque fois, un seul envoi par image.
 
 ### Chat
 - Conversations existantes conservées.
@@ -155,7 +155,7 @@ Un test crée des données au format de la v1, ouvre la v2 et vérifie que tout 
 
 ## 5. Tests
 
-### Réellement testés (API Agnès simulée, Chromium automatisé) : 53 sur 53 réussis
+### Réellement testés (API Agnès simulée, Chromium automatisé) : 59 sur 59 réussis
 
 - Préservation des données de la v1 : clés, conversations, prénom, galerie, migration du choix vidéo.
 - Absence de clé API dans le code. Absence de clé dans le journal.
@@ -174,7 +174,7 @@ Un test crée des données au format de la v1, ouvre la v2 et vérifie que tout 
 
 ### À tester avec l'API réelle (non testé : appels payants ou accès réseau impossible)
 
-1. **Agnes Video 3.0 Preview** : la doc ne donne que l'exemple 5 s / 16:9. Les durées 10 et 15 s et les formats 9:16 et 1:1 proposés sont **à confirmer**. Une valeur refusée renvoie une erreur 400.
+1. **Agnes Video 3.0 Preview** : seules les valeurs confirmées par la doc sont proposées (5 s, 16:9, 1080P). L'accès de ta clé à ce modèle payant reste à vérifier.
 2. **Image de l'appareil → vidéo 2.5** : la doc demande une adresse publique. L'envoi en data URI (comme dans la v1) n'est pas documenté. Les images créées dans Djo AI, elles, sont envoyées par leur adresse publique, conformément à la doc.
 2 bis. **`agnes-video-v2.0`** : n'est plus documenté. Il faut vérifier qu'il fonctionne encore pour ta clé.
 3. Format exact des réponses réelles : champ de l'identifiant vidéo, statuts, emplacement du lien final. Le code accepte les variantes connues.
@@ -193,3 +193,23 @@ Un test crée des données au format de la v1, ouvre la v2 et vérifie que tout 
 - Relire et tester la branche `claude/djo-ai-v2`. Par exemple, ouvrir l'aperçu GitHub Pages d'une copie, ou lancer `python3 -m http.server` en local.
 - Fusionner avec `main` **uniquement après ta validation**.
 - Après la mise en ligne, l'ancienne version reste en cache au plus une ouverture : le service worker charge d'abord la version en ligne.
+
+---
+
+## 7. Corrections finales (après relecture)
+
+| # | Demande | Correction |
+|---|---|---|
+| 1 | Photos du téléphone et vidéo | Agnès ne documente pas l'envoi d'une photo de l'appareil (data URI) pour la vidéo : la doc demande une adresse publique. L'app l'indique comme **« essai non garanti »** sur l'écran et avant l'envoi, et le bouton devient « Essayer quand même (non garanti) ». La méthode conforme est indiquée : créer l'image dans Djo AI, puis « Animer » (envoi par adresse publique). |
+| 2 | Video 3.0 Preview | Limité aux valeurs confirmées : 5 s, 16:9, 1080P, texte seulement. |
+| 3 | Tarifs | Trois états distincts partout : 🟢 Gratuit temporairement (2.5 Flash, images, 3.0 Flash), 💶 Payant (2.5, 3.0 Preview, chats Pro), 🟠 Tarif inconnu (v2.0, ancien 2.5 Flash texte). L'option « ne plus demander » des images est supprimée : chaque génération est confirmée. Le secours automatique du chat ne passe que par Agnes 3.0 Flash (gratuit temporairement), jamais par un modèle payant ou de tarif inconnu. |
+| 4 | Clés API | Tests ajoutés : aucune clé dans les fichiers distribués, les exports (Markdown et JSON) ni le journal. Les messages d'erreur sont aussi nettoyés. Le script du pack USB refuse de créer le pack s'il détecte une clé. |
+| 5 | Design et modules | Design, logo, moteur musical et mode simple inchangés. Seuls des textes et des listes de valeurs ont été modifiés. « Nettoyer le cache » ne touche plus qu'aux caches de Djo AI. |
+| 6 | Version de test | Prévue à l'adresse `https://djolivier71-source.github.io/djo-ai-test/`, dans un dépôt séparé, sans toucher à la version publiée (voir ci-dessous). |
+| 7 | Guide familial | `distribution/GUIDE-FAMILLE.html` |
+| 8 | Pack USB | `outils/creer-pack-usb.sh` crée `DjoAI-2.0-test.zip` : guide, instructions par appareil, QR code, application v2, v1 de secours, procédure de retour, empreintes SHA-256. Aucun APK n'est nécessaire : l'app s'installe depuis le navigateur. |
+| 9 | Données et retour | Test ajouté : la v1 relit les données écrites par la v2. Procédure dans `distribution/RETOUR-VERSION-PRECEDENTE.md`. |
+
+**Hébergement de la version de test.** GitHub Pages ne publie qu'un site par dépôt, et le site de `djo-ai` vient de `main`. La version de test doit donc passer par un **dépôt séparé `djo-ai-test`**. Comme elle est sur la même adresse de base (`djolivier71-source.github.io`), elle retrouve les données existantes sur Android et sur ordinateur. Un service tiers (de type raw.githack) a été écarté : d'autres sites y partagent la même adresse de base et pourraient lire les clés.
+
+Tests : **59 sur 59 réussis** avec l'API simulée. Aucune génération payante, aucune fusion avec `main`.
