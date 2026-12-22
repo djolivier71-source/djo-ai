@@ -481,3 +481,5 @@ Write-Host ''
 Write-Host ('Terminé en ' + $json.duree_min + ' min. RIEN n''a été modifié, téléchargé ni installé.') -ForegroundColor Green
 Write-Host ('Envoie-moi : ' + $zip) -ForegroundColor Green
 Write-Host 'Il ne contient ni photo, ni clé, ni ton nom d''utilisateur (remplacé par %USERPROFILE%). Relis-le si tu veux avant de l''envoyer.'
+# Ouvre l'Explorateur sur le ZIP à envoyer (lecture seule, rien n'est modifié)
+try { if (Test-Path -LiteralPath $zip) { Start-Process explorer.exe -ArgumentList ('/select,"' + $zip + '"') } else { Start-Process explorer.exe -ArgumentList ('"' + $Sortie + '"') } } catch {}
