@@ -19,20 +19,35 @@ import folder_paths
 import comfy.utils
 from comfy import model_management
 
-VERSION = "1.0.0"
+VERSION = "1.2.0"
 
 NIVEAUX = ["Légère", "Prononcée", "Extrême"]
 RESSEMBLANCE = ["Standard", "Forte", "Maximale"]
 CADRAGES = ["Portrait (tête et épaules)", "Personnage (grosse tête, petit corps)"]
+EXPRESSIONS = ["Celle de la photo", "Sourire", "Grand éclat de rire"]
+TENUES = ["Celle de la photo", "Costume élégant", "Libre (au choix de l'IA)"]
 PROFILS = ["RAPIDE (essai)", "QUALITÉ (portrait détaillé)", "IMPRESSION A4", "IMPRESSION A3"]
 
 EXAGERATION = {
     "Légère": "gently exaggerated distinctive facial features, head slightly larger than normal, charming and flattering",
-    "Prononcée": "strongly exaggerated distinctive facial features, big oversized head, enlarged nose, chin, ears and smile, comical expression",
+    "Prononcée": "strongly exaggerated distinctive facial features, big oversized head, enlarged nose, chin and ears, comical proportions",
     "Extrême": "extremely exaggerated caricature, enormous oversized head, wildly exaggerated distinctive features, rubbery comic proportions, very funny",
 }
-IDENTITE = ("the person stays instantly recognizable: same eyes, same hairstyle and hair colour, same facial hair, "
-            "same glasses if any, same skin tone, same age")
+IDENTITE = ("the person stays instantly recognizable: same eye colour, same hairline, same hairstyle, "
+            "same hair and beard colour including grey hairs, same facial hair, same glasses if any, same skin tone, same apparent age")
+# Essais réels V1.1 : les consignes « sourire » changeaient le visage, et le LoRA ajoutait costume-cravate et fausse signature.
+EXPRESSION_TXT = {
+    "Celle de la photo": "same facial expression as in the photo",
+    "Sourire": "warm friendly smile",
+    "Grand éclat de rire": "big hearty laugh, comical expression",
+}
+TENUE_TXT = {
+    "Celle de la photo": "wearing the same clothes as in the photo",
+    "Costume élégant": "wearing an elegant suit",
+    "Libre (au choix de l'IA)": "",
+}
+# Ne pas écrire « signature » ou « watermark » : sans prompt négatif (FLUX), ces mots en font apparaître.
+FIN_CONSIGNE = "clean uncluttered background, empty corners, hand-drawn illustration, not a photograph."
 
 STYLES_COULEUR = {
     "Caricature humoristique": "CCTUR3 caricature portrait of {qui}, {exa}, cartoonish, vivid colours, professional caricature artist illustration, plain light background",
@@ -66,7 +81,7 @@ PROFIL_REGLAGES = {
 }
 
 
-def _reglages(famille, style, exageration, ressemblance, cadrage, profil, description):
+def _reglages(famille, style, exageration, ressemblance, cadrage, profil, description, expression=EXPRESSIONS[0], tenue=TENUES[0]):
     styles = STYLES_COULEUR if famille == "couleur" else STYLES_NB
     if style not in styles:
         style = list(styles)[0]
@@ -79,7 +94,10 @@ def _reglages(famille, style, exageration, ressemblance, cadrage, profil, descri
     texte = styles[style].format(qui=qui, exa=EXAGERATION[NIVEAUX[n]])
     if corps and "body" not in texte:
         texte += ", full body, huge head on a small body"
-    texte += ", " + IDENTITE + ". No text, no signature, no watermark, not a photograph."
+    texte += ", " + EXPRESSION_TXT.get(expression, EXPRESSION_TXT[EXPRESSIONS[0]])
+    if TENUE_TXT.get(tenue, ""):
+        texte += ", " + TENUE_TXT[tenue]
+    texte += ", " + IDENTITE + ", " + FIN_CONSIGNE
     w, h, steps, cote = PROFIL_REGLAGES.get(profil, PROFIL_REGLAGES[PROFILS[0]])
     if corps and cote == 0:
         h = int(h * 1.125) // 16 * 16  # un peu plus haut pour le petit corps
@@ -93,9 +111,9 @@ def _reglages(famille, style, exageration, ressemblance, cadrage, profil, descri
         denoise = min(denoise, 0.9)
     prefixe = "DJO Caricatures/{}_{}_{}".format("Couleur" if famille == "couleur" else "NB",
                                               "".join(c for c in style if c.isalnum())[:28], NIVEAUX[n])
-    resume = "{} · {} · {} · ressemblance {} · {} · {}×{} · {} étapes · LoRA {} · PuLID {} (fin {}) · denoise {}".format(
+    resume = "{} · {} · {} · ressemblance {} · {} · expression {} · {}×{} · {} étapes · LoRA {} · PuLID {} (fin {}) · denoise {}".format(
         "COULEUR" if famille == "couleur" else "NOIR ET BLANC", style, NIVEAUX[n], ressemblance,
-        "personnage" if corps else "portrait", w, h, steps, lora, round(poids, 3), fin, denoise)
+        "personnage" if corps else "portrait", expression, w, h, steps, lora, round(poids, 3), fin, denoise)
     return (texte, w, h, steps, float(denoise), float(lora), float(round(poids, 3)), float(fin), 3.5, profil, prefixe, resume)
 
 
@@ -114,13 +132,15 @@ class _ReglagesBase:
             "exageration": (NIVEAUX, {"default": "Prononcée"}),
             "ressemblance": (RESSEMBLANCE, {"default": "Forte"}),
             "cadrage": (CADRAGES,),
+            "expression": (EXPRESSIONS, {"default": EXPRESSIONS[0]}),
+            "tenue": (TENUES, {"default": TENUES[0]}),
             "profil": (PROFILS, {"default": PROFILS[0]}),
             "description": ("STRING", {"multiline": True, "default": "",
-                                       "placeholder": "Facultatif, en anglais de préférence : ex. man, short grey hair, glasses, beard, red sweater"}),
+                                       "placeholder": "Facultatif, en anglais : ex. man about 50, balding, very short grey hair, grey stubble beard, blue eyes"}),
         }}
 
-    def calculer(self, style, exageration, ressemblance, cadrage, profil, description):
-        r = _reglages(self.FAMILLE, style, exageration, ressemblance, cadrage, profil, description)
+    def calculer(self, style, exageration, ressemblance, cadrage, profil, description, expression=EXPRESSIONS[0], tenue=TENUES[0]):
+        r = _reglages(self.FAMILLE, style, exageration, ressemblance, cadrage, profil, description, expression, tenue)
         print("[DJ.O Caricature] " + r[-1])
         return r
 

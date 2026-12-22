@@ -1,4 +1,4 @@
-# DJ.O CARICATURE STUDIO LOCAL V1.1 — rapport technique de compatibilité
+# DJ.O CARICATURE STUDIO LOCAL V1.2 — rapport technique de compatibilité
 
 Date : 22/12/2026. Matériel cible : ASUS TUF Gaming A16, RTX 5070 Laptop (8 Go de VRAM, Blackwell sm_120), 32 Go de RAM, Windows 11, ComfyUI Desktop et ComfyUI Pinokio.
 
@@ -114,6 +114,8 @@ Ces valeurs de départ viennent des fiches des LoRA et de l'architecture des mod
 | Relance de l'installateur | ✅ rien de retéléchargé, rien d'écrasé |
 | Analyse syntaxique PowerShell | ✅ 0 erreur |
 | 1er essai réel sur ton ASUS (V1.0) | ⚠️ installation et chargement OK ; arrêt au KSampler : « pulid_forward_orig() got an unexpected keyword argument » → corrigé en V1.1 |
+| 2e essai réel (V1.1, dessin à la plume en entrée) | ✅ génération OK (KSampler ≈ 46 s en RAPIDE) ; style réussi, ressemblance moyenne (photo d'entrée dessinée) |
+| 3e essai réel (V1.1, vraie photo, ressemblance Maximale) | ✅ KSampler ≈ 43 s ; ressemblance nettement meilleure ; défauts : sourire imposé, costume-cravate inventé, barbe et cheveux trop foncés, fausse signature → corrigés en V1.2 |
 | Correctif PuLID-Flux sur le code FLUX du ComfyUI actuel (mini-modèle, CPU) | ✅ erreur reproduite avant, sortie identique après (écart 0,0) ; versions lldacing et balazik corrigées, sipie800 déjà compatible |
 | **Génération FLUX + PuLID réelle sur RTX 5070** | ❌ **non testée** (pas de GPU ici) |
 | **Qualité, ressemblance, durées** | ❌ **à mesurer sur ton ASUS** |
@@ -125,3 +127,10 @@ Ces valeurs de départ viennent des fiches des LoRA et de l'architecture des mod
 - **Gros LoRA N&B :** den123 (613 Mo) peut dominer l'image et ses forces sont volontairement plus basses. Les styles « graphite », « Montmartre » et « presse » s'appuient sur la consigne ; le style natif de ce LoRA est le dessin à la plume.
 - **Plusieurs personnes sur la photo :** PuLID prend le visage principal. Les photos de groupe ne sont pas prévues dans cette V1.
 - **Ancien ComfyUI :** si ton ComfyUI date d'avant mi-2024, le node FluxGuidance ou le format des workflows peut manquer. Le rapport le signalera.
+
+## 8. Changements de la V1.2 (d'après les essais réels)
+
+- **Nouveau réglage « expression »** : « Celle de la photo » par défaut, ou « Sourire », ou « Grand éclat de rire ». Le niveau « Prononcée » n'impose plus de sourire, car changer l'expression faisait perdre de la ressemblance.
+- **Nouveau réglage « tenue »** : « Celle de la photo » par défaut, ou « Costume élégant », ou « Libre ». Le LoRA ajoutait souvent un costume-cravate.
+- **Consigne d'identité renforcée** : couleur des yeux, ligne des cheveux, couleur des cheveux et de la barbe y compris les cheveux gris, âge apparent.
+- **Mots « signature » et « watermark » retirés** de la consigne. FLUX n'a pas de prompt négatif : écrire « no signature » peut au contraire faire apparaître une signature. Ils sont remplacés par « clean uncluttered background, empty corners ».

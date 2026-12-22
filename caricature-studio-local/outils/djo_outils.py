@@ -368,7 +368,7 @@ class Graphe:
         return {"id": "djo-caricature-studio", "revision": 0, "last_node_id": self.nid, "last_link_id": self.lid,
                 "nodes": self.nodes, "links": self.links, "groups": self.groups, "config": {},
                 "extra": {"ds": {"scale": 0.75, "offset": [40, 40]}, "frontendVersion": "1.30.0",
-                          "djo_caricature_studio": "1.0.0"}, "version": 0.4}
+                          "djo_caricature_studio": "1.2.0"}, "version": 0.4}
 
 
 VERT = ("#2a5a3a", "#335f42")
@@ -378,13 +378,13 @@ GRIS = ("#333", "#3a3a3a")
 
 NOTE_COULEUR = """## DJ.O CARICATURE STUDIO — COULEUR
 **1.** Clique sur **« choose file to upload »** dans *TA PHOTO* et choisis la photo (visage net, bien éclairé, de face ou de trois quarts).
-**2.** Dans *RÉGLAGES*, choisis le **style**, l'**exagération**, la **ressemblance**, le **cadrage** et le **profil**.
+**2.** Dans *RÉGLAGES*, choisis le **style**, l'**exagération**, la **ressemblance**, le **cadrage**, l'**expression**, la **tenue** et le **profil**.
 **3.** Clique sur **Run / Exécuter** (en haut). Aperçu à droite ; PNG + JPEG dans *output/DJO Caricatures*.
 
 - Commence en **RAPIDE** (≈ 1 min) pour choisir le style, puis **QUALITÉ** ou **IMPRESSION A4/A3**.
 - **Seed** (dans GÉNÉRATION) : *randomize* = nouvelle version à chaque essai, *fixed* = refaire la même avec d'autres réglages.
-- **Description** (facultative, en anglais) : ex. *man, short grey hair, glasses, beard*. Aide beaucoup la ressemblance.
-- Pas assez ressemblant ? **Ressemblance : Maximale**. Pas assez caricatural ? **Exagération : Extrême** ou **Ressemblance : Standard**.
+- **Description** (facultative, en anglais) : âge, cheveux, barbe, couleur des yeux. Ex. *man about 50, balding, very short grey hair, grey stubble beard, blue eyes*. Améliore nettement la ressemblance.
+- Pas assez ressemblant ? **Ressemblance : Maximale** et **Expression : Celle de la photo**. Pas assez caricatural ? **Exagération : Extrême** ou **Ressemblance : Standard**.
 - Ne modifie pas les nodes du groupe MODÈLES : ils sont préconfigurés pour ton ASUS (8 Go de VRAM).
 LoRA : TheAwakenOne/caricature (CCTUR3) · Identité : PuLID-FLUX · Modèle : FLUX.1-dev"""
 
@@ -399,7 +399,7 @@ def construire(famille, c, variante_pulid="ll"):
     photo = g.node("LoadImage", (40, 70), (380, 460), ["DJO-mets-ta-photo-ici.png", "image"], [], [("IMAGE", "IMAGE"), ("MASK", "MASK")],
                    "📷 TA PHOTO", VERT)
     reg = g.node("DJOCaricatureNoirBlanc" if nb else "DJOCaricatureCouleur", (440, 70), (380, 420),
-                 [("Crayon graphite" if nb else "Caricature humoristique"), "Prononcée", "Forte", "Portrait (tête et épaules)", "RAPIDE (essai)", ""],
+                 [("Crayon graphite" if nb else "Caricature humoristique"), "Prononcée", "Forte", "Portrait (tête et épaules)", "Celle de la photo", "Celle de la photo", "RAPIDE (essai)", ""],
                  [], [("consigne", "STRING"), ("largeur", "INT"), ("hauteur", "INT"), ("etapes", "INT"), ("denoise", "FLOAT"), ("force_lora", "FLOAT"),
                       ("poids_pulid", "FLOAT"), ("fin_pulid", "FLOAT"), ("guidance", "FLOAT"), ("profil", "STRING"), ("prefixe", "STRING"), ("resume", "STRING")],
                  "🎨 RÉGLAGES " + ("NOIR ET BLANC" if nb else "COULEUR"), VERT)

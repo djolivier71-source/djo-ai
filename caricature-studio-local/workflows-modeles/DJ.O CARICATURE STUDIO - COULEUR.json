@@ -166,6 +166,8 @@
     "Prononcée",
     "Forte",
     "Portrait (tête et épaules)",
+    "Celle de la photo",
+    "Celle de la photo",
     "RAPIDE (essai)",
     ""
    ],
@@ -193,7 +195,7 @@
     "Node name for S&R": "MarkdownNote"
    },
    "widgets_values": [
-    "## DJ.O CARICATURE STUDIO — COULEUR\n**1.** Clique sur **« choose file to upload »** dans *TA PHOTO* et choisis la photo (visage net, bien éclairé, de face ou de trois quarts).\n**2.** Dans *RÉGLAGES*, choisis le **style**, l'**exagération**, la **ressemblance**, le **cadrage** et le **profil**.\n**3.** Clique sur **Run / Exécuter** (en haut). Aperçu à droite ; PNG + JPEG dans *output/DJO Caricatures*.\n\n- Commence en **RAPIDE** (≈ 1 min) pour choisir le style, puis **QUALITÉ** ou **IMPRESSION A4/A3**.\n- **Seed** (dans GÉNÉRATION) : *randomize* = nouvelle version à chaque essai, *fixed* = refaire la même avec d'autres réglages.\n- **Description** (facultative, en anglais) : ex. *man, short grey hair, glasses, beard*. Aide beaucoup la ressemblance.\n- Pas assez ressemblant ? **Ressemblance : Maximale**. Pas assez caricatural ? **Exagération : Extrême** ou **Ressemblance : Standard**.\n- Ne modifie pas les nodes du groupe MODÈLES : ils sont préconfigurés pour ton ASUS (8 Go de VRAM).\nLoRA : TheAwakenOne/caricature (CCTUR3) · Identité : PuLID-FLUX · Modèle : FLUX.1-dev"
+    "## DJ.O CARICATURE STUDIO — COULEUR\n**1.** Clique sur **« choose file to upload »** dans *TA PHOTO* et choisis la photo (visage net, bien éclairé, de face ou de trois quarts).\n**2.** Dans *RÉGLAGES*, choisis le **style**, l'**exagération**, la **ressemblance**, le **cadrage**, l'**expression**, la **tenue** et le **profil**.\n**3.** Clique sur **Run / Exécuter** (en haut). Aperçu à droite ; PNG + JPEG dans *output/DJO Caricatures*.\n\n- Commence en **RAPIDE** (≈ 1 min) pour choisir le style, puis **QUALITÉ** ou **IMPRESSION A4/A3**.\n- **Seed** (dans GÉNÉRATION) : *randomize* = nouvelle version à chaque essai, *fixed* = refaire la même avec d'autres réglages.\n- **Description** (facultative, en anglais) : âge, cheveux, barbe, couleur des yeux. Ex. *man about 50, balding, very short grey hair, grey stubble beard, blue eyes*. Améliore nettement la ressemblance.\n- Pas assez ressemblant ? **Ressemblance : Maximale** et **Expression : Celle de la photo**. Pas assez caricatural ? **Exagération : Extrême** ou **Ressemblance : Standard**.\n- Ne modifie pas les nodes du groupe MODÈLES : ils sont préconfigurés pour ton ASUS (8 Go de VRAM).\nLoRA : TheAwakenOne/caricature (CCTUR3) · Identité : PuLID-FLUX · Modèle : FLUX.1-dev"
    ],
    "title": "Mode d'emploi",
    "color": "#333",
@@ -1383,7 +1385,7 @@
    ]
   },
   "frontendVersion": "1.30.0",
-  "djo_caricature_studio": "1.0.0"
+  "djo_caricature_studio": "1.2.0"
  },
  "version": 0.4
 }

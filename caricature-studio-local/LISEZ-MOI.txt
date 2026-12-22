@@ -1,4 +1,4 @@
-DJ.O CARICATURE STUDIO LOCAL V1 — GUIDE SIMPLE
+DJ.O CARICATURE STUDIO LOCAL V1.2 — GUIDE SIMPLE
 ==============================================
 
 Tout fonctionne sur ton ASUS, avec ton ComfyUI déjà installé.
@@ -51,8 +51,11 @@ Options (pour utilisateur avancé, dans une fenêtre PowerShell ouverte dans le 
      exagération    Légère / Prononcée / Extrême
      ressemblance   Standard / Forte / Maximale (Forte par défaut)
      cadrage        Portrait (tête et épaules) ou Personnage (grosse tête, petit corps)
+     expression     Celle de la photo (conseillé pour la ressemblance) / Sourire / Grand éclat de rire
+     tenue          Celle de la photo / Costume élégant / Libre (au choix de l'IA)
      profil         RAPIDE (essai) / QUALITÉ / IMPRESSION A4 / IMPRESSION A3
-     description    facultatif, en anglais. Ex. : man, short grey hair, glasses, beard
+     description    facultatif mais très utile, en anglais. Ex. : man about 50, balding, very short grey hair,
+                    grey stubble beard, blue eyes
 5) Clique sur « Run » (bouton bleu en haut à droite).
 6) L'image apparaît dans « APERÇU ». Le PNG et le JPEG (300 dpi) sont enregistrés dans
    le dossier output\DJO Caricatures de ton ComfyUI.
