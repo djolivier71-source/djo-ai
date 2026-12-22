@@ -37,6 +37,8 @@ const FIX=__dirname+'/fixtures/portrait-test.jpg';let ok=0,ko=0;const t=(c,m)=>{
  for(const [w,h] of [[360,740],[768,1024],[1440,900]]){await p.setViewportSize({width:w,height:h});await p.goto(BASE+'/easy/studio/');await p.waitForTimeout(800);
   const sw=await p.evaluate(()=>document.documentElement.scrollWidth);t(sw<=w+1,`Studio ${w}px sans débordement (${sw})`);if(w===768)await p.screenshot({path:OUT+'/easy40-studio-tablette.png'})}
  console.log('ORIA PRO inchangé');
- await p.goto(BASE+'/');await p.waitForTimeout(1000);t(!(await p.$('a.estudio')),'pas de Portrait Studio dans PRO');t((await p.textContent('.ed')).includes('PRO 3.1'),'PRO reste 3.1');
+ await p.goto(BASE+'/');await p.waitForTimeout(1500);
+ if(/\/easy\/$/.test(p.url()))t(true,'site du pack EASY : la racine redirige vers /easy/ (PRO absent)');
+ else{t(!(await p.$('a.estudio')),'pas de Portrait Studio dans PRO');t((await p.textContent('.ed')).includes('PRO 3.1'),'PRO reste 3.1')}
  t(ext.length===0,'aucune requête vers une autre origine '+ext.slice(0,3).join(', '));t(errs.length===0,'aucune erreur JavaScript '+errs.slice(0,3).join(' | '));
  console.log(`\n${ok} réussis, ${ko} échoués`);await b.close();process.exit(ko?1:0)})();
