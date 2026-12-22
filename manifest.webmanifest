@@ -2,7 +2,7 @@
   "id": "./",
   "name": "ORIA PRO",
   "short_name": "ORIA PRO",
-  "description": "ORIA PRO 3.1 : chat, images, vidéos, caricatures, voix et documents avec tes propres fournisseurs IA",
+  "description": "ORIA PRO 3.2 : chat, images, vidéos, caricatures artistes (Fotor), voix et documents avec tes propres fournisseurs IA",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

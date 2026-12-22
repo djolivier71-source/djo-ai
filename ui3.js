@@ -76,7 +76,7 @@ function freeSummary(p){
   if(st.every(s=>s==='paid'))return ['paid','Payant'];
   return ['unknown','Tarif non confirmé'];
 }
-const CAP_TXT={chat:'Chat',vision:'Vision',image:'Images',video:'Vidéo',tts:'Voix',stt:'Transcription'};
+const CAP_TXT={chat:'Chat',vision:'Vision',image:'Images',video:'Vidéo',tts:'Voix',stt:'Transcription',caric:'Caricatures'};
 function fieldHtml(p,f,c,locked){
   const v=c[f.k]||'';
   if(f.type==='select')return `<label class="l">${esc(f.label)}</label><select data-f="${f.k}" ${locked?'disabled':''}>${f.options.map(o=>`<option value="${esc(o[0])}" ${v===o[0]?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;

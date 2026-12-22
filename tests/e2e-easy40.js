@@ -9,7 +9,7 @@ const FIX=__dirname+'/fixtures/portrait-test.jpg';let ok=0,ko=0;const t=(c,m)=>{
  await p.goto(BASE+'/easy/');await p.evaluate(()=>{localStorage.setItem('oe_test_conserve','oui')});await p.reload();await p.waitForTimeout(1500);
  const no=await p.$('#sNo');if(no&&await no.isVisible())await no.click();await p.waitForTimeout(300);
  t(await p.isVisible('a.estudio'),'carte Portrait Studio visible');
- t((await p.textContent('.ed')).includes('EASY 4.0'),'badge EASY 4.0');
+ t((await p.textContent('.ed')).includes('EASY 4.1'),'badge EASY 4.1');
  for(const m of ['chat','image','video','caric','gallery'])t(!!(await p.$(`[data-emod=${m}]`)),'module en ligne conservé : '+m);
  await p.screenshot({path:OUT+'/easy40-accueil.png'});
  console.log('Studio');
@@ -39,6 +39,6 @@ const FIX=__dirname+'/fixtures/portrait-test.jpg';let ok=0,ko=0;const t=(c,m)=>{
  console.log('ORIA PRO inchangé');
  await p.goto(BASE+'/');await p.waitForTimeout(1500);
  if(/\/easy\/$/.test(p.url()))t(true,'site du pack EASY : la racine redirige vers /easy/ (PRO absent)');
- else{t(!(await p.$('a.estudio')),'pas de Portrait Studio dans PRO');t((await p.textContent('.ed')).includes('PRO 3.1'),'PRO reste 3.1')}
+ else{t(!(await p.$('a.estudio')),'pas de Portrait Studio dans PRO');t((await p.textContent('.ed')).includes('PRO 3.2'),'PRO 3.2 (moteur commun)')}
  t(ext.length===0,'aucune requête vers une autre origine '+ext.slice(0,3).join(', '));t(errs.length===0,'aucune erreur JavaScript '+errs.slice(0,3).join(' | '));
  console.log(`\n${ok} réussis, ${ko} échoués`);await b.close();process.exit(ko?1:0)})();

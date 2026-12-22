@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ORIA EASY">
-<meta name="description" content="ORIA EASY 4.0 : Portrait Studio hors connexion et IA facile en option. Retoucher un portrait, poser une question, créer une image, une vidéo ou une caricature.">
+<meta name="description" content="ORIA EASY 4.1 : Portrait Studio hors connexion et IA facile en option. Retoucher un portrait, poser une question, créer une image, une vidéo ou une caricature.">
 <title>ORIA EASY</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -22,7 +22,7 @@
 </head>
 <body>
 <header>
-  <button class="brand" type="button" data-go="home" aria-label="ORIA EASY, accueil"><img src="logo-160.webp" alt="" width="52" height="52"><span class="bname"><b>ORIA</b> <span class="ed">EASY 4.0</span></span></button>
+  <button class="brand" type="button" data-go="home" aria-label="ORIA EASY, accueil"><img src="logo-160.webp" alt="" width="52" height="52"><span class="bname"><b>ORIA</b> <span class="ed">EASY 4.1</span></span></button>
   <h1 class="sr">ORIA EASY</h1>
   <span class="offline" id="offBadge" hidden>Hors ligne</span>
   <button class="keydot" id="keydot" type="button" style="background:none;border:0;font:inherit;cursor:pointer;min-height:40px" aria-label="Mes fournisseurs IA"><i></i><span>Fournisseurs</span></button>
@@ -191,6 +191,7 @@
     </div>
     <input type="file" id="caricFile" accept="image/*" class="sr">
     <input type="file" id="caricCam" accept="image/*" capture="user" class="sr">
+    <input type="file" id="caricMore" accept="image/*" multiple class="sr">
     <div id="caricOrig" class="corigbox mt"></div>
     <label class="l mt">Format</label>
     <div class="seg" id="caricFmt"></div>
@@ -199,6 +200,7 @@
     <label class="l">2. Comment ?</label>
     <div class="seg" id="caricMode"></div>
     <p class="hint mt" id="caricInfo" aria-live="polite"></p>
+    <div id="caricFotor"></div>
     <p class="hint" id="caricLocalOnly" hidden>Sans clé, choisis « Sur mon appareil » : gratuit, privé et hors connexion.</p>
   </div>
   <div class="card">

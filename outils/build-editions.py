@@ -17,8 +17,8 @@ def rep(old, new, count=1):
 rep('<html lang="fr" data-edition="pro">', '<html lang="fr" data-edition="easy">')
 rep('<title>ORIA PRO</title>', '<title>ORIA EASY</title>')
 rep('content="ORIA PRO"', 'content="ORIA EASY"')
-rep('content="ORIA PRO 3.1 : chat, images, vidéos, caricatures, voix et documents avec tes propres fournisseurs IA"',
-    'content="ORIA EASY 4.0 : Portrait Studio hors connexion et IA facile en option. Retoucher un portrait, poser une question, créer une image, une vidéo ou une caricature."')
+rep('content="ORIA PRO 3.2 : chat, images, vidéos, caricatures artistes (Fotor), voix et documents avec tes propres fournisseurs IA"',
+    'content="ORIA EASY 4.1 : Portrait Studio hors connexion et IA facile en option. Retoucher un portrait, poser une question, créer une image, une vidéo ou une caricature."')
 # Ressources communes : chargées depuis la racine
 for f in ['styles.css', 'icons.js', 'providers.js', 'app.js', 'ui3.js', 'docs.js', 'caricature.js']:
     s = re.sub(r'(href|src)="' + re.escape(f) + '"', r'\1="../' + f + '"', s)
@@ -26,7 +26,7 @@ rep('<script src="../caricature.js"></script>', '<script src="../caricature.js">
 rep('<link rel="stylesheet" href="../styles.css">', '<link rel="stylesheet" href="../styles.css">\n<link rel="stylesheet" href="../easy.css">')
 # En-tête
 rep('aria-label="ORIA PRO, accueil"', 'aria-label="ORIA EASY, accueil"')
-rep('<span class="ed">PRO 3.1</span>', '<span class="ed">EASY 4.0</span>')
+rep('<span class="ed">PRO 3.2</span>', '<span class="ed">EASY 4.1</span>')
 rep('<h1 class="sr">ORIA PRO</h1>', '<h1 class="sr">ORIA EASY</h1>')
 rep('aria-label="Réglages" title="Réglages"', 'aria-label="Mes réglages" title="Mes réglages"')
 rep('Installer ORIA PRO', 'Installer ORIA EASY')

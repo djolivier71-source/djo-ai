@@ -1,4 +1,4 @@
-/* ORIA EASY 4.0 — couche « débutant » posée sur le moteur commun ORIA.
+/* ORIA EASY 4.1 — couche « débutant » posée sur le moteur commun ORIA.
    Chargé seulement par easy/index.html. Ne modifie aucune donnée d'ORIA PRO :
    EASY a son propre espace (préfixe oe_, base oria-easy, coffre oria-keystore-easy). */
 'use strict';
@@ -144,6 +144,7 @@ function easyFeatures(){
   if(vids.some(id=>priceState(VIDEO_MODELS[id])==='trial'))on.push('Créer une vidéo courte (essai gratuit limité)');else off.push(['Créer une vidéo','active Agnès AI (essai gratuit limité) ; les autres services vidéo sont payants']);
   on.push('Portrait Studio : retouche, lumières, effets et photo d\'identité (sans clé, hors connexion)');
   on.push('Portraits artistiques sur ton appareil (sans clé, hors connexion)');
+  if(hasCreds('fotor'))on.push('Caricature artiste à partir d\'une photo (Fotor, avec tes tokens Fotor)');else off.push(['Caricature artiste (Fotor)','ajoute ta clé Fotor dans le module Caricature (50 tokens offerts à l\'inscription)']);
   if(KEYS.length)on.push('Caricature IA à partir d\'une photo (Agnès, gratuit temporairement)');else off.push(['Caricature IA','active Agnès AI (gratuit temporairement)']);
   if('speechSynthesis' in window)on.push('Lire un texte à voix haute (voix de ton appareil)');
   return {on,off};
@@ -151,7 +152,7 @@ function easyFeatures(){
 
 /* ---------- Démarrage EASY ---------- */
 window.editionBoot=async function(){
-  const av=$('#appVer');if(av)av.textContent='ORIA EASY 4.0 (moteur '+APP_VERSION+')';
+  const av=$('#appVer');if(av)av.textContent='ORIA EASY 4.1 (moteur '+APP_VERSION+')';
   $('#wizardBtn').onclick=()=>easyWizard(false);
   $('#wizardBtn').textContent='Relancer l\'assistant de démarrage';
   renderEasyServices();easyAutoVideo();

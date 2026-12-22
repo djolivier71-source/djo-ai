@@ -1,3 +1,4 @@
 tests/.v1/
 tests/.v2/
 livraison/
+.wrangler/

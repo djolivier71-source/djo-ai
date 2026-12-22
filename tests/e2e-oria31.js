@@ -63,7 +63,7 @@ async function answer(p, yes) { await p.waitForSelector('#sheet.on', { timeout: 
     ok('Manifeste ' + f + ' : plus de raccourci Musique, icônes présentes', !JSON.stringify(m).includes('music') && m.icons.every(i => fs.existsSync(path.join(REPO, path.dirname(f), i.src))) && m.id === './' && m.scope === './');
   }
   const sw = fs.readFileSync(path.join(REPO, 'sw.js'), 'utf8'), esw = fs.readFileSync(path.join(REPO, 'easy/sw.js'), 'utf8');
-  ok('Service workers : PRO 3.1.0, EASY 4.0.0, caricature.js mis en cache (hors connexion)', /BUILD='3\.1\.0'/.test(sw) && /BUILD='4\.0\.0'/.test(esw) && sw.includes("'caricature.js'") && esw.includes("'../caricature.js'"));
+  ok('Service workers : PRO 3.2.0, EASY 4.1.0, caricature.js mis en cache (hors connexion)', /BUILD='3\.2\.0'/.test(sw) && /BUILD='4\.1\.0'/.test(esw) && sw.includes("'caricature.js'") && esw.includes("'../caricature.js'"));
 
   // ===== 2. Détection d'intention (fonction réelle extraite d'app.js) =====
   const a = app.indexOf('const IMG_NOUN='), b = app.indexOf('const IMG_INTENT={');
@@ -111,6 +111,8 @@ async function answer(p, yes) { await p.waitForSelector('#sheet.on', { timeout: 
     if (ed === 'EASY') ok('EASY : grand bouton « Caricature et portrait » à l\'accueil', await page.isVisible('.eb[data-emod=caric]'));
     else ok('PRO : tuile Caricature à l\'accueil (favoris par défaut)', await page.isVisible('#homeFav [data-mod=caric], #homeAll [data-mod=caric]'));
     await page.click(ed === 'EASY' ? '.eb[data-emod=caric]' : 'nav [data-v=caric]'); await page.waitForTimeout(300);
+    ok(`${ed} : 3.2 — « Caricature artiste » (Fotor) proposé par défaut, sans clé : bouton désactivé`, (await page.textContent('#caricMode button.on')).includes('Caricature artiste') && await page.$eval('#caricGo', b => b.disabled));
+    await page.click('#caricMode [data-k=local]'); await page.waitForTimeout(200);
     ok(`${ed} : 9 styles prédéfinis, 7 locaux, Caricature 3D et Montmartre marqués « nécessite le mode IA »`,
       (await page.$$('#caricStyles .cst')).length === 9 && JSON.stringify(await page.$$eval('#caricStyles .cst.off', x => x.map(e => e.dataset.st))) === '["3d","montmartre"]');
     ok(`${ed} : intensité ${ed === 'EASY' ? 'en 3 niveaux (léger, moyen, prononcé)' : 'au curseur précis'}`, ed === 'EASY' ? (await page.$$eval('#caricLv button', x => x.map(e => e.textContent).join())) === 'Léger,Moyen,Prononcé' : !!(await page.$('#caricRange')));
@@ -190,7 +192,7 @@ async function answer(p, yes) { await p.waitForSelector('#sheet.on', { timeout: 
     await context.setOffline(true);
     await page.reload(); await page.waitForTimeout(1000); await closeSheets(page);
     await page.evaluate(() => openModule('caric')); await page.setInputFiles('#caricFile', PHOTO); await page.waitForTimeout(1200);
-    await page.click('[data-st="encre"]'); await page.click('#caricGo');
+    await page.click('#caricMode [data-k=local]'); await page.click('[data-st="encre"]'); await page.click('#caricGo');
     const done = await page.waitForSelector('#caricOut:not([hidden])', { timeout: 15000 }).then(() => true).catch(() => false);
     ok(`${ed} hors connexion : application rechargée depuis le cache et filtre local appliqué`, done);
     await page.goto(url + '?v=caric').catch(() => {}); await page.waitForTimeout(900);

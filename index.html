@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ORIA PRO">
-<meta name="description" content="ORIA PRO 3.1 : chat, images, vidéos, caricatures, voix et documents avec tes propres fournisseurs IA">
+<meta name="description" content="ORIA PRO 3.2 : chat, images, vidéos, caricatures artistes (Fotor), voix et documents avec tes propres fournisseurs IA">
 <title>ORIA PRO</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -21,7 +21,7 @@
 </head>
 <body>
 <header>
-  <button class="brand" type="button" data-go="home" aria-label="ORIA PRO, accueil"><img src="logo-160.webp" alt="" width="52" height="52"><span class="bname"><b>ORIA</b> <span class="ed">PRO 3.1</span></span></button>
+  <button class="brand" type="button" data-go="home" aria-label="ORIA PRO, accueil"><img src="logo-160.webp" alt="" width="52" height="52"><span class="bname"><b>ORIA</b> <span class="ed">PRO 3.2</span></span></button>
   <h1 class="sr">ORIA PRO</h1>
   <span class="offline" id="offBadge" hidden>Hors ligne</span>
   <button class="keydot" id="keydot" type="button" style="background:none;border:0;font:inherit;cursor:pointer;min-height:40px" aria-label="Mes fournisseurs IA"><i></i><span>Fournisseurs</span></button>
@@ -177,6 +177,7 @@
     </div>
     <input type="file" id="caricFile" accept="image/*" class="sr">
     <input type="file" id="caricCam" accept="image/*" capture="user" class="sr">
+    <input type="file" id="caricMore" accept="image/*" multiple class="sr">
     <div id="caricOrig" class="corigbox mt"></div>
     <label class="l mt">Format</label>
     <div class="seg" id="caricFmt"></div>
@@ -185,6 +186,7 @@
     <label class="l">2. Comment ?</label>
     <div class="seg" id="caricMode"></div>
     <p class="hint mt" id="caricInfo" aria-live="polite"></p>
+    <div id="caricFotor"></div>
     <p class="hint" id="caricLocalOnly" hidden>Sans clé, choisis « Sur mon appareil » : gratuit, privé et hors connexion.</p>
   </div>
   <div class="card">
