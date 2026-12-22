@@ -13,7 +13,7 @@ html[data-edition="easy"] .btn{min-height:56px;font-size:17px}
 .eb.c-chat{background:linear-gradient(135deg,#2563EB,#06B6D4)}
 .eb.c-image{background:linear-gradient(135deg,#9333EA,#EC4899)}
 .eb.c-video{background:linear-gradient(135deg,#DC2626,#F97316)}
-.eb.c-music{background:linear-gradient(135deg,#059669,#84CC16)}
+.eb.c-caric{background:linear-gradient(135deg,#059669,#84CC16)}
 .eb.c-gallery{background:linear-gradient(135deg,#4F46E5,#7C3AED)}
 .eb:active{transform:scale(.98)}
 .eb:focus-visible,.esec button:focus-visible{outline:3px solid #FDE047;outline-offset:3px}

@@ -1,0 +1,18 @@
+ORIA sur iPhone et iPad
+=======================
+ORIA PRO  : https://oria-pro.pages.dev/
+ORIA EASY : https://oria-easy.pages.dev/      (QR codes dans ce dossier)
+
+INSTALLER (obligatoirement avec Safari sur les anciennes versions d'iOS ; Chrome et Edge le permettent depuis iOS 16.4)
+1. Ouvre l'adresse dans Safari.
+2. Touche le bouton Partager (carré avec une flèche vers le haut).
+3. « Sur l'écran d'accueil » > « Ajouter ».
+4. Ouvre ORIA depuis l'icône de l'écran d'accueil (et non plus depuis Safari).
+
+IMPORTANT SUR IPHONE ET IPAD
+- L'application installée a son PROPRE stockage, séparé de Safari : configure tes codes d'accès (clés API)
+  APRÈS l'installation, dans l'application ouverte depuis l'écran d'accueil.
+- Si l'application n'est pas ouverte pendant plusieurs semaines, iOS peut effacer ses données (clés, créations).
+  Exporte régulièrement ta configuration (Réglages > Exporter) et télécharge les créations importantes.
+- « Prendre une photo » ouvre l'appareil photo ; « Partager » utilise le partage d'iOS.
+- Ces points n'ont été testés qu'avec un moteur automatisé, pas sur un vrai iPhone : signale-moi tout écart.

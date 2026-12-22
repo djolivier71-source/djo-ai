@@ -27,7 +27,7 @@ function easyAutoVideo(){
   const el=$('#vidEasyInfo');if(el)el.innerHTML=ok.length?`${ic('sparkles')} Choisi pour toi : <b>${esc(m.name)}</b> — ${st==='trial'?'essai gratuit (limité)':st==='paid'?'payant, le prix est affiché avant l\'envoi':'tarif inconnu : bloqué en mode gratuit'}.`:`${ic('info')} Pour créer des vidéos, active d'abord un service vidéo (Mes réglages → Ajouter un service).`;
 }
 function openEasy(id){
-  if(id==='chat'||id==='image'||id==='video'||id==='music'||id==='gallery'||id==='voice'||id==='docs'){openModule(id);if(id==='video')easyAutoVideo();return}
+  if(id==='chat'||id==='image'||id==='video'||id==='caric'||id==='gallery'||id==='voice'||id==='docs'){openModule(id);if(id==='video')easyAutoVideo();return}
   if(id==='retouch'){openModule('retouch');return}
   if(id==='animate'){openModule('video');easyAutoVideo();setTimeout(()=>{const d=$('#vidImgCard');if(d)d.scrollIntoView({behavior:'smooth',block:'center'})},120);toast('Ajoute ta photo, décris le mouvement, puis « Créer la vidéo ».');return}
 }
@@ -66,7 +66,7 @@ const EZ={
 async function easyWizard(addOnly){
   // 1. Prénom
   if(!addOnly){
-    const ok=await sheet({title:'Bienvenue dans ORIA EASY',yes:'Continuer',no:'Plus tard',html:`<p class="ebigtxt">ORIA t'aide à poser des questions et à créer des images, des vidéos ou des musiques avec l'intelligence artificielle.</p><label class="l" for="ezName">Comment t'appelles-tu ?</label><input type="text" id="ezName" maxlength="30" autocomplete="given-name" placeholder="Ton prénom" value="${esc(userName())}"><p class="hint">Étape 1 sur 6</p>`});
+    const ok=await sheet({title:'Bienvenue dans ORIA EASY',yes:'Continuer',no:'Plus tard',html:`<p class="ebigtxt">ORIA t'aide à poser des questions et à créer des images, des vidéos ou des caricatures avec l'intelligence artificielle. Certaines fonctions marchent même sans configuration.</p><label class="l" for="ezName">Comment t'appelles-tu ?</label><input type="text" id="ezName" maxlength="30" autocomplete="given-name" placeholder="Ton prénom" value="${esc(userName())}"><p class="hint">Étape 1 sur 6</p>`});
     if(!ok){store.set('wizardDone',true);return renderHome()}
     const nm=($('#ezName').value||'').trim();store.set('userName',nm);if($('#userName'))$('#userName').value=nm;
   }
@@ -142,7 +142,8 @@ function easyFeatures(){
   if(imgs.length){on.push('Créer une image');on.push('Retoucher une photo')}else off.push(['Créer une image et retoucher','active Agnès AI (gratuit temporairement)']);
   const vids=VIDEO_ORDER.filter(id=>{const m=VIDEO_MODELS[id];return vidAvail(id)&&(vidProv(m)!=='agnes'||KEYS.length>0)});
   if(vids.some(id=>priceState(VIDEO_MODELS[id])==='trial'))on.push('Créer une vidéo courte (essai gratuit limité)');else off.push(['Créer une vidéo','active Agnès AI (essai gratuit limité) ; les autres services vidéo sont payants']);
-  on.push(chat?'Créer une musique (composée par l\'IA, jouée par ton appareil)':'Créer une musique (compositeur intégré, sans IA)');
+  on.push('Portraits artistiques sur ton appareil (sans clé, hors connexion)');
+  if(KEYS.length)on.push('Caricature IA à partir d\'une photo (Agnès, gratuit temporairement)');else off.push(['Caricature IA','active Agnès AI (gratuit temporairement)']);
   if('speechSynthesis' in window)on.push('Lire un texte à voix haute (voix de ton appareil)');
   return {on,off};
 }

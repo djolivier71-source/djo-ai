@@ -6,7 +6,7 @@ const MODULES=[
   {id:'chat',view:'chat',ic:'chat',fr:'Chat IA',en:'AI Chat',d:'Discuter, poser des questions',c:'chat'},
   {id:'image',view:'image',ic:'image',fr:'Images',en:'Images',d:'Créer des images',c:'image'},
   {id:'video',view:'video',ic:'video',fr:'Vidéo',en:'Video',d:'Texte ou image → vidéo',c:'video'},
-  {id:'music',view:'music',ic:'music',fr:'Musique',en:'Music',d:'Composer un morceau',c:'music'},
+  {id:'caric',view:'caric',ic:'palette',fr:'Caricature et portrait',en:'Caricature & portrait',d:'Transformer une photo en œuvre',c:'caric'},
   {id:'retouch',view:'image',ic:'wand',fr:'Retouche photo',en:'Photo edit',d:'Transformer une photo',c:'retouch'},
   {id:'voice',view:'voice',ic:'mic',fr:'Voix et audio',en:'Voice & audio',d:'Lire un texte, transcrire',c:'voice'},
   {id:'docs',view:'docs',ic:'doc',fr:'Documents',en:'Documents',d:'Résumer, traduire, corriger',c:'docs'},
@@ -17,7 +17,7 @@ const MODULES=[
 const lang=()=>store.get('lang','fr');
 const modLabel=m=>lang()==='en'?m.en:m.fr;
 let homeEditing=false;
-function homeFavs(){const f=store.get('homeFavs',null);return Array.isArray(f)?f.filter(id=>MODULES.find(m=>m.id===id)):['chat','image','video','music']}
+function homeFavs(){const f=store.get('homeFavs',null);return Array.isArray(f)?[...new Set(f.map(id=>id==='music'?'caric':id))].filter(id=>MODULES.find(m=>m.id===id)):['chat','image','video','caric']}
 function tile(m,fav){return `<button type="button" class="tile c-${m.c}" data-mod="${m.id}"><span class="ti">${ic(m.ic)}</span><b>${esc(modLabel(m))}</b><small>${esc(m.d)}</small>${homeEditing?`<span class="star${fav?' on':''}" aria-label="${fav?'Favori':'Ajouter aux favoris'}">${ic('star')}</span>`:''}</button>`}
 // Fournisseurs réellement opérationnels : configurés, joignables (passerelle si besoin) et dont le dernier test n'a pas échoué.
 function opProviders(){const T=store.get('provTest',{});return PROVIDERS.filter(p=>usable(p.id)&&!(T[p.id]&&T[p.id].ok===false))}
@@ -216,7 +216,7 @@ function renderAllAfterKeys(){renderKeys();renderImgOpts();renderVideoModels();r
 /* ================= ASSISTANT DE PREMIÈRE CONFIGURATION ================= */
 async function wizard(){
   const n=userName();
-  const ok=await sheet({title:'Bienvenue dans '+BRAND+' 3.0',yes:'Commencer',no:'Plus tard',html:`<p>ORIA fonctionne avec <b>tes propres clés</b> de fournisseurs IA. L'app est livrée sans aucune clé : chaque personne configure les siennes, sur son appareil.</p>
+  const ok=await sheet({title:'Bienvenue dans '+BRAND+' 3.1',yes:'Commencer',no:'Plus tard',html:`<p>ORIA fonctionne avec <b>tes propres clés</b> de fournisseurs IA. L'app est livrée sans aucune clé : chaque personne configure les siennes, sur son appareil.</p>
     <label class="l" for="wzName">Ton prénom (facultatif)</label><input type="text" id="wzName" value="${esc(n)}" maxlength="30" placeholder="Ex : Paul">
     <p class="hint">🟢 Par défaut, l'app est en mode <b>« Gratuit uniquement »</b> : rien de payant ne peut partir sans que tu changes ce réglage.</p>`});
   if(!ok){store.set('wizardDone',true);return}
@@ -391,7 +391,7 @@ async function bootV3(){
   renderAllAfterKeys();
   restoreJobs();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeLive()});
-  const qv=new URLSearchParams(location.search).get('v');if(qv&&$('#v-'+qv))go(qv);
+  let qv=new URLSearchParams(location.search).get('v');if(qv==='music')qv='caric';if(qv&&MODULES.find(m=>m.id===qv))openModule(qv);else if(qv&&$('#v-'+qv))go(qv);
   if(typeof editionBoot==='function'){await editionBoot();}
   else if(!store.get('wizardDone',false)&&!PROVIDERS.some(p=>hasCreds(p.id))&&!Vault.on())setTimeout(wizard,500);
   else{if(!store.get('wizardDone',false))store.set('wizardDone',true);if(Vault.legacyPlain()&&!store.get('protectAsked',false))setTimeout(askProtect,600)}

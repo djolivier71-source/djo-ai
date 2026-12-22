@@ -265,7 +265,7 @@ module.exports = async function ({ chromium, BASE, ok, PNG, OUT }) {
   await page.click('#galFilter [data-k=audio]'); await page.waitForTimeout(200);
   ok('B · Galerie : filtre Voix', (await page.$$('#gal .gi')).length === 1);
   await page.click('#galFilter [data-k=all]'); await page.fill('#galSearch', 'phare'); await page.waitForTimeout(300);
-  ok('B · Galerie : recherche', (await page.$$('#gal .gi')).length === 1);
+  { const gi = await page.$$eval('#gal .gi', e => e.map(x => x.textContent.slice(0, 60))); ok('B · Galerie : recherche', gi.length === 1, JSON.stringify(gi)); }
   await page.fill('#galSearch', ''); await page.waitForTimeout(200);
   await page.click('#gal .gi .favb'); await page.click('#galFilter [data-k=fav]'); await page.waitForTimeout(200);
   ok('B · Galerie : favoris', (await page.$$('#gal .gi')).length === 1);

@@ -1,0 +1,6 @@
+# Cloudflare Pages — ORIA 3.1. Anciennes adresses contenant /pro/ : redirigées vers la racine officielle.
+# (Sans cela, Cloudflare renvoie index.html à la place des CSS, scripts et logos demandés sous /pro/.)
+/pro            /           301
+/pro/           /           301
+/pro/index.html /           301
+/pro/*          /:splat     301

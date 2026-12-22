@@ -2,7 +2,7 @@
   "id": "./",
   "name": "ORIA EASY",
   "short_name": "ORIA EASY",
-  "description": "ORIA EASY 3.0 : l'intelligence artificielle facile, pour poser une question, créer une image, une vidéo ou une musique",
+  "description": "ORIA EASY 3.1 : l'intelligence artificielle facile, pour poser une question, créer une image, une vidéo ou une caricature",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

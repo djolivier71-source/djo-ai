@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ORIA EASY">
-<meta name="description" content="ORIA EASY 3.0 : l'intelligence artificielle facile. Poser une question, créer une image, une vidéo ou une musique.">
+<meta name="description" content="ORIA EASY 3.1 : l'intelligence artificielle facile. Poser une question, créer une image, une vidéo ou une caricature.">
 <title>ORIA EASY</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -41,7 +41,7 @@
     <button type="button" class="eb c-chat" data-emod="chat"><span class="ei"><i data-ic="question"></i></span><b>Poser une question</b><small>Écris ou parle, l'IA répond</small></button>
     <button type="button" class="eb c-image" data-emod="image"><span class="ei"><i data-ic="image"></i></span><b>Créer une image</b><small>Décris, l'IA dessine</small></button>
     <button type="button" class="eb c-video" data-emod="video"><span class="ei"><i data-ic="video"></i></span><b>Créer une vidéo</b><small>Une scène ou une photo animée</small></button>
-    <button type="button" class="eb c-music" data-emod="music"><span class="ei"><i data-ic="music"></i></span><b>Créer une musique</b><small>Choisis une ambiance</small></button>
+    <button type="button" class="eb c-caric" data-emod="caric"><span class="ei"><i data-ic="palette"></i></span><b>Caricature et portrait</b><small>Transforme une photo</small></button>
     <button type="button" class="eb c-gallery wide" data-emod="gallery"><span class="ei"><i data-ic="gallery"></i></span><b>Mes créations</b><small>Tout ce que tu as créé</small></button>
   </div>
   <div class="hsec"><b>Autres outils</b></div>
@@ -177,23 +177,48 @@
   <div id="vidJobs" class="mt"></div>
 </section>
 
-<!-- ================= MUSIQUE ================= -->
-<section class="view" id="v-music">
-  <h2><i data-ic="music"></i>Musique</h2>
-  <p class="sub">L'IA compose (tempo, accords, mélodie, batterie), ton appareil joue et enregistre le morceau.</p>
+<!-- ================= CARICATURE & PORTRAIT (3.1) ================= -->
+<section class="view" id="v-caric">
+  <h2><i data-ic="palette"></i>Caricature et portrait</h2>
+  <p class="sub">Transforme une photo en portrait artistique ou en caricature.</p>
   <div class="card">
-    <label class="l" for="musPrompt">Quel morceau veux-tu ?</label>
-    <textarea id="musPrompt" placeholder="Ex : musique de générique de film d'action, tendue et épique"></textarea>
-    <div class="row mt" style="gap:8px"><button class="mini mic" data-mic="#musPrompt" style="flex:none" type="button"><i data-ic="mic"></i> Dicter</button></div>
-    <label class="l mt">Ambiance</label>
-    <div class="chips" id="musMood"></div>
-    <label class="l mt">Durée : <b id="musDurLab">60 s</b></label>
-    <input type="range" id="musDur" min="20" max="150" step="10" value="60" aria-label="Durée du morceau">
-    <div class="toggle mt"><span style="font-size:14px">Créer aussi une pochette (image IA)</span><label class="sw"><input type="checkbox" id="musCover"><i></i></label></div>
-    <p class="hint">La composition utilise ton fournisseur de conversation (sélecteur intelligent, mode gratuit respecté). Sans fournisseur ou si l'IA ne répond pas, le compositeur intégré prend le relais, sans connexion. Le son est synthétisé sur ton appareil (gratuit).</p>
+    <label class="l">1. Ta photo</label>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <label class="mini cpick" for="caricFile"><i data-ic="upload"></i> Importer une photo</label>
+      <label class="mini cpick" for="caricCam"><i data-ic="camera"></i> Prendre une photo</label>
+    </div>
+    <input type="file" id="caricFile" accept="image/*" class="sr">
+    <input type="file" id="caricCam" accept="image/*" capture="user" class="sr">
+    <div id="caricOrig" class="corigbox mt"></div>
+    <label class="l mt">Format</label>
+    <div class="seg" id="caricFmt"></div>
   </div>
-  <button class="btn" id="musGo" type="button">Composer la musique</button>
-  <div id="musOut" class="mt"></div>
+  <div class="card">
+    <label class="l">2. Comment ?</label>
+    <div class="seg" id="caricMode"></div>
+    <p class="hint mt" id="caricInfo" aria-live="polite"></p>
+    <p class="hint" id="caricLocalOnly" hidden>Sans clé, choisis « Sur mon appareil » : gratuit, privé et hors connexion.</p>
+  </div>
+  <div class="card">
+    <label class="l">3. Style</label>
+    <div class="cstyles" id="caricStyles"></div>
+    <div id="caricInt" class="mt"></div>
+  </div>
+  <button class="btn" id="caricGo" type="button">Créer ma caricature</button>
+  <div id="caricStatus" class="cstat" aria-live="polite"></div>
+  <div id="caricOut" class="card mt" hidden>
+    <div id="caricKind"></div>
+    <div class="ccmp mt" id="caricCmp"></div>
+    <p class="hint">Fais glisser le curseur pour comparer avant et après.</p>
+    <div class="row mt" style="gap:8px;flex-wrap:wrap">
+      <button class="mini" data-ca="jpg" type="button"><i data-ic="download"></i> JPG</button>
+      <button class="mini" data-ca="png" type="button"><i data-ic="download"></i> PNG</button>
+      <button class="mini" data-ca="share" type="button"><i data-ic="share"></i> Partager</button>
+      <button class="mini" data-ca="again" type="button"><i data-ic="refresh"></i> Recommencer</button>
+      <button class="mini" data-ca="new" type="button"><i data-ic="camera"></i> Autre photo</button>
+    </div>
+    <p class="hint">Déjà enregistrée dans ta galerie.</p>
+  </div>
 </section>
 
 <!-- ================= GALERIE ================= -->
@@ -345,7 +370,7 @@
   <button data-v="chat" type="button"><span><i data-ic="question"></i></span><em>Question</em></button>
   <button data-v="image" type="button"><span><i data-ic="image"></i></span><em>Image</em></button>
   <button data-v="video" type="button"><span><i data-ic="video"></i></span><em>Vidéo</em></button>
-  <button data-v="music" type="button"><span><i data-ic="music"></i></span><em>Musique</em></button>
+  <button data-v="caric" type="button"><span><i data-ic="palette"></i></span><em>Caricature</em></button>
   <button data-v="gallery" type="button"><span><i data-ic="gallery"></i></span><em>Créations</em></button>
 </nav>
 
@@ -373,6 +398,7 @@
 <script src="../app.js"></script>
 <script src="../ui3.js"></script>
 <script src="../docs.js"></script>
+<script src="../caricature.js"></script>
 <script src="../easy.js"></script>
 </body>
 </html>

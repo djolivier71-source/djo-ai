@@ -2,7 +2,7 @@
   "id": "./",
   "name": "ORIA PRO",
   "short_name": "ORIA PRO",
-  "description": "ORIA PRO 3.0 : chat, images, vidéos, musique, voix et documents avec tes propres fournisseurs IA",
+  "description": "ORIA PRO 3.1 : chat, images, vidéos, caricatures, voix et documents avec tes propres fournisseurs IA",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -84,9 +84,9 @@
       ]
     },
     {
-      "name": "Composer une musique",
-      "short_name": "Musique",
-      "url": "./?v=music",
+      "name": "Caricature et portrait",
+      "short_name": "Caricature",
+      "url": "./?v=caric",
       "icons": [
         {
           "src": "icon-192.png",

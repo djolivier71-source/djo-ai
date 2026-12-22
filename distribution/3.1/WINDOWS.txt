@@ -1,0 +1,23 @@
+ORIA sur Windows 10 et 11 (PC, portable, Surface)
+==================================================
+ORIA PRO  : https://oria-pro.pages.dev/
+ORIA EASY : https://oria-easy.pages.dev/
+
+INSTALLER (recommandé : Microsoft Edge ou Google Chrome)
+1. Ouvre l'adresse dans Edge ou Chrome.
+2. Edge : menu « ... » > Applications > « Installer ORIA PRO » (ou « Installer ORIA EASY »).
+   Chrome : icône d'installation à droite de la barre d'adresse (écran avec une flèche), puis « Installer ».
+3. ORIA apparaît dans le menu Démarrer, avec son logo officiel. Tu peux l'épingler à la barre des tâches.
+Les deux applications s'installent côte à côte : installer EASY n'écrase pas PRO.
+
+RACCOURCIS DU BUREAU (facultatif)
+- Les fichiers « ORIA PRO.url » et « ORIA EASY.url » de ce dossier ouvrent ORIA dans le navigateur.
+- Pour des raccourcis avec le logo officiel sur le bureau : double-clique sur
+  « Créer les raccourcis du bureau.cmd » à la racine du pack. Il ne déploie rien, ne demande aucun compte
+  et ne modifie pas la politique d'exécution PowerShell de Windows.
+
+À SAVOIR
+- C'est une application web installable (PWA), pas un programme .exe : rien n'est installé dans Program Files.
+- Les filtres artistiques « Sur mon appareil » fonctionnent sans clé et hors connexion, après une première ouverture en ligne.
+- Désinstaller : Paramètres > Applications > ORIA PRO > Désinstaller. Tes données restent dans le navigateur
+  tant que tu n'effaces pas les données du site.

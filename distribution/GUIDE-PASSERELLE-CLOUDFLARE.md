@@ -47,7 +47,7 @@ Ne colle **jamais** de clé ou de jeton dans une conversation, un e-mail ou un d
    Recommence pour chaque proche (`node creer-jeton.mjs marie`, …).
 4. Dans le Worker, ouvre **Settings** → **Variables and Secrets** et ajoute :
    - `USER_TOKENS`, de type **Secret** : `{"olivier":"…","marie":"…"}` (les lignes de l'étape 3, séparées par des virgules) ;
-   - `ALLOWED_ORIGINS`, de type **Text** : `https://djolivier71-source.github.io` ;
+   - `ALLOWED_ORIGINS`, de type **Text** : `https://oria-pro.pages.dev,https://oria-easy.pages.dev` (adresses officielles ORIA 3.1) ;
    - (facultatif) `RATE_PER_MIN`, de type **Text** : `30`.
 5. Dans **Settings** → **Observability**, vérifie que les journaux (Logs) sont **désactivés**.
 6. Note l'adresse du Worker : `https://oria-passerelle.<ton-sous-domaine>.workers.dev`.
@@ -91,4 +91,4 @@ Dans ORIA EASY : **Mes réglages** → **Configuration avancée**, même fiche.
 
 ## Pour aller plus loin (isolation forte)
 
-La passerelle protège les fournisseurs « passerelle ». Elle ne change rien au fait que les pages publiées sur `djolivier71-source.github.io` partagent la même origine (voir SECURITE-ORIA.md). Pour une isolation forte, publie ORIA PRO et ORIA EASY sur des **origines distinctes**, par exemple deux projets **Cloudflare Pages** gratuits (`oria-pro.pages.dev`, `oria-easy.pages.dev`). Ajoute alors ces adresses à `ALLOWED_ORIGINS`. Cette opération demande ton accord et ton compte : elle n'a pas été faite.
+La passerelle protège les fournisseurs « passerelle ». Elle ne change rien au fait que les pages publiées sur `djolivier71-source.github.io` partagent la même origine (voir SECURITE-ORIA.md). Pour une isolation forte, publie ORIA PRO et ORIA EASY sur des **origines distinctes**, par exemple deux projets **Cloudflare Pages** gratuits (`oria-pro.pages.dev`, `oria-easy.pages.dev`). Ajoute alors ces adresses à `ALLOWED_ORIGINS`. Cette opération demande ton accord et ton compte : elle n'a pas été faite. En 3.1, ORIA PRO et ORIA EASY sont publiées sur deux origines distinctes (`oria-pro.pages.dev`, `oria-easy.pages.dev`) : ce point ne concerne plus que les anciennes adresses de test.

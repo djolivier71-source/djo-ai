@@ -1,8 +1,15 @@
-# ORIA PRO / ORIA EASY 3.0 — Guide de configuration des services IA (clés API)
+# ORIA PRO / ORIA EASY 3.1 — Guide de configuration des services IA (clés API)
 
 Informations vérifiées le **22/12/2026** dans la documentation officielle de chaque fournisseur. Les offres gratuites, les quotas et les prix changent souvent : en cas de doute, la page officielle fait foi. ORIA n'invente aucun modèle, tarif ni quota. Quand une information n'a pas pu être confirmée, l'application affiche « Tarif non confirmé » et **bloque** l'usage en mode gratuit.
 
 > Dans ORIA EASY, la clé API s'appelle **« Code d'accès personnel »**. C'est la même chose.
+
+> **Nouveau en 3.1 — Caricature et portrait.** Les filtres « Sur mon appareil » ne demandent **aucune clé**.
+> La **Caricature IA** utilise **uniquement Agnès Image** : sa documentation officielle accepte une photo de référence
+> (paramètre `extra_body.image`, adresse publique ou image en Base64). Statut : **gratuit temporairement** (offre d'essai Agnès,
+> fin non annoncée) ; au-delà, prix public ≈ 0,010 $ par image 1K. ORIA affiche ce statut et demande confirmation avant l'envoi.
+> Les autres moteurs d'image configurés (Cloudflare, fal.ai, MiniMax) ne sont pas utilisés pour la caricature : leur prise en
+> charge d'une photo de référence n'est pas documentée dans ORIA. La musique a été retirée d'ORIA (utilise Suno).
 
 ## Pour bien démarrer
 

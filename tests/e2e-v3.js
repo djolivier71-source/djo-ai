@@ -258,19 +258,14 @@ async function confirmSheet(page, yes = true) {
   ok('Chat : liste des conversations', (await page.$$('.citem')).length === 2);
   await page.click('#sYes');
 
-  // ===== 10. Musique (composition simulée + synthèse locale) =====
-  await page.click('nav [data-v=music]');
-  await page.fill('#musPrompt', 'ambiance calme');
-  await page.$eval('#musDur', e => { e.value = 20; e.dispatchEvent(new Event('input')) });
-  await page.click('#musGo');
-  await page.waitForSelector('#musOut .play', { timeout: 30000 });
-  ok('Musique : morceau composé et enregistré (.wav)', (await page.textContent('#musOut')).includes('Test Song'));
+  // ===== 10. Musique retirée en 3.1 : plus de module, les anciens morceaux restent lisibles =====
+  ok('3.1 : module Musique absent (vue, navigation, bouton)', !(await page.$('#v-music')) && !(await page.$('nav [data-v=music]')) && !(await page.$('#musGo')));
 
   // ===== 11. Galerie : suppression avec confirmation, téléchargement =====
   await page.click('nav [data-v=gallery]'); await page.waitForTimeout(400);
   const nGal = (await page.$$('#gal .gi')).length;
   await page.click('#galFilter [data-k=music]'); await page.waitForTimeout(200);
-  ok('Galerie : filtre Musiques', (await page.$$('#gal .gi')).length === 2);
+  ok('Galerie : filtre Musiques (anciens morceaux conservés)', (await page.$$('#gal .gi')).length === 1);
   await page.click('#galFilter [data-k=all]'); await page.waitForTimeout(200);
   const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('#gal .gi .dlb')]);
   ok('Galerie : téléchargement individuel', !!dl2.suggestedFilename(), dl2.suggestedFilename());
@@ -317,7 +312,7 @@ async function confirmSheet(page, yes = true) {
   for (const [name, w, h] of sizes) {
     await p2.setViewportSize({ width: w, height: h });
     let worst = '';
-    for (const v of ['home', 'chat', 'image', 'video', 'music', 'gallery', 'settings', 'providers', 'voice', 'docs']) {
+    for (const v of ['home', 'chat', 'image', 'video', 'caric', 'gallery', 'settings', 'providers', 'voice', 'docs']) {
       await p2.evaluate(v => go(v), v); await p2.waitForTimeout(250);
       const ov = await p2.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       const small = await p2.evaluate(() => [...document.querySelectorAll('.view.on button, nav button')].filter(b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height < 34 && !b.closest('.thumbs'); }).map(b => b.textContent.trim().slice(0, 15)));
@@ -341,7 +336,7 @@ async function confirmSheet(page, yes = true) {
   await c2.setOffline(true);
   await p3.reload(); await p3.waitForTimeout(800);
   ok('Ouverture hors connexion', /ORIA PRO/.test(await p3.textContent('h1')));
-  ok('Cache ORIA PRO : nom limité à sa portée et fichiers du moteur en cache', await p3.evaluate(async () => { const k = await caches.keys(); return k.some(x => x.startsWith('oria-pro-3.0.1@') && x.endsWith(location.origin + '/')) && !!(await caches.match('providers.js')) && !!(await caches.match('ui3.js')) && !!(await caches.match('docs.js')); }));
+  ok('Cache ORIA PRO : nom limité à sa portée et fichiers du moteur en cache', await p3.evaluate(async () => { const k = await caches.keys(); return k.some(x => x.startsWith('oria-pro-3.1.0@') && x.endsWith(location.origin + '/')) && !!(await caches.match('providers.js')) && !!(await caches.match('ui3.js')) && !!(await caches.match('docs.js')); }));
 
   await b2r.close().catch(() => {});
   await require('./e2e-v3-fournisseurs.js')({ chromium, BASE, ok, PNG, OUT });

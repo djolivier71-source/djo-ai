@@ -17,16 +17,16 @@ def rep(old, new, count=1):
 rep('<html lang="fr" data-edition="pro">', '<html lang="fr" data-edition="easy">')
 rep('<title>ORIA PRO</title>', '<title>ORIA EASY</title>')
 rep('content="ORIA PRO"', 'content="ORIA EASY"')
-rep('content="ORIA PRO 3.0 : chat, images, vidéos, musique, voix et documents avec tes propres fournisseurs IA"',
-    'content="ORIA EASY 3.0 : l\'intelligence artificielle facile. Poser une question, créer une image, une vidéo ou une musique."')
+rep('content="ORIA PRO 3.1 : chat, images, vidéos, caricatures, voix et documents avec tes propres fournisseurs IA"',
+    'content="ORIA EASY 3.1 : l\'intelligence artificielle facile. Poser une question, créer une image, une vidéo ou une caricature."')
 # Ressources communes : chargées depuis la racine
-for f in ['styles.css', 'icons.js', 'providers.js', 'app.js', 'ui3.js', 'docs.js']:
+for f in ['styles.css', 'icons.js', 'providers.js', 'app.js', 'ui3.js', 'docs.js', 'caricature.js']:
     s = re.sub(r'(href|src)="' + re.escape(f) + '"', r'\1="../' + f + '"', s)
-rep('<script src="../docs.js"></script>', '<script src="../docs.js"></script>\n<script src="../easy.js"></script>')
+rep('<script src="../caricature.js"></script>', '<script src="../caricature.js"></script>\n<script src="../easy.js"></script>')
 rep('<link rel="stylesheet" href="../styles.css">', '<link rel="stylesheet" href="../styles.css">\n<link rel="stylesheet" href="../easy.css">')
 # En-tête
 rep('aria-label="ORIA PRO, accueil"', 'aria-label="ORIA EASY, accueil"')
-rep('<span class="ed">PRO 3.0</span>', '<span class="ed">EASY</span>')
+rep('<span class="ed">PRO 3.1</span>', '<span class="ed">EASY</span>')
 rep('<h1 class="sr">ORIA PRO</h1>', '<h1 class="sr">ORIA EASY</h1>')
 rep('aria-label="Réglages" title="Réglages"', 'aria-label="Mes réglages" title="Mes réglages"')
 rep('Installer ORIA PRO', 'Installer ORIA EASY')
@@ -42,7 +42,7 @@ s = s[:i] + '''<section class="view on" id="v-home">
     <button type="button" class="eb c-chat" data-emod="chat"><span class="ei"><i data-ic="question"></i></span><b>Poser une question</b><small>Écris ou parle, l'IA répond</small></button>
     <button type="button" class="eb c-image" data-emod="image"><span class="ei"><i data-ic="image"></i></span><b>Créer une image</b><small>Décris, l'IA dessine</small></button>
     <button type="button" class="eb c-video" data-emod="video"><span class="ei"><i data-ic="video"></i></span><b>Créer une vidéo</b><small>Une scène ou une photo animée</small></button>
-    <button type="button" class="eb c-music" data-emod="music"><span class="ei"><i data-ic="music"></i></span><b>Créer une musique</b><small>Choisis une ambiance</small></button>
+    <button type="button" class="eb c-caric" data-emod="caric"><span class="ei"><i data-ic="palette"></i></span><b>Caricature et portrait</b><small>Transforme une photo</small></button>
     <button type="button" class="eb c-gallery wide" data-emod="gallery"><span class="ei"><i data-ic="gallery"></i></span><b>Mes créations</b><small>Tout ce que tu as créé</small></button>
   </div>
   <div class="hsec"><b>Autres outils</b></div>
@@ -64,7 +64,7 @@ s = s[:i] + '''<nav id="nav" aria-label="Navigation principale">
   <button data-v="chat" type="button"><span><i data-ic="question"></i></span><em>Question</em></button>
   <button data-v="image" type="button"><span><i data-ic="image"></i></span><em>Image</em></button>
   <button data-v="video" type="button"><span><i data-ic="video"></i></span><em>Vidéo</em></button>
-  <button data-v="music" type="button"><span><i data-ic="music"></i></span><em>Musique</em></button>
+  <button data-v="caric" type="button"><span><i data-ic="palette"></i></span><em>Caricature</em></button>
   <button data-v="gallery" type="button"><span><i data-ic="gallery"></i></span><em>Créations</em></button>
 </nav>''' + s[j:]
 # Réglages EASY

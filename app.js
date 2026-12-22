@@ -1,9 +1,9 @@
-/* ORIA PRO / ORIA EASY 3.0 — moteur commun (PWA 100 % côté navigateur). Ancien nom : Djo AI.
+/* ORIA PRO / ORIA EASY 3.1 — moteur commun (PWA 100 % côté navigateur). Ancien nom : Djo AI.
    Aucune clé API n'est écrite dans ce fichier : l'utilisateur saisit la sienne dans Réglages.
    Sources des modèles : documentation officielle wiki.agnes-ai.com (llms-full.txt, vérifiée le 21/12/2026) :
    Agnes 3.0 Flash, Agnes Image 2.5 Flash, Agnes Video 2.5 / 2.5 Flash / 3.0 Preview, page Tarifs. */
 "use strict";
-const APP_VERSION='3.0.1';
+const APP_VERSION='3.1.0';
 
 /* ================= CONFIG ================= */
 const API='https://apihub.agnes-ai.com/v1';
@@ -173,7 +173,7 @@ async function apiOnce(path,body,key,signal){
   return d;
 }
 function chatModelOrder(){let pref=store.get('chatModel','agnes-3.0-flash');if(!TXT_MODELS.find(m=>m.id===pref))pref='agnes-3.0-flash';const ids=TXT_MODELS.filter(m=>m.auto).map(m=>m.id);return [pref,...ids.filter(i=>i!==pref)]}
-// Petites tâches texte (améliorer un prompt, composer une musique) : sélecteur intelligent, mode gratuit respecté.
+// Petites tâches texte (améliorer un prompt) : sélecteur intelligent, mode gratuit respecté.
 async function chat(system,user,{temperature=.8,max_tokens=1200}={}){
   const r=await smartChat([{role:'system',content:system},{role:'user',content:user}],{temperature,max_tokens});
   return r.text;
@@ -614,112 +614,7 @@ function restoreJobs(){
 function resumeLive(){JOBS.forEach(j=>{if(JOB_LIVE.includes(j.status)&&!polling.has(j.id))pollJob(j)})}
 window.addEventListener('online',resumeLive);
 
-/* ================= MUSIQUE : composition IA + synthé (moteur d'origine conservé) ================= */
-const MOODS=[['','Libre'],['epique','⚔️ Épique'],['chill','🌙 Chill lo-fi'],['joyeux','☀️ Joyeux'],['triste','🌧️ Mélancolique'],['tension','😰 Suspense'],['dance','🪩 Électro dance'],['reve','✨ Rêveur'],['asie','🏯 Asiatique']];
-let musMood='';chips($('#musMood'),MOODS,'',v=>musMood=v);
-$('#musDur').oninput=e=>$('#musDurLab').textContent=e.target.value+' s';
-
-const SCALES={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],dorian:[0,2,3,5,7,9,10],pentatonic:[0,2,4,7,9],minor_pentatonic:[0,3,5,7,10],harmonic_minor:[0,2,3,5,7,8,11]};
-const COMPOSE_SYS=`Tu es compositeur. Tu écris une boucle musicale sous forme de JSON strict, sans aucun texte autour.
-Schéma :
-{"title":"titre court","bpm":60-170,"root":48-60 (note MIDI de la tonique),"scale":"major|minor|dorian|pentatonic|minor_pentatonic|harmonic_minor",
-"chords":[4 accords, un par mesure, chacun = liste de 3 ou 4 notes MIDI entre 48 et 72],
-"melodyA":[{"s":début en doubles-croches 0-63,"n":note MIDI 60-88,"d":durée en doubles-croches 1-8}, ... 12 à 28 notes sur 4 mesures],
-"melodyB":[même format, variation ou refrain, 12 à 28 notes],
-"bass":"16 caractères x ou . (rythme de basse sur une mesure)",
-"kick":"16 caractères x ou .","snare":"16 caractères","hat":"16 caractères",
-"lead":"sine|triangle|square|sawtooth","pad":"sine|triangle|sawtooth","drums":true|false,"swing":0-0.3}
-Les notes de mélodie doivent appartenir à la gamme et aller avec les accords. Mélodie chantante, avec des silences.`;
-
-function clampInt(v,a,b,d){v=Math.round(Number(v));return isFinite(v)?Math.max(a,Math.min(b,v)):d}
-function patt(s,d){s=String(s||'').replace(/[^x.X]/g,'');return s.length>=16?s.slice(0,16).toLowerCase():d}
-function validateSong(j){
-  const S={};S.title=String(j.title||'Sans titre').slice(0,60);S.bpm=clampInt(j.bpm,55,175,100);S.root=clampInt(j.root,40,64,57);
-  S.scale=SCALES[j.scale]?j.scale:'minor';
-  S.chords=(Array.isArray(j.chords)?j.chords:[]).slice(0,8).map(c=>(Array.isArray(c)?c:[]).map(n=>clampInt(n,36,84,60)).slice(0,5)).filter(c=>c.length>=2);
-  const mel=m=>(Array.isArray(m)?m:[]).map(x=>({s:clampInt(x.s,0,63,0),n:clampInt(x.n,48,96,72),d:clampInt(x.d,1,16,2)})).sort((a,b)=>a.s-b.s);
-  S.melodyA=mel(j.melodyA);S.melodyB=mel(j.melodyB);
-  S.bass=patt(j.bass,'x.....x...x.....');S.kick=patt(j.kick,'x.......x.......');S.snare=patt(j.snare,'....x.......x...');S.hat=patt(j.hat,'x.x.x.x.x.x.x.x.');
-  S.lead=['sine','triangle','square','sawtooth'].includes(j.lead)?j.lead:'triangle';S.pad=['sine','triangle','sawtooth'].includes(j.pad)?j.pad:'sawtooth';
-  S.drums=j.drums!==false;S.swing=Math.max(0,Math.min(.3,Number(j.swing)||0));
-  if(S.chords.length<2||S.melodyA.length<4)throw new Error('Composition incomplète');
-  if(S.melodyB.length<4)S.melodyB=S.melodyA.map(x=>({...x}));
-  return S;
-}
-function localCompose(text,mood){
-  const r=(()=>{let h=0;for(const c of text+mood+Date.now())h=(h*31+c.charCodeAt(0))|0;return()=>{h^=h<<13;h^=h>>17;h^=h<<5;return((h>>>0)%10000)/10000}})();
-  const P={epique:['harmonic_minor',96,'sawtooth','square'],chill:['dorian',78,'triangle','sine'],joyeux:['major',122,'sawtooth','square'],triste:['minor',70,'sine','triangle'],tension:['harmonic_minor',110,'sawtooth','sawtooth'],dance:['minor',124,'sawtooth','square'],reve:['major',84,'sine','triangle'],asie:['pentatonic',90,'triangle','triangle']}[mood]||['minor',100,'sawtooth','triangle'];
-  const scale=SCALES[P[0]],root=48+Math.floor(r()*8);
-  const degs=[[0,5,3,4],[0,3,5,4],[5,3,0,4],[0,4,5,3],[0,6,5,4]][Math.floor(r()*5)];
-  const deg=(d,o=0)=>{const L=scale.length;return root+o*12+scale[((d%L)+L)%L]+12*Math.floor(d/L)};
-  const chords=degs.map(d=>[deg(d,1),deg(d+2,1),deg(d+4,1)]);
-  const mk=()=>{const m=[];let cur=Math.floor(r()*5);for(let s=0;s<64;){const d=[2,2,4,1,3,6][Math.floor(r()*6)];if(r()<.78){cur=Math.max(0,Math.min(scale.length*2,cur+Math.floor(r()*5)-2));m.push({s,n:deg(cur,2),d})}s+=d}return m};
-  return validateSong({title:'Improvisation '+(MOODS.find(m=>m[0]===mood)||['',''])[1].replace(/^\S+\s/,''),bpm:P[1]+Math.floor(r()*10-5),root,scale:P[0],chords,melodyA:mk(),melodyB:mk(),bass:mood==='dance'?'x...x...x...x...':'x.....x...x.....',kick:mood==='dance'?'x...x...x...x...':(mood==='chill'?'x......x..x.....':'x.......x.......'),snare:'....x.......x...',hat:mood==='dance'?'..x...x...x...x.':'x.x.x.x.x.x.x.x.',lead:P[3],pad:P[2],drums:!['reve','triste'].includes(mood),swing:mood==='chill'?.18:0});
-}
-
-const mtof=n=>440*Math.pow(2,(n-69)/12);
-function noiseBuf(ctx,sec){const b=ctx.createBuffer(1,ctx.sampleRate*sec,ctx.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
-function impulse(ctx,sec=2.6,decay=3){const L=ctx.sampleRate*sec,b=ctx.createBuffer(2,L,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,decay)}return b}
-
-async function renderSong(S,seconds){
-  const sr=44100,bar=60/S.bpm*4,st=bar/16;
-  const loopBars=4;let loops=Math.max(2,Math.round(seconds/(bar*loopBars)));
-  // structure : intro(1) + corps + outro(1)
-  const plan=[];plan.push('intro');for(let i=0;i<loops-2;i++)plan.push(i%2?'B':'A');if(loops>=3&&plan.length>1)plan[plan.length-1]=plan.length%2?'A':'B';plan.push('outro');
-  const total=plan.length*loopBars*bar+3;
-  const ctx=new OfflineAudioContext(2,Math.ceil(total*sr),sr);
-  const master=ctx.createDynamicsCompressor();master.threshold.value=-14;master.ratio.value=4;master.connect(ctx.destination);
-  const out=ctx.createGain();out.gain.value=.8;out.connect(master);
-  const rev=ctx.createConvolver();rev.buffer=impulse(ctx);const revG=ctx.createGain();revG.gain.value=.28;rev.connect(revG);revG.connect(out);
-  const nb=noiseBuf(ctx,1);
-  const sw=i=>(i%2?S.swing*st:0);
-
-  function tone(freq,t,dur,{wave='sine',vol=.2,a=.01,r=.2,cut=8000,pan=0,send=.3,det=0}){
-    const o=ctx.createOscillator();o.type=wave;o.frequency.value=freq;o.detune.value=det;
-    const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;f.Q.value=.7;
-    const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.setValueAtTime(vol,t+Math.max(a,dur));g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(a,dur)+r);
-    const p=ctx.createStereoPanner?ctx.createStereoPanner():null;
-    o.connect(f);f.connect(g);if(p){p.pan.value=pan;g.connect(p);p.connect(out);if(send){const s=ctx.createGain();s.gain.value=send;p.connect(s);s.connect(rev)}}else{g.connect(out);if(send)g.connect(rev)}
-    o.start(t);o.stop(t+dur+r+.05);
-  }
-  function kick(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);g.gain.setValueAtTime(.95,t);g.gain.exponentialRampToValueAtTime(.001,t+.42);o.connect(g);g.connect(out);o.start(t);o.stop(t+.45)}
-  function snare(t){const n=ctx.createBufferSource();n.buffer=nb;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=1500;const g=ctx.createGain();g.gain.setValueAtTime(.38,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);n.connect(f);f.connect(g);g.connect(out);const s=ctx.createGain();s.gain.value=.25;g.connect(s);s.connect(rev);n.start(t);n.stop(t+.22);tone(190,t,.03,{wave:'triangle',vol:.22,a:.001,r:.08,send:0})}
-  function hat(t,open){const n=ctx.createBufferSource();n.buffer=nb;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=7500;const g=ctx.createGain();const L=open?.22:.05;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+L);n.connect(f);f.connect(g);g.connect(out);n.start(t);n.stop(t+L+.02)}
-
-  let t0=.15;
-  plan.forEach((sec,si)=>{
-    const mel=sec==='B'?S.melodyB:S.melodyA;
-    const lastSec=si===plan.length-1;
-    for(let b=0;b<loopBars;b++){
-      const tb=t0+b*bar;const ch=S.chords[b%S.chords.length];
-      // pad
-      const padVol=sec==='intro'||sec==='outro'?.07:.05;
-      ch.forEach((n,k)=>{tone(mtof(n),tb,bar*.98,{wave:S.pad,vol:padVol/ch.length*2,a:.25,r:.6,cut:sec==='intro'?900+b*350:1800,pan:(k-1)*.35,send:.55,det:-6});tone(mtof(n),tb,bar*.98,{wave:S.pad,vol:padVol/ch.length*1.4,a:.3,r:.6,cut:1600,pan:(1-k)*.35,send:.5,det:7})});
-      if(sec==='outro'&&b===loopBars-1){ch.forEach(n=>tone(mtof(n),tb+bar,2.2,{wave:'sine',vol:.06,a:.05,r:1.8,send:.6}))}
-      if(sec!=='intro'&&!(sec==='outro'&&b>=2)){
-        // basse
-        const bn=Math.min(...ch);let bnote=bn;while(bnote>45)bnote-=12;
-        for(let i=0;i<16;i++)if(S.bass[i]==='x'){let len=1;while(i+len<16&&S.bass[i+len]==='.'&&len<4)len++;tone(mtof(bnote),tb+i*st+sw(i),len*st*.9,{wave:'sawtooth',vol:.17,a:.005,r:.08,cut:520,send:0})}
-        // batterie
-        if(S.drums)for(let i=0;i<16;i++){const t=tb+i*st+sw(i);if(S.kick[i]==='x')kick(t);if(S.snare[i]==='x')snare(t);if(S.hat[i]==='x')hat(t,i===14&&b===3)}
-      }else if(sec==='intro'&&S.drums&&b>=2){for(let i=0;i<16;i++)if(S.hat[i]==='x')hat(tb+i*st+sw(i))}
-    }
-    // mélodie
-    if(sec==='A'||sec==='B'||(sec==='outro'&&plan.length<=2)){
-      mel.forEach(x=>{const t=t0+x.s*st+sw(x.s);const d=x.d*st*.92;tone(mtof(x.n),t,d,{wave:S.lead,vol:S.lead==='square'||S.lead==='sawtooth'?.07:.12,a:.012,r:.18,cut:S.lead==='sawtooth'?3200:6000,pan:.12,send:.38});if(sec==='B')tone(mtof(x.n+12),t,d,{wave:'sine',vol:.035,a:.02,r:.2,pan:-.2,send:.5})});
-    }
-    t0+=loopBars*bar;
-  });
-  return await ctx.startRendering();
-}
-function toWav(buf){
-  const ch=buf.numberOfChannels,len=buf.length,sr=buf.sampleRate;const ab=new ArrayBuffer(44+len*ch*2);const v=new DataView(ab);
-  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
-  w(0,'RIFF');v.setUint32(4,36+len*ch*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len*ch*2,true);
-  let peak=0;const data=[];for(let c=0;c<ch;c++){data.push(buf.getChannelData(c));for(let i=0;i<len;i+=7)peak=Math.max(peak,Math.abs(data[c][i]))}const g=peak>.98?.98/peak:1;
-  let o=44;for(let i=0;i<len;i++)for(let c=0;c<ch;c++){const s=Math.max(-1,Math.min(1,data[c][i]*g));v.setInt16(o,s<0?s*0x8000:s*0x7fff,true);o+=2}
-  return new Blob([ab],{type:'audio/wav'});
-}
+/* ================= MUSIQUE : module retiré en 3.1 (lecture des anciens morceaux conservée dans la galerie) ================= */
 function drawWave(cv,buf){
   const dpr=window.devicePixelRatio||1;cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr;const x=cv.getContext('2d');const d=buf.getChannelData(0);const W=cv.width,H=cv.height,step=Math.ceil(d.length/W);
   const gr=x.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#ff5c8a');gr.addColorStop(1,'#7c5cff');x.fillStyle=gr;
@@ -728,7 +623,7 @@ function drawWave(cv,buf){
 
 function musicCard(it,buf){
   const src=itemSrc(it);const box=document.createElement('div');box.className='card';
-  box.innerHTML=`${it.cover?`<img src="${safeUrl(it.cover)}" alt="" style="width:100%;border-radius:12px;margin-bottom:10px">`:''}<div class="ttl">🎵 ${esc(it.title||'Morceau')}</div><div class="hint">${esc(it.info||'')}</div><canvas class="wave mt"></canvas><div class="player"><button class="play" type="button" aria-label="Lecture">▶</button><audio src="${safeUrl(src)}" preload="auto" style="display:none"></audio><div style="flex:1"><div class="prog"><b></b></div><div class="hint tm">0:00</div></div></div><div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="mini" data-a="dl" type="button">${ic('download')} Télécharger (.wav)</button><button class="mini" data-a="share" type="button">${ic('share')} Partager</button><button class="mini" data-a="again" type="button">${ic('refresh')} Autre version</button></div>`;
+  box.innerHTML=`${it.cover?`<img src="${safeUrl(it.cover)}" alt="" style="width:100%;border-radius:12px;margin-bottom:10px">`:''}<div class="ttl">🎵 ${esc(it.title||'Morceau')}</div><div class="hint">${esc(it.info||'')}</div><canvas class="wave mt"></canvas><div class="player"><button class="play" type="button" aria-label="Lecture">▶</button><audio src="${safeUrl(src)}" preload="auto" style="display:none"></audio><div style="flex:1"><div class="prog"><b></b></div><div class="hint tm">0:00</div></div></div><div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="mini" data-a="dl" type="button">${ic('download')} Télécharger (.wav)</button><button class="mini" data-a="share" type="button">${ic('share')} Partager</button></div>`;
   const au=box.querySelector('audio'),pl=box.querySelector('.play'),pb=box.querySelector('.prog b'),tm=box.querySelector('.tm');
   const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
   pl.onclick=()=>{if(au.paused){document.querySelectorAll('audio').forEach(a=>{if(a!==au)a.pause()});au.play().catch(e=>toast('Lecture impossible : '+e.message,1))}else au.pause()};
@@ -736,56 +631,22 @@ function musicCard(it,buf){
   au.ontimeupdate=()=>{pb.style.width=(au.currentTime/(au.duration||1)*100)+'%';tm.textContent=fmt(au.currentTime)+' / '+fmt(au.duration||0)};
   box.querySelector('.prog').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();au.currentTime=(e.clientX-r.left)/r.width*(au.duration||0)};
   box.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const name=(it.title||'musique').replace(/[^\w\-]+/g,'_')+'.wav';
-    if(b.dataset.a==='dl')downloadAny(it.blob||src,name);if(b.dataset.a==='share')shareAny(it.blob||src,name,'audio/wav');if(b.dataset.a==='again'){closeM();$('#musPrompt').value=it.prompt||'';go('music');$('#musGo').click()}};
+    if(b.dataset.a==='dl')downloadAny(it.blob||src,name);if(b.dataset.a==='share')shareAny(it.blob||src,name,'audio/wav');};
   setTimeout(async()=>{try{let b=buf;if(!b&&it.blob){const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();b=await ac.decodeAudioData(await it.blob.arrayBuffer());ac.close&&ac.close()}if(b)drawWave(box.querySelector('canvas'),b)}catch(e){}},50);
   return box;
 }
-let musBusy=false;
-$('#musGo').onclick=async()=>{
-  if(musBusy)return;
-  const p=$('#musPrompt').value.trim(),mood=musMood,dur=+$('#musDur').value;
-  if(!p&&!mood)return toast('Décris ta musique ou choisis une ambiance',1);
-  const coverEng=curImgEngine();const wantCover=$('#musCover').checked&&!!coverEng;
-  musBusy=true;
-  try{
-    if(wantCover&&!await confirmImages(1,'1K',0,'La pochette du morceau est une image créée par IA.',coverEng))return;
-    const btn=$('#musGo');btn.disabled=true;
-    const box=document.createElement('div');box.className='card';box.innerHTML='<div class="ph" style="aspect-ratio:auto;padding:22px"><div><div class="spin"></div><div class="st">L\'IA compose…</div></div></div>';$('#musOut').prepend(box);
-    const st=m=>{const e=box.querySelector('.st');if(e)e.textContent=m};
-    let S,src='IA Agnès';
-    try{
-      if(!PROVIDERS.some(p=>usable(p.id)))throw new Error('aucun fournisseur');
-      const moodTxt=mood?(' Ambiance : '+MOODS.find(m=>m[0]===mood)[1]+'.'):'';
-      const raw=await chat(COMPOSE_SYS,'Compose : '+(p||'un morceau')+'.'+moodTxt,{temperature:.9,max_tokens:2200});
-      S=validateSong(parseJSON(raw));
-    }catch(e){log('Composition IA indisponible ('+e.message+'), composition locale');S=localCompose(p,mood);src='compositeur intégré';if(anyProvider())toast('IA indisponible, composition locale utilisée')}
-    try{
-      st('Enregistrement des instruments… ('+S.bpm+' BPM)');
-      const coverP=wantCover?genImageWith(coverEng,'album cover art, '+(p||S.title)+(mood?', '+mood:'')+', artistic, no text','1:1',[]).then(r=>{trackImage(coverEng,'1:1',1,true);return r.url}).catch(e=>{trackImage(coverEng,'1:1',1,false,e.message);log('Pochette',e.message);return null}):Promise.resolve(null);
-      const buf=await renderSong(S,dur);
-      st('Finalisation…');
-      const wav=toWav(buf);let cover=await coverP;
-      if(cover&&!cover.startsWith('data:')){const cb=await toBlob(cover);cover=cb?await blobToDataURL(cb):null}
-      const info=`${S.bpm} BPM · ${S.scale.replace('_',' ')} · ${Math.round(buf.duration)} s · ${src}`;
-      const it=await save('music',wav,p||mood,{title:S.title,info,cover:cover||null});
-      box.replaceWith(musicCard(it,buf));toast('Morceau prêt 🎵');
-    }catch(e){box.innerHTML='<div class="ph" style="aspect-ratio:auto">⚠️ La musique n\'a pas pu être créée : '+esc(e.message)+'</div>';log(e.stack||e.message)}
-    btn.disabled=false;
-  }finally{musBusy=false}
-};
-
 /* ================= GALERIE ================= */
 let galF='all';
 async function renderGallery(){
   freeURLs();
   seg($('#galFilter'),[['all','Tout'],['fav','★ Favoris'],['image','Images'],['video','Vidéos'],['music','Musiques'],['audio','Voix'],['doc','Documents']],galF,v=>{galF=v;renderGallery()});
   const items=(await dbAll()).sort((a,b)=>b.created-a.created);
-  const cnt={image:0,video:0,music:0,audio:0,doc:0};items.forEach(i=>cnt[i.type]=(cnt[i.type]||0)+1);
-  $('#galInfo').textContent=`${cnt.image} image${cnt.image>1?'s':''} · ${cnt.video} vidéo${cnt.video>1?'s':''} · ${cnt.music} musique${cnt.music>1?'s':''}`+(cnt.audio?` · ${cnt.audio} voix`:'')+(cnt.doc?` · ${cnt.doc} document${cnt.doc>1?'s':''}`:'');
+  const cnt={image:0,video:0,music:0,audio:0,doc:0};items.forEach(i=>cnt[i.type]=(cnt[i.type]||0)+1);{const mb=$('#galFilter [data-k="music"]');if(mb)mb.hidden=!cnt.music}
+  $('#galInfo').textContent=`${cnt.image} image${cnt.image>1?'s':''} · ${cnt.video} vidéo${cnt.video>1?'s':''}`+(cnt.music?` · ${cnt.music} musique${cnt.music>1?'s':''} (anciennes)`:'')+(cnt.audio?` · ${cnt.audio} voix`:'')+(cnt.doc?` · ${cnt.doc} document${cnt.doc>1?'s':''}`:'');
   const q=($('#galSearch')&&$('#galSearch').value||'').trim().toLowerCase();
   const all=items.filter(i=>(galF==='all'||(galF==='fav'?i.fav:i.type===galF))&&(!q||((i.prompt||'')+' '+(i.title||'')+' '+(i.prov||'')).toLowerCase().includes(q)));
   const g=$('#gal');
-  if(!all.length){g.innerHTML='<div class="empty" style="grid-column:1/-1">'+(q||galF!=='all'?'Aucun résultat.':'Rien encore ici.<br>Crée ta première image, vidéo ou musique !')+'</div>';return}
+  if(!all.length){g.innerHTML='<div class="empty" style="grid-column:1/-1">'+(q||galF!=='all'?'Aucun résultat.':'Rien encore ici.<br>Crée ta première image, vidéo ou caricature !')+'</div>';return}
   g.innerHTML='';
   all.forEach(it=>{const d=document.createElement('div');const src=itemSrc(it);
     if(it.type==='image')d.innerHTML=`<img src="${safeUrl(src)}" loading="lazy" alt="">`;
@@ -809,13 +670,13 @@ function openItem(it,src){
   else{const c=musicCard(it);c.style.width='100%';mb.appendChild(c)}
   $('#mPrompt').textContent=(it.prompt||'')+(it.created?' — '+fmtDate(it.created):'')+(it.prov&&PROV[it.prov]?' — '+PROV[it.prov].name+(it.model?' · '+it.model:''):'')+(it.type==='video'&&!it.blob?' — ⚠️ lien temporaire':'');
   const ext=extOf(it);
-  $('#mActs').innerHTML=`<button class="mini" data-a="dl" type="button">${ic('download')} Télécharger</button><button class="mini" data-a="share" type="button">${ic('share')} Partager</button>${it.type==='image'?'<button class="mini" data-a="anim" type="button">'+ic('film')+' Animer</button>':''}<button class="mini" data-a="fav" type="button">${it.fav?'★ Retirer des favoris':'☆ Favori'}</button>${['image','video','music'].includes(it.type)?'<button class="mini" data-a="reuse" type="button">'+ic('edit')+' Réutiliser le texte</button>':''}<button class="mini" data-a="del" type="button" style="color:var(--err)">${ic('trash')} Supprimer</button>`;
+  $('#mActs').innerHTML=`<button class="mini" data-a="dl" type="button">${ic('download')} Télécharger</button><button class="mini" data-a="share" type="button">${ic('share')} Partager</button>${it.type==='image'?'<button class="mini" data-a="anim" type="button">'+ic('film')+' Animer</button>':''}<button class="mini" data-a="fav" type="button">${it.fav?'★ Retirer des favoris':'☆ Favori'}</button>${['image','video'].includes(it.type)?'<button class="mini" data-a="reuse" type="button">'+ic('edit')+' Réutiliser le texte</button>':''}<button class="mini" data-a="del" type="button" style="color:var(--err)">${ic('trash')} Supprimer</button>`;
   $('#mActs').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;const s=it.blob||src;
     if(a==='dl')downloadAny(s,'oria-'+it.id+ext);
     if(a==='share')shareAny(s,'oria-'+it.id+ext,it.blob&&it.blob.type);
     if(a==='anim'){closeM();useAsFrame(s,it.srcUrl)}
     if(a==='fav'){it.fav=!it.fav;await dbPut(it);b.textContent=it.fav?'★ Retirer des favoris':'☆ Favori';renderGallery()}
-    if(a==='reuse'){closeM();const v=it.type==='image'?'image':it.type==='video'?'video':'music';$({image:'#imgPrompt',video:'#vidPrompt',music:'#musPrompt'}[v]).value=it.prompt||'';go(v)}
+    if(a==='reuse'){closeM();const v=it.type==='image'?'image':'video';$({image:'#imgPrompt',video:'#vidPrompt'}[v]).value=it.prompt||'';go(v)}
     if(a==='del'){const what=it.type==='image'?'cette image':it.type==='video'?'cette vidéo':'cette musique';
       if(!await confirmBox('Supprimer '+(it.type==='audio'?'cet audio':it.type==='doc'?'ce document':what)+' ?','<p>Elle sera effacée définitivement de cet appareil.</p>',{yes:'Supprimer',danger:true}))return;
       await dbDel(it.id);closeM();renderGallery();toast('Supprimé')}};
@@ -885,10 +746,31 @@ document.addEventListener('click',e=>{
 });
 
 /* ================= CHAT ================= */
-const CHAT_SYS_BASE="Tu es ORIA, __WHO__ Tu tutoies l'utilisateur. Tu réponds en français (sauf si on te parle dans une autre langue). RÈGLE ESSENTIELLE : ne pose JAMAIS de questions pour clarifier une demande, ne demande pas de précisions, de plateforme, de style ou de détails. Fais immédiatement ce qu'on te demande, en choisissant toi-même les options les plus pertinentes et créatives. Si on te demande un prompt (image, vidéo, musique), donne directement le prompt prêt à copier, sans explication autour, éventuellement suivi d'une variante courte. Réponses courtes et utiles, va droit au but. Utilise des listes et du **gras** seulement si ça aide la lecture.";
+const CHAT_SYS_BASE="Tu es ORIA, __WHO__ Tu tutoies l'utilisateur. Tu réponds en français (sauf si on te parle dans une autre langue). RÈGLE ESSENTIELLE : ne pose JAMAIS de questions pour clarifier une demande, ne demande pas de précisions, de plateforme, de style ou de détails. Fais immédiatement ce qu'on te demande, en choisissant toi-même les options les plus pertinentes et créatives. Si on te demande un prompt (image ou vidéo), donne directement le prompt prêt à copier, sans explication autour, éventuellement suivi d'une variante courte. Réponses courtes et utiles, va droit au but. Utilise des listes et du **gras** seulement si ça aide la lecture. ORIA ne crée pas de musique : pour la musique, l'utilisateur utilise un service dédié comme Suno. Tu ne crées pas toi-même d'image dans tes réponses : si on te demande ce que tu sais faire, explique simplement.";
 const IMG_PROMPT_SYS="Tu transformes la demande de l'utilisateur en UN prompt riche pour un générateur d'images : sujet, décor, action, lumière, cadrage, ambiance, style, détails. 70 mots maximum, une seule phrase fluide, sans guillemets, sans explication. Si un style est demandé, respecte-le. Réponds uniquement par le prompt.";
-const IMG_INTENT=/\b(cr[ée]e[sr]?|g[ée]n[èe]re[rs]?|fai[st]|faire|dessine[rs]?|montre[sr]?|imagine[sr]?|produi[st]|r[ée]alise[sr]?|draw|make|create|generate)\b[^.?!]{0,40}\b(image|images|photo|photos|dessin|illustration|logo|affiche|poster|portrait|picture|wallpaper|fond d'[ée]cran)\b/i;
-const PROMPT_ONLY=/\bprompt\b/i;
+// Détection d'intention du Chat (3.1). Renvoie 'yes' (vraie demande de création), 'maybe' (ambigu : on demande confirmation)
+// ou 'no' (question, explication, négation, demande de prompt). La seule présence d'un mot comme « image » ne suffit jamais.
+const IMG_NOUN="(?:image|images|photo|photos|dessin|dessins|illustration|illustrations|logo|affiche|poster|portrait|picture|wallpaper|fond d'[ée]cran|caricature)";
+const IMG_VERB="(?:cr[ée]e|cr[ée]er|g[ée]n[èe]re|g[ée]n[ée]rer|dessine|dessiner|fais|faire|imagine|imaginer|r[ée]alise|r[ée]aliser|produis|produire|montre|montrer|draw|make|create|generate)";
+const RX_IMPERATIVE=new RegExp("^(?:(?:s'il te pla[iî]t|stp|svp|alors|ok|bon|maintenant|et)[ ,]+)*"+IMG_VERB+"(?:[- ]?(?:moi|nous|lui))?[ ,]+(?:(?:une?|des|l'|la|le|mon|ma|ton|ta|nouvelle?|autre|petite?|belle?|jolie?|an?|the)[ ']+){0,3}"+IMG_NOUN+"\\b","i");
+const RX_POLITE=new RegExp("^(?:(?:est-ce que )?(?:tu peux|peux-tu|pourrais-tu|tu pourrais|tu veux bien|veux-tu|j'aimerais que tu|je voudrais que tu|merci de))[ ,]+(?:me |m')?"+IMG_VERB+"[ ,]+(?:(?:une?|l'|la|le|mon|ma|nouvelle?|autre|petite?|belle?|jolie?)[ ']+){0,3}"+IMG_NOUN+"\\b","i");
+const RX_WANT=new RegExp("^(?:je (?:veux|voudrais|souhaite|souhaiterais|aimerais)|j'aimerais|il me faut|donne-moi)[ ,]+(?:(?:une?|l'|la|le|mon|ma|nouvelle?|autre|petite?|belle?|jolie?)[ ']+){1,3}"+IMG_NOUN+"\\b","i");
+const RX_SUBJECT=new RegExp(IMG_NOUN+"\\s+(?:de|d'|du|des|avec|représentant|montrant|où|qui|sur|en style|style|à la|au)\\b","i");
+const RX_GENERIC_ANY=new RegExp("\\b"+IMG_VERB+"\\b[^.?!]{0,40}\\b"+IMG_NOUN+"\\b","i");
+const RX_EXPLAIN=/\b(pr[ée]sente[- ]toi|explique|expliquer|d[ée]cri[st]|d[ée]crire|raconte|comment|pourquoi|qu'est-ce|c'est quoi|que peux-tu|que sais-tu|ce que tu (?:peux|sais)|tes (?:capacit[ée]s|fonctions)|capable|est-ce que tu (?:peux|sais) |sais-tu|aide-moi à comprendre|conseil|conseils|astuce|astuces|diff[ée]rence|compare|résume|résumer|traduis|corrige|liste)\b/i;
+const RX_NEG=/\b(ne|n')\s*(?:\S+\s+){0,3}(?:pas|jamais|plus)\b|\bsans (?:image|cr[ée]er|g[ée]n[ée]rer)|\bpas (?:d'|de |une? )(?:image|photo|dessin)|\b(?:don't|do not|no image)\b/i;
+const PROMPT_ONLY=/\bprompts?\b/i;
+function imageIntent(text){
+  const t=String(text||'').trim().replace(/\s+/g,' ');if(!t||PROMPT_ONLY.test(t))return 'no';
+  const sentences=t.split(/(?<=[.!?;\n])\s+|\s+(?:puis|ensuite|et ensuite|après)\s+/i).map(x=>x.trim().replace(/^[,;:\-–]\s*/,'')).filter(Boolean);
+  const direct=sentences.some(x=>!RX_NEG.test(x)&&(RX_IMPERATIVE.test(x)||RX_WANT.test(x)||(RX_POLITE.test(x)&&RX_SUBJECT.test(x))));
+  const explain=RX_EXPLAIN.test(t), neg=RX_NEG.test(t);
+  if(direct&&!explain&&sentences.length===1)return 'yes';
+  if(direct)return 'maybe';                       // plusieurs intentions, ou explication + création : on demande
+  if(!explain&&!neg&&RX_POLITE.test(t))return 'maybe'; // « Peux-tu créer une image ? » sans sujet
+  return 'no';
+}
+const IMG_INTENT={test:t=>imageIntent(t)==='yes'}; // compatibilité
 // Prénom : les utilisateurs déjà installés (clé ou conversations existantes) gardent « Olivier »
 if(store.get('userName',null)===null){store.set('userName',(EDITION==='pro'&&(KEYS.length||store.get('chats',[]).length))?'Olivier':'')}
 function userName(){return String(store.get('userName','')||'').trim()}
@@ -971,7 +853,9 @@ async function sendChat(){
   if(Vault.locked()){toast('Déverrouille tes clés d\'abord',1);return unlockFlow()}
   if(rec)stopMic();
   const c=curChat();
-  const wantsImg=IMG_INTENT.test(text)&&!PROMPT_ONLY.test(text);
+  let intent=imageIntent(text);
+  if(intent==='maybe')intent=(await confirmBox('Créer une image ?','<p>Ton message peut être une demande d\'image ou une simple question.</p><p class="hint">« Non » : ORIA répond par écrit, sans rien créer.</p>',{yes:'Oui, créer une image',no:'Non, répondre par écrit'}))?'yes':'no';
+  const wantsImg=intent==='yes';
   const um={role:'user',content:text||'Que vois-tu sur cette image ?'};if(chatImg)um.img=chatImg;
   c.msgs.push(um);if(c.title==='Nouvelle conversation')c.title=um.content.slice(0,40)+(um.content.length>40?'…':'');
   c.updated=Date.now();

@@ -1,0 +1,17 @@
+ORIA sur Android (Samsung Galaxy, Galaxy Fold, Pixel, Xiaomi…)
+=============================================================
+ORIA PRO  : https://oria-pro.pages.dev/
+ORIA EASY : https://oria-easy.pages.dev/      (QR codes dans ce dossier)
+
+INSTALLER (Google Chrome recommandé ; Samsung Internet fonctionne aussi)
+1. Scanne le QR code avec l'appareil photo, ou tape l'adresse dans Chrome.
+2. Menu ⋮ > « Ajouter à l'écran d'accueil » > « Installer ».
+   (Samsung Internet : menu ≡ > « Ajouter la page à » > « Écran d'accueil ».)
+3. L'icône ORIA apparaît sur l'écran d'accueil et dans la liste des applications.
+
+À SAVOIR
+- C'est une application web installable (PWA). Ce n'est PAS un fichier APK et il n'y a rien à télécharger depuis
+  le Play Store. Aucune autorisation « sources inconnues » n'est nécessaire.
+- « Prendre une photo » dans Caricature ouvre l'appareil photo du téléphone.
+- Les filtres « Sur mon appareil » marchent hors connexion après une première ouverture en ligne.
+- Galaxy Fold : l'affichage s'adapte à l'écran plié et déplié.

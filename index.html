@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ORIA PRO">
-<meta name="description" content="ORIA PRO 3.0 : chat, images, vidéos, musique, voix et documents avec tes propres fournisseurs IA">
+<meta name="description" content="ORIA PRO 3.1 : chat, images, vidéos, caricatures, voix et documents avec tes propres fournisseurs IA">
 <title>ORIA PRO</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -21,7 +21,7 @@
 </head>
 <body>
 <header>
-  <button class="brand" type="button" data-go="home" aria-label="ORIA PRO, accueil"><img src="logo-160.webp" alt="" width="52" height="52"><span class="bname"><b>ORIA</b> <span class="ed">PRO 3.0</span></span></button>
+  <button class="brand" type="button" data-go="home" aria-label="ORIA PRO, accueil"><img src="logo-160.webp" alt="" width="52" height="52"><span class="bname"><b>ORIA</b> <span class="ed">PRO 3.1</span></span></button>
   <h1 class="sr">ORIA PRO</h1>
   <span class="offline" id="offBadge" hidden>Hors ligne</span>
   <button class="keydot" id="keydot" type="button" style="background:none;border:0;font:inherit;cursor:pointer;min-height:40px" aria-label="Mes fournisseurs IA"><i></i><span>Fournisseurs</span></button>
@@ -165,23 +165,48 @@
   <div id="vidJobs" class="mt"></div>
 </section>
 
-<!-- ================= MUSIQUE ================= -->
-<section class="view" id="v-music">
-  <h2><i data-ic="music"></i>Musique</h2>
-  <p class="sub">L'IA compose (tempo, accords, mélodie, batterie), ton appareil joue et enregistre le morceau.</p>
+<!-- ================= CARICATURE & PORTRAIT (3.1) ================= -->
+<section class="view" id="v-caric">
+  <h2><i data-ic="palette"></i>Caricature et portrait</h2>
+  <p class="sub">Transforme une photo en portrait artistique ou en caricature.</p>
   <div class="card">
-    <label class="l" for="musPrompt">Quel morceau veux-tu ?</label>
-    <textarea id="musPrompt" placeholder="Ex : musique de générique de film d'action, tendue et épique"></textarea>
-    <div class="row mt" style="gap:8px"><button class="mini mic" data-mic="#musPrompt" style="flex:none" type="button"><i data-ic="mic"></i> Dicter</button></div>
-    <label class="l mt">Ambiance</label>
-    <div class="chips" id="musMood"></div>
-    <label class="l mt">Durée : <b id="musDurLab">60 s</b></label>
-    <input type="range" id="musDur" min="20" max="150" step="10" value="60" aria-label="Durée du morceau">
-    <div class="toggle mt"><span style="font-size:14px">Créer aussi une pochette (image IA)</span><label class="sw"><input type="checkbox" id="musCover"><i></i></label></div>
-    <p class="hint">La composition utilise ton fournisseur de conversation (sélecteur intelligent, mode gratuit respecté). Sans fournisseur ou si l'IA ne répond pas, le compositeur intégré prend le relais, sans connexion. Le son est synthétisé sur ton appareil (gratuit).</p>
+    <label class="l">1. Ta photo</label>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <label class="mini cpick" for="caricFile"><i data-ic="upload"></i> Importer une photo</label>
+      <label class="mini cpick" for="caricCam"><i data-ic="camera"></i> Prendre une photo</label>
+    </div>
+    <input type="file" id="caricFile" accept="image/*" class="sr">
+    <input type="file" id="caricCam" accept="image/*" capture="user" class="sr">
+    <div id="caricOrig" class="corigbox mt"></div>
+    <label class="l mt">Format</label>
+    <div class="seg" id="caricFmt"></div>
   </div>
-  <button class="btn" id="musGo" type="button">Composer la musique</button>
-  <div id="musOut" class="mt"></div>
+  <div class="card">
+    <label class="l">2. Comment ?</label>
+    <div class="seg" id="caricMode"></div>
+    <p class="hint mt" id="caricInfo" aria-live="polite"></p>
+    <p class="hint" id="caricLocalOnly" hidden>Sans clé, choisis « Sur mon appareil » : gratuit, privé et hors connexion.</p>
+  </div>
+  <div class="card">
+    <label class="l">3. Style</label>
+    <div class="cstyles" id="caricStyles"></div>
+    <div id="caricInt" class="mt"></div>
+  </div>
+  <button class="btn" id="caricGo" type="button">Créer ma caricature</button>
+  <div id="caricStatus" class="cstat" aria-live="polite"></div>
+  <div id="caricOut" class="card mt" hidden>
+    <div id="caricKind"></div>
+    <div class="ccmp mt" id="caricCmp"></div>
+    <p class="hint">Fais glisser le curseur pour comparer avant et après.</p>
+    <div class="row mt" style="gap:8px;flex-wrap:wrap">
+      <button class="mini" data-ca="jpg" type="button"><i data-ic="download"></i> JPG</button>
+      <button class="mini" data-ca="png" type="button"><i data-ic="download"></i> PNG</button>
+      <button class="mini" data-ca="share" type="button"><i data-ic="share"></i> Partager</button>
+      <button class="mini" data-ca="again" type="button"><i data-ic="refresh"></i> Recommencer</button>
+      <button class="mini" data-ca="new" type="button"><i data-ic="camera"></i> Autre photo</button>
+    </div>
+    <p class="hint">Déjà enregistrée dans ta galerie.</p>
+  </div>
 </section>
 
 <!-- ================= GALERIE ================= -->
@@ -332,7 +357,7 @@
   <button data-v="chat" type="button"><span><i data-ic="chat"></i></span><em>Chat</em></button>
   <button data-v="image" type="button"><span><i data-ic="image"></i></span><em data-i18n="navImg">Images</em></button>
   <button data-v="video" type="button"><span><i data-ic="video"></i></span><em data-i18n="navVid">Vidéo</em></button>
-  <button data-v="music" type="button"><span><i data-ic="music"></i></span><em data-i18n="navMus">Musique</em></button>
+  <button data-v="caric" type="button"><span><i data-ic="palette"></i></span><em>Caricature</em></button>
   <button data-v="gallery" type="button"><span><i data-ic="gallery"></i></span><em data-i18n="navGal">Galerie</em></button>
   <button data-v="providers" type="button"><span><i data-ic="plug"></i></span><em data-i18n="navProv">Fournisseurs</em></button>
 </nav>
@@ -361,5 +386,6 @@
 <script src="app.js"></script>
 <script src="ui3.js"></script>
 <script src="docs.js"></script>
+<script src="caricature.js"></script>
 </body>
 </html>

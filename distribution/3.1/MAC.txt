@@ -1,0 +1,16 @@
+ORIA sur Mac (macOS)
+====================
+ORIA PRO  : https://oria-pro.pages.dev/
+ORIA EASY : https://oria-easy.pages.dev/
+
+INSTALLER
+- Safari (macOS 14 Sonoma ou plus récent) : ouvre l'adresse, menu Fichier > « Ajouter au Dock ».
+- Chrome ou Edge : icône d'installation dans la barre d'adresse > « Installer ».
+ORIA s'ouvre alors dans sa propre fenêtre, avec son logo, depuis le Dock ou le Launchpad.
+
+RACCOURCIS
+- « ORIA PRO.webloc » et « ORIA EASY.webloc » (dans ce dossier) ouvrent ORIA dans le navigateur par défaut.
+
+À SAVOIR
+- C'est une application web installable, pas une application de l'App Store.
+- Avec Safari « Ajouter au Dock », l'application a son propre stockage : configure les codes d'accès après l'installation.
