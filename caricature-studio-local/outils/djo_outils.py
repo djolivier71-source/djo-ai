@@ -505,6 +505,50 @@ def workflows(args):
     print("###DJO###" + json.dumps({"ecrits": ecrits}, ensure_ascii=False))
 
 
+def corriger_pulid(args):
+    """Rend « pulid_forward_orig » compatible avec les ComfyUI récents, qui envoient à FLUX un nouveau paramètre
+    (timestep_zero_index, puis peut-être d'autres) : ajout de « timestep_zero_index=None » et « **kwargs ».
+    Le paramètre ne sert qu'aux images de référence (FLUX Kontext / FLUX 2) : il vaut None pour FLUX.1-dev.
+    Copie de sauvegarde : <fichier>.djo-sauvegarde. Sans effet si le fichier est déjà compatible."""
+    res = {"corriges": [], "deja_ok": [], "erreurs": []}
+    for r, ds, fs in os.walk(args.dossier):
+        ds[:] = [d for d in ds if not d.startswith((".", "__"))]
+        for f in fs:
+            if not f.endswith(".py"):
+                continue
+            p = os.path.join(r, f)
+            try:
+                txt = open(p, encoding="utf-8").read()
+            except Exception:
+                continue
+            m = re.search(r"^def (?:pulid_)?forward_orig\((\s*self\b.*?)\)\s*(->\s*Tensor\s*)?:", txt, re.S | re.M)
+            if not m:
+                continue
+            sig = m.group(1)
+            if "**" in sig:
+                res["deja_ok"].append(p)
+                continue
+            nl = "\r\n" if "\r\n" in sig else "\n"
+            nouv = sig.rstrip()
+            if nouv.endswith(","):
+                nouv = nouv[:-1]
+            ajout = ""
+            if "timestep_zero_index" not in sig:
+                ajout += "," + nl + "    timestep_zero_index=None"
+            ajout += "," + nl + "    **djo_kwargs,  # DJ.O : compatibilité ComfyUI récents" + nl
+            nouveau = txt[:m.start(1)] + nouv + ajout + txt[m.end(1):]
+            try:
+                compile(nouveau, p, "exec")
+            except SyntaxError as e:
+                res["erreurs"].append(p + " : " + str(e))
+                continue
+            if not os.path.exists(p + ".djo-sauvegarde"):
+                open(p + ".djo-sauvegarde", "w", encoding="utf-8", newline="").write(txt)
+            open(p, "w", encoding="utf-8", newline="").write(nouveau)
+            res["corriges"].append(p)
+    print("###DJO###" + json.dumps(res, ensure_ascii=False))
+
+
 def imports(args):
     import importlib
     res = {}
@@ -535,5 +579,7 @@ if __name__ == "__main__":
     w.add_argument("--pulid", default="ll")
     i = sp.add_parser("imports")
     i.add_argument("--modules", required=True)
+    c = sp.add_parser("corriger-pulid")
+    c.add_argument("--dossier", required=True)
     x = ap.parse_args()
-    {"analyse": analyse, "workflows": workflows, "imports": imports}[x.cmd](x)
+    {"analyse": analyse, "workflows": workflows, "imports": imports, "corriger-pulid": corriger_pulid}[x.cmd](x)

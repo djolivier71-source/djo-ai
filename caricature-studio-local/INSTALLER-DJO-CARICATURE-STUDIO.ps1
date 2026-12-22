@@ -24,7 +24,7 @@ param([string]$Cible = '', [switch]$Simulation, [double]$BudgetGo = 7.0)
 $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 $Pack = $PSScriptRoot
-$Version = 'DJ.O CARICATURE STUDIO LOCAL V1.0'
+$Version = 'DJ.O CARICATURE STUDIO LOCAL V1.1'
 $Date = Get-Date -Format 'yyyyMMdd-HHmm'
 $Bureau = [Environment]::GetFolderPath('Desktop'); if (-not $Bureau) { $Bureau = $Pack }
 $Rapport = Join-Path $Bureau ('DJ.O-CARICATURE-STUDIO-RAPPORT-' + $Date + '.txt')
@@ -276,6 +276,16 @@ if ($pul) {
 }
 if ($pul) { Bon ('PuLID-Flux déjà installé, conservé : ' + (Split-Path $pul -Leaf) + ' (variante ' + $variante + ')') }
 else { $pul = Installer-Zip 'ComfyUI_PuLID_Flux_ll' 'lldacing/ComfyUI_PuLID_Flux_ll' '7c7362b806c2c0f4bde8742ada9e7cb05b44d249' }
+# Compatibilité avec les ComfyUI récents (nouveau paramètre « timestep_zero_index » envoyé à FLUX) :
+# sans ce correctif, la génération s'arrête avec « pulid_forward_orig() got an unexpected keyword argument ».
+$cp = Py-Json $py @('corriger-pulid', '--dossier', $pul)
+if (-not $cp) { Erreur 'correctif de compatibilité PuLID impossible (voir le rapport)' }
+else {
+  foreach ($f in $cp.corriges) { Bon ('PuLID-Flux rendu compatible avec ton ComfyUI : ' + (Split-Path $f -Leaf) + ' (original : ' + (Split-Path $f -Leaf) + '.djo-sauvegarde)') }
+  if ($cp.deja_ok.Count -gt 0 -and $cp.corriges.Count -eq 0) { Bon 'PuLID-Flux déjà compatible avec ton ComfyUI' }
+  foreach ($e in $cp.erreurs) { Erreur ('correctif PuLID : ' + $e) }
+  if ($cp.corriges.Count -eq 0 -and $cp.deja_ok.Count -eq 0) { Alerte 'fonction FLUX de PuLID introuvable : correctif non appliqué' }
+}
 $besoinGguf = ($C.base.type -eq 'gguf') -or ($C.t5 -and $C.t5.gguf)
 $gg = $null
 if ($besoinGguf) {

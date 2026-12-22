@@ -1,4 +1,4 @@
-# DJ.O CARICATURE STUDIO LOCAL V1 — rapport technique de compatibilité
+# DJ.O CARICATURE STUDIO LOCAL V1.1 — rapport technique de compatibilité
 
 Date : 22/12/2026. Matériel cible : ASUS TUF Gaming A16, RTX 5070 Laptop (8 Go de VRAM, Blackwell sm_120), 32 Go de RAM, Windows 11, ComfyUI Desktop et ComfyUI Pinokio.
 
@@ -72,6 +72,7 @@ La comparaison détaillée se trouve dans `ETUDE-COMPATIBILITE.md`.
 - **insightface sous Windows :** roue précompilée Gourieff/Assets correspondant à ta version de Python (cp310 à cp313), vérifiée par SHA-256. Aucun compilateur Visual Studio n'est nécessaire.
 - **Correctif insightface :** insightface 0.7.3 importe un module facultatif (`mask_renderer`) qui exige albumentations et une extension compilée pour numpy 1.x. PuLID n'utilise pas ce module. Si l'import échoue, `insightface/app/__init__.py` est rendu tolérant à cette erreur ; l'original est sauvegardé en `__init__.py.djo-sauvegarde`.
 - **ComfyUI Desktop :** son environnement est créé par `uv`, sans pip. L'installateur utilise alors le `uv.exe` fourni avec ComfyUI Desktop.
+- **Correctif de compatibilité PuLID-Flux (V1.1) :** depuis fin 2026, ComfyUI envoie à FLUX un nouveau paramètre (`timestep_zero_index`). Les nodes PuLID-Flux, qui remplacent cette fonction de FLUX, échouent alors avec « pulid_forward_orig() got an unexpected keyword argument ». L'installateur rend leur fonction tolérante à ce paramètre (inutilisé avec FLUX.1-dev, qui vaut toujours None), et sauvegarde l'original en `.djo-sauvegarde`. Contrôle sur un mini-modèle FLUX dans le ComfyUI actuel : erreur reproduite avant correction ; après correction, résultat identique à FLUX d'origine (écart 0,0).
 - **InsightFace sur CPU :** l'analyse du visage ne prend qu'une seconde. Elle économise de la VRAM et évite les soucis onnxruntime-GPU sur les cartes RTX 50.
 - **RTX 50 (Blackwell) :** il faut torch compilé pour CUDA 12.8 ou plus (cu128+). L'installateur le vérifie et le signale, **sans jamais modifier torch**.
 
@@ -112,6 +113,8 @@ Ces valeurs de départ viennent des fiches des LoRA et de l'architecture des mod
 | Installateur complet (PowerShell 7, sur une copie de ComfyUI) : détection, plan, téléchargements vérifiés, installation de PuLID ll, réinstallation de 2 paquets Python manquants avec contraintes, workflows | ✅ torch et numpy inchangés |
 | Relance de l'installateur | ✅ rien de retéléchargé, rien d'écrasé |
 | Analyse syntaxique PowerShell | ✅ 0 erreur |
+| 1er essai réel sur ton ASUS (V1.0) | ⚠️ installation et chargement OK ; arrêt au KSampler : « pulid_forward_orig() got an unexpected keyword argument » → corrigé en V1.1 |
+| Correctif PuLID-Flux sur le code FLUX du ComfyUI actuel (mini-modèle, CPU) | ✅ erreur reproduite avant, sortie identique après (écart 0,0) ; versions lldacing et balazik corrigées, sipie800 déjà compatible |
 | **Génération FLUX + PuLID réelle sur RTX 5070** | ❌ **non testée** (pas de GPU ici) |
 | **Qualité, ressemblance, durées** | ❌ **à mesurer sur ton ASUS** |
 
