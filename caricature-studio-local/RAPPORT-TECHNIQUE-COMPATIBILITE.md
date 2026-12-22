@@ -1,4 +1,4 @@
-# DJ.O CARICATURE STUDIO LOCAL V1.2 — rapport technique de compatibilité
+# DJ.O CARICATURE STUDIO LOCAL V1.3 — rapport technique de compatibilité
 
 Date : 22/12/2026. Matériel cible : ASUS TUF Gaming A16, RTX 5070 Laptop (8 Go de VRAM, Blackwell sm_120), 32 Go de RAM, Windows 11, ComfyUI Desktop et ComfyUI Pinokio.
 
@@ -134,3 +134,9 @@ Ces valeurs de départ viennent des fiches des LoRA et de l'architecture des mod
 - **Nouveau réglage « tenue »** : « Celle de la photo » par défaut, ou « Costume élégant », ou « Libre ». Le LoRA ajoutait souvent un costume-cravate.
 - **Consigne d'identité renforcée** : couleur des yeux, ligne des cheveux, couleur des cheveux et de la barbe y compris les cheveux gris, âge apparent.
 - **Mots « signature » et « watermark » retirés** de la consigne. FLUX n'a pas de prompt négatif : écrire « no signature » peut au contraire faire apparaître une signature. Ils sont remplacés par « clean uncluttered background, empty corners ».
+
+## 9. Changement de la V1.3
+
+- **Essai V1.2 sur l'ASUS :** expression, tenue sans cravate, cheveux et barbe gris, pas de signature. Tous ces points sont corrigés.
+- **Défaut restant :** des oreilles très décollées qui n'existent pas sur la photo. La cause était la consigne « enlarged nose, chin and ears ».
+- **Correction :** la V1.3 demande d'exagérer seulement les traits les plus caractéristiques de ce visage, avec une taille d'oreilles naturelle.

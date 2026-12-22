@@ -24,7 +24,7 @@ param([string]$Cible = '', [switch]$Simulation, [double]$BudgetGo = 7.0)
 $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 $Pack = $PSScriptRoot
-$Version = 'DJ.O CARICATURE STUDIO LOCAL V1.2'
+$Version = 'DJ.O CARICATURE STUDIO LOCAL V1.3'
 $Date = Get-Date -Format 'yyyyMMdd-HHmm'
 $Bureau = [Environment]::GetFolderPath('Desktop'); if (-not $Bureau) { $Bureau = $Pack }
 $Rapport = Join-Path $Bureau ('DJ.O-CARICATURE-STUDIO-RAPPORT-' + $Date + '.txt')

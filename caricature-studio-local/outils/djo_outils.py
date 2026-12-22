@@ -368,7 +368,7 @@ class Graphe:
         return {"id": "djo-caricature-studio", "revision": 0, "last_node_id": self.nid, "last_link_id": self.lid,
                 "nodes": self.nodes, "links": self.links, "groups": self.groups, "config": {},
                 "extra": {"ds": {"scale": 0.75, "offset": [40, 40]}, "frontendVersion": "1.30.0",
-                          "djo_caricature_studio": "1.2.0"}, "version": 0.4}
+                          "djo_caricature_studio": "1.3.0"}, "version": 0.4}
 
 
 VERT = ("#2a5a3a", "#335f42")

@@ -19,7 +19,7 @@ import folder_paths
 import comfy.utils
 from comfy import model_management
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 
 NIVEAUX = ["Légère", "Prononcée", "Extrême"]
 RESSEMBLANCE = ["Standard", "Forte", "Maximale"]
@@ -30,8 +30,8 @@ PROFILS = ["RAPIDE (essai)", "QUALITÉ (portrait détaillé)", "IMPRESSION A4", 
 
 EXAGERATION = {
     "Légère": "gently exaggerated distinctive facial features, head slightly larger than normal, charming and flattering",
-    "Prononcée": "strongly exaggerated distinctive facial features, big oversized head, enlarged nose, chin and ears, comical proportions",
-    "Extrême": "extremely exaggerated caricature, enormous oversized head, wildly exaggerated distinctive features, rubbery comic proportions, very funny",
+    "Prononcée": "strongly exaggerated caricature, big oversized head, exaggerate only the most distinctive features of this particular face, natural ear size, comical proportions",
+    "Extrême": "extremely exaggerated caricature, enormous oversized head, wildly exaggerate the most distinctive features of this particular face, natural ear size, rubbery comic proportions, very funny",
 }
 IDENTITE = ("the person stays instantly recognizable: same eye colour, same hairline, same hairstyle, "
             "same hair and beard colour including grey hairs, same facial hair, same glasses if any, same skin tone, same apparent age")
