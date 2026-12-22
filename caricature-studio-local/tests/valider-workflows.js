@@ -28,6 +28,9 @@ let ok = 0, ko = 0; const t = (c, m) => { if (c) { ok++; console.log('  ✓ ' + 
     const te = r[id('CLIPTextEncode')]; t(JSON.stringify(te.inputs.text) === JSON.stringify([reg, 0]), 'consigne artistique automatique');
     const sc = r[id('ImageScale')]; t(JSON.stringify(sc.inputs.width) === JSON.stringify([reg, 1]) && JSON.stringify(sc.inputs.height) === JSON.stringify([reg, 2]), 'taille pilotée par le profil');
     t(r[id('DJOEnregistrerCaricature')] && r[id('DJOAgrandirImpression')], 'agrandissement + enregistrement PNG/JPEG présents');
+    const ex = r[id('DJOExagererVisage')];
+    t(ex && JSON.stringify(sc.inputs.image) === JSON.stringify([id('DJOExagererVisage'), 0]) && JSON.stringify(ex.inputs.force_traits) === JSON.stringify([reg, 12]) && JSON.stringify(ex.inputs.grosse_tete) === JSON.stringify([reg, 13]), 'photo exagérée (V1.4) → cadrage → dessin, forces pilotées par les RÉGLAGES');
+    t(JSON.stringify(ap.inputs.image) === JSON.stringify([id('LoadImage'), 0]), 'PuLID reçoit la photo d\'origine (identité non déformée)');
     // Validation serveur (types, connexions, noms de fichiers) : la file est vidée juste après
     const res = await p.evaluate(async o => { const q = await fetch('/prompt', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({prompt: o, client_id: 'djo-test'})}); return {s: q.status, j: await q.json()} }, r);
     t(res.s === 200 && res.j.prompt_id && Object.keys(res.j.node_errors || {}).length === 0, 'validation du serveur ComfyUI : ' + (res.s === 200 ? 'acceptée' : JSON.stringify(res.j).slice(0, 400)));

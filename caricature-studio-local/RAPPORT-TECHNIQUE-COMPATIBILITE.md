@@ -1,4 +1,4 @@
-# DJ.O CARICATURE STUDIO LOCAL V1.3 — rapport technique de compatibilité
+# DJ.O CARICATURE STUDIO LOCAL V1.4 — rapport technique de compatibilité
 
 Date : 22/12/2026. Matériel cible : ASUS TUF Gaming A16, RTX 5070 Laptop (8 Go de VRAM, Blackwell sm_120), 32 Go de RAM, Windows 11, ComfyUI Desktop et ComfyUI Pinokio.
 
@@ -140,3 +140,35 @@ Ces valeurs de départ viennent des fiches des LoRA et de l'architecture des mod
 - **Essai V1.2 sur l'ASUS :** expression, tenue sans cravate, cheveux et barbe gris, pas de signature. Tous ces points sont corrigés.
 - **Défaut restant :** des oreilles très décollées qui n'existent pas sur la photo. La cause était la consigne « enlarged nose, chin and ears ».
 - **Correction :** la V1.3 demande d'exagérer seulement les traits les plus caractéristiques de ce visage, avec une taille d'oreilles naturelle.
+
+## 10. V1.4 — vraie exagération de TES traits et description en français
+
+**Constat lors de l'essai V1.3 :** l'IA dessinait une caricature « type », trop flatteuse : yeux bleus, cheveux ajoutés, grandes oreilles. PuLID ne transmet qu'un résumé d'identité. Il ne sait pas ce qui rend un visage unique, et le LoRA impose ses habitudes.
+
+**Nouvelle méthode, celle des caricaturistes (node « DJ.O Exagérer les traits du visage ») :**
+1. **Mesure :** InsightFace (antelopev2, `1k3d68`, déjà installé pour PuLID) donne 68 points 3D du visage, sur CPU, en moins d'une seconde.
+2. **Comparaison :** le visage moyen fourni avec insightface (`meanshape_68`) est aligné en 3D par une similitude. L'alignement tient compte de l'orientation de la tête. Le z d'insightface est de sens opposé à celui du visage moyen : il est inversé avant l'alignement, sinon les écarts mesurés sont faux, de l'ordre de 15 % au lieu de 2 %.
+3. **Exagération :** l'écart « ton visage − visage moyen » est amplifié (×2,5 / ×3,5 / ×5 selon le niveau), puis la tête est agrandie par une loupe douce (×1,06 / ×1,12 / ×1,20).
+4. **Déformation de la photo :** plaque mince lissée. Le jacobien est contrôlé : si la déformation risque de se replier (tourbillons), elle est réduite automatiquement.
+5. **Dessin :** FLUX dessine par-dessus la photo exagérée (denoise 0,70 / 0,75 / 0,80, réglable avec « rendu »). PuLID reçoit la photo **d'origine**, pour une identité non déformée.
+
+**Mise au point sur une photo réelle de visage :** points du visage exacts ; écarts mesurés de 1,3 à 2,7 % de la taille du visage ; aucun artefact du niveau Léger au niveau Extrême. Les traits propres à la personne testée (visage étroit, nez long, front haut) sont ceux qui s'accentuent.
+
+**Description en français (`traduction.py`) :**
+- **Dictionnaire intégré :** environ 400 mots et expressions de description physique. Il remet les mots dans l'ordre anglais (« cheveux gris très courts » → « very short grey hair ») et gère les âges (« 50 ans », « la cinquantaine »).
+- **Phrases libres :** elles passent par le modèle local Helsinki-NLP opus-mt-fr-en (305 Mo, CC-BY 4.0) via transformers.
+- **Si ce modèle manque :** le texte français d'origine est conservé.
+- **Contrôle :** la traduction est affichée dans le résumé et dans la console.
+- **Ce qui est testé ici :** le dictionnaire, et la chaîne du modèle avec des poids factices. La qualité de traduction du vrai modèle ne l'est pas (fichier non téléchargeable dans mon environnement).
+
+**Autres changements :**
+- **Nouveau réglage « rendu » :** Équilibré, Plus proche de la photo ou Plus dessiné.
+- **Montmartre** passe en cadrage portrait par défaut.
+- **Installateur :** il copie tous les fichiers des nodes DJ.O. Il nomme correctement un LoRA trouvé parmi plusieurs fichiers de même taille ; ce défaut faisait pointer le workflow N&B vers le LoRA couleur dans le test.
+
+| Test V1.4 | Résultat |
+|---|---|
+| Workflows dans l'interface + serveur ComfyUI (photo exagérée → dessin, PuLID sur la photo d'origine) | ✅ 27/27 |
+| Exécution réelle dans ComfyUI (CPU) : réglages en français + exagération aux 3 niveaux sur une photo de visage | ✅ |
+| Installateur complet (copie de ComfyUI) : modèle de traduction téléchargé et vérifié, 3 fichiers de nodes, workflows | ✅ |
+| **Rendu FLUX final sur RTX 5070** | ❌ à essayer sur ton ASUS |

@@ -24,7 +24,7 @@ param([string]$Cible = '', [switch]$Simulation, [double]$BudgetGo = 7.0)
 $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 $Pack = $PSScriptRoot
-$Version = 'DJ.O CARICATURE STUDIO LOCAL V1.3'
+$Version = 'DJ.O CARICATURE STUDIO LOCAL V1.4'
 $Date = Get-Date -Format 'yyyyMMdd-HHmm'
 $Bureau = [Environment]::GetFolderPath('Desktop'); if (-not $Bureau) { $Bureau = $Pack }
 $Rapport = Join-Path $Bureau ('DJ.O-CARICATURE-STUDIO-RAPPORT-' + $Date + '.txt')
@@ -80,7 +80,7 @@ Titre '1. Vérifications de base'
 $curl = Join-Path $env:SystemRoot 'System32\curl.exe'
 if (-not (Test-Path -LiteralPath $curl)) { Arret 'curl.exe introuvable (fourni avec Windows 10/11).' }
 Bon 'curl.exe (outil de téléchargement de Windows)'
-foreach ($f in @('outils\djo_outils.py', 'ComfyUI-DJO-Caricature-Studio\__init__.py', 'photo-exemple\DJO-mets-ta-photo-ici.png')) {
+foreach ($f in @('outils\djo_outils.py', 'ComfyUI-DJO-Caricature-Studio\__init__.py', 'ComfyUI-DJO-Caricature-Studio\deformation.py', 'ComfyUI-DJO-Caricature-Studio\traduction.py', 'photo-exemple\DJO-mets-ta-photo-ici.png')) {
   if (-not (Test-Path -LiteralPath (Join-Path $Pack $f))) { Arret ('fichier du pack manquant : ' + $f + '. Décompresse tout le ZIP avant de lancer.') }
 }
 Bon 'fichiers du pack complets'
@@ -174,7 +174,7 @@ foreach ($cle in @('lora_couleur', 'lora_nb')) {
   $l = $C.$cle
   if ($l.verifier_sha) {
     $ok = $null
-    foreach ($cand in $l.candidats) { Info ('  contrôle SHA-256 : ' + $cand); if ((Sha256 $cand) -eq $l.verifier_sha) { $ok = $cand; break } }
+    foreach ($cand in $l.candidats) { Info ('  contrôle SHA-256 : ' + $cand.chemin); if ((Sha256 $cand.chemin) -eq $l.verifier_sha) { $ok = $cand.chemin; $l.nom = $cand.nom; break } }
     if ($ok) { Bon ('LoRA déjà présent : ' + $l.nom) }
     else {
       $f = if ($cle -eq 'lora_couleur') { @{ n = 'caricature.safetensors'; u = 'https://huggingface.co/TheAwakenOne/caricature/resolve/main/caricature.safetensors'; t = 18213812 } } else { @{ n = 'caricature-flux.safetensors'; u = 'https://huggingface.co/den123/Caricature-flux/resolve/main/caricature-flux.safetensors'; t = 612747216 } }
@@ -295,7 +295,7 @@ if ($besoinGguf) {
 # Nodes DJ.O (copiés depuis le pack ; mis à jour s'ils viennent d'une version précédente du pack)
 $djo = Join-Path $cn 'ComfyUI-DJO-Caricature-Studio'
 New-Item -ItemType Directory -Force -Path $djo | Out-Null
-Copy-Item -LiteralPath (Join-Path $Pack 'ComfyUI-DJO-Caricature-Studio\__init__.py') -Destination (Join-Path $djo '__init__.py') -Force
+Get-ChildItem -LiteralPath (Join-Path $Pack 'ComfyUI-DJO-Caricature-Studio') -Filter '*.py' -File | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $djo $_.Name) -Force }
 Bon 'nodes DJ.O Caricature Studio installés'
 
 # =============================================================================================
@@ -324,10 +324,10 @@ function Pip-Install([string[]]$paquets, [switch]$SansDeps) {
   if ($res.Code -ne 0) { Erreur ('installation impossible sans modifier tes paquets actuels : ' + ($paquets -join ' ') + "`n" + (($res.Texte -split "`n") | Select-Object -Last 6 | Out-String)); return $false }
   Bon ('installé : ' + ($paquets -join ', ') + $(if ($SansDeps) { ' (sans dépendances)' } else { '' })); return $true
 }
-$modules = 'cv2,einops,onnxruntime,insightface.app,insightface.utils.face_align,facexlib.detection,facexlib.parsing,facexlib.utils.misc,facenet_pytorch,timm,ftfy,skimage,onnx'
+$modules = 'cv2,einops,onnxruntime,insightface.app,insightface.utils.face_align,facexlib.detection,facexlib.parsing,facexlib.utils.misc,facenet_pytorch,timm,ftfy,skimage,onnx,sentencepiece,transformers'
 if ($besoinGguf) { $modules += ',gguf' }
 $whl = @{ cp39 = 'dd688a1a83a0977bff59d7d21a6fb07ccba59bcc189f27a3ee62510562eef3ef'; cp310 = '47aa0571b2aadd8545d4bc7615dfbc374c10180c283b7ac65058fcb41ed4df86'; cp311 = 'ea9b96de0f3cada1c031e3c566d2dfcb2ff45b0b7cca88e27f583ed9ef386561'; cp312 = '4e58a504433ba5a500d48328689e7d6c69873165653ded7553ce804beb8723db'; cp313 = '7aa0ce24bc76a31d48b22f5ced38f344a857bc7d6a56071e4f23ab033a638f1c' }
-$correspondance = @{ einops = 'einops'; onnxruntime = 'onnxruntime'; facexlib = '!facexlib'; facenet_pytorch = '!facenet-pytorch'; timm = 'timm'; ftfy = 'ftfy'; skimage = 'scikit-image'; onnx = 'onnx'; filterpy = 'filterpy'; numba = 'numba'; gguf = 'gguf'; scipy = 'scipy'; matplotlib = 'matplotlib'; sklearn = 'scikit-learn'; yaml = 'PyYAML'; tqdm = 'tqdm'; requests = 'requests'; easydict = 'easydict'; prettytable = 'prettytable'; sentencepiece = 'sentencepiece'; PIL = 'Pillow' }
+$correspondance = @{ einops = 'einops'; onnxruntime = 'onnxruntime'; facexlib = '!facexlib'; facenet_pytorch = '!facenet-pytorch'; timm = 'timm'; ftfy = 'ftfy'; skimage = 'scikit-image'; onnx = 'onnx'; filterpy = 'filterpy'; numba = 'numba'; gguf = 'gguf'; scipy = 'scipy'; matplotlib = 'matplotlib'; sklearn = 'scikit-learn'; yaml = 'PyYAML'; tqdm = 'tqdm'; requests = 'requests'; easydict = 'easydict'; prettytable = 'prettytable'; sentencepiece = 'sentencepiece'; transformers = 'transformers'; PIL = 'Pillow' }
 $deja = @{}; $patch = $false
 for ($tour = 1; $tour -le 10; $tour++) {
   $t = Py-Json $py @('imports', '--modules', $modules)

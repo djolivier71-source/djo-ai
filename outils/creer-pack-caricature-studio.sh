@@ -9,7 +9,7 @@ cp "$S/INSTALLER DJ.O CARICATURE STUDIO.cmd" "$S/INSTALLER-DJO-CARICATURE-STUDIO
    "$S/RAPPORT-TECHNIQUE-COMPATIBILITE.md" "$S/ETUDE-COMPATIBILITE.md" "$S/PROMPTS-INTEGRES.md" "$D/"
 mkdir -p "$D/outils" "$D/ComfyUI-DJO-Caricature-Studio" "$D/workflows-modeles" "$D/photo-exemple"
 cp "$S/outils/djo_outils.py" "$D/outils/"
-cp "$S/ComfyUI-DJO-Caricature-Studio/__init__.py" "$D/ComfyUI-DJO-Caricature-Studio/"
+cp "$S/ComfyUI-DJO-Caricature-Studio/"*.py "$D/ComfyUI-DJO-Caricature-Studio/"
 cp "$S/workflows-modeles/"*.json "$D/workflows-modeles/"
 cp "$S/photo-exemple/DJO-mets-ta-photo-ici.png" "$D/photo-exemple/"
 mkdir -p livraison; rm -f "livraison/$NOM.zip"

@@ -51,6 +51,17 @@ ANTELOPE = [  # InsightFace antelopev2 (miroir Hugging Face des fichiers officie
     ("scrfd_10g_bnkps.onnx", 16923827, "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91"),
 ]
 
+# Traduction locale français -> anglais (Helsinki-NLP/opus-mt-fr-en, licence CC-BY 4.0), ≈ 305 Mo
+TRADUCTION = [
+    ("config.json", 1416, "b3be13d046d9899d7aab8cf4ed624d9a79f5776038ba793f6b4d2ce3e02192f7"),
+    ("generation_config.json", 293, "4956fb9a7caaad7579cf8bb789c1e578b8a1cf48a0a8b779fda2f95dd10bbaa5"),
+    ("source.spm", 802397, "78d0e717c77053f1c4b856d8661d9cb87c64f083a35418c087b9146300e4f585"),
+    ("target.spm", 778395, "173e9f493a668fe396d599e28d414a201193094e6ffd7a4678e5aab0f6d3d838"),
+    ("tokenizer_config.json", 42, "47de9ce87378593016432f8dc657202c03913ab3ce0c15d7f78d51edfc3ff9a3"),
+    ("vocab.json", 1339166, "945c604346ce15ce4aff9001001e7f925e336d942c4087017f191871162cbdc4"),
+    ("model.safetensors", 300803608, "6e3837f34b903802c3d0d670362b997cee6e87584a1108eb3fa89e4625e4424a"),
+]
+
 PT_EXT = (".ckpt", ".pt", ".pt2", ".bin", ".pth", ".safetensors", ".pkl", ".sft")
 
 
@@ -291,7 +302,7 @@ def analyse(args):
     for cle in ("lora_couleur", "lora_nb"):
         trouves = chercher_lora(cle)
         if trouves:
-            choix[cle] = {"nom": trouves[0]["nom"], "chemin": trouves[0]["chemin"], "candidats": [t["chemin"] for t in trouves], "verifier_sha": FICHIERS[cle]["sha256"]}
+            choix[cle] = {"nom": trouves[0]["nom"], "chemin": trouves[0]["chemin"], "candidats": [{"nom": t["nom"], "chemin": t["chemin"]} for t in trouves], "verifier_sha": FICHIERS[cle]["sha256"]}
         else:
             prevoir(cle)
             choix[cle] = {"nom": os.path.join(FICHIERS[cle]["sous"], FICHIERS[cle]["nom"]), "chemin": dest(cle)}
@@ -319,6 +330,11 @@ def analyse(args):
         p = os.path.join(facex_dir, FICHIERS[cle]["nom"])
         if not os.path.isfile(p):
             prevoir(cle, p)
+    trad_dir = os.path.join(fp.models_dir, "djo_traduction", "opus-mt-fr-en")
+    for nom, taille, sha in TRADUCTION:
+        p = os.path.join(trad_dir, nom)
+        if not (os.path.isfile(p) and os.path.getsize(p) == taille):
+            plan.append({"cle": "traduction/" + nom, "nom": nom, "url": HF.format("Helsinki-NLP/opus-mt-fr-en", nom), "taille": taille, "sha256": sha, "destination": p})
     choix["antelopev2"] = insight_dir
     res["choix"] = choix
     res["telechargements"] = plan
@@ -368,7 +384,7 @@ class Graphe:
         return {"id": "djo-caricature-studio", "revision": 0, "last_node_id": self.nid, "last_link_id": self.lid,
                 "nodes": self.nodes, "links": self.links, "groups": self.groups, "config": {},
                 "extra": {"ds": {"scale": 0.75, "offset": [40, 40]}, "frontendVersion": "1.30.0",
-                          "djo_caricature_studio": "1.3.0"}, "version": 0.4}
+                          "djo_caricature_studio": "1.4.0"}, "version": 0.4}
 
 
 VERT = ("#2a5a3a", "#335f42")
@@ -380,10 +396,12 @@ NOTE_COULEUR = """## DJ.O CARICATURE STUDIO — COULEUR
 **1.** Clique sur **« choose file to upload »** dans *TA PHOTO* et choisis la photo (visage net, bien éclairé, de face ou de trois quarts).
 **2.** Dans *RÉGLAGES*, choisis le **style**, l'**exagération**, la **ressemblance**, le **cadrage**, l'**expression**, la **tenue** et le **profil**.
 **3.** Clique sur **Run / Exécuter** (en haut). Aperçu à droite ; PNG + JPEG dans *output/DJO Caricatures*.
+L'étape 1 mesure ton visage et exagère TES traits (aperçu « ta photo exagérée ») ; FLUX dessine ensuite la caricature par-dessus.
 
 - Commence en **RAPIDE** (≈ 1 min) pour choisir le style, puis **QUALITÉ** ou **IMPRESSION A4/A3**.
 - **Seed** (dans GÉNÉRATION) : *randomize* = nouvelle version à chaque essai, *fixed* = refaire la même avec d'autres réglages.
-- **Description** (facultative, en anglais) : âge, cheveux, barbe, couleur des yeux. Ex. *man about 50, balding, very short grey hair, grey stubble beard, blue eyes*. Améliore nettement la ressemblance.
+- **Description** (facultative, **en français ou en anglais**) : âge, cheveux, barbe, couleur des yeux. Ex. *homme de 50 ans, presque chauve, cheveux gris très courts sur les côtés, barbe grise de 3 jours, yeux marron*. La traduction envoyée à FLUX s'affiche dans la console.
+- **Rendu** : *Plus proche de la photo* = plus ressemblant ; *Plus dessiné* = plus artistique.
 - Pas assez ressemblant ? **Ressemblance : Maximale** et **Expression : Celle de la photo**. Pas assez caricatural ? **Exagération : Extrême** ou **Ressemblance : Standard**.
 - Ne modifie pas les nodes du groupe MODÈLES : ils sont préconfigurés pour ton ASUS (8 Go de VRAM).
 LoRA : TheAwakenOne/caricature (CCTUR3) · Identité : PuLID-FLUX · Modèle : FLUX.1-dev"""
@@ -395,47 +413,55 @@ def construire(famille, c, variante_pulid="ll"):
     g = Graphe()
     nb = famille == "nb"
     # --- 1. Photo et réglages ---
-    g.groupe("1. TA PHOTO ET TES RÉGLAGES", 20, 20, 820, 760, "#3f789e")
+    g.groupe("1. TA PHOTO, TES RÉGLAGES ET TES TRAITS EXAGÉRÉS", 20, 20, 820, 1200, "#3f789e")
     photo = g.node("LoadImage", (40, 70), (380, 460), ["DJO-mets-ta-photo-ici.png", "image"], [], [("IMAGE", "IMAGE"), ("MASK", "MASK")],
                    "📷 TA PHOTO", VERT)
-    reg = g.node("DJOCaricatureNoirBlanc" if nb else "DJOCaricatureCouleur", (440, 70), (380, 420),
-                 [("Crayon graphite" if nb else "Caricature humoristique"), "Prononcée", "Forte", "Portrait (tête et épaules)", "Celle de la photo", "Celle de la photo", "RAPIDE (essai)", ""],
+    reg = g.node("DJOCaricatureNoirBlanc" if nb else "DJOCaricatureCouleur", (440, 70), (380, 470),
+                 [("Crayon graphite" if nb else "Caricature humoristique"), "Prononcée", "Forte", "Portrait (tête et épaules)", "Celle de la photo", "Celle de la photo", "Équilibré", "RAPIDE (essai)", ""],
                  [], [("consigne", "STRING"), ("largeur", "INT"), ("hauteur", "INT"), ("etapes", "INT"), ("denoise", "FLOAT"), ("force_lora", "FLOAT"),
-                      ("poids_pulid", "FLOAT"), ("fin_pulid", "FLOAT"), ("guidance", "FLOAT"), ("profil", "STRING"), ("prefixe", "STRING"), ("resume", "STRING")],
+                      ("poids_pulid", "FLOAT"), ("fin_pulid", "FLOAT"), ("guidance", "FLOAT"), ("profil", "STRING"), ("prefixe", "STRING"), ("resume", "STRING"),
+                      ("force_traits", "FLOAT"), ("grosse_tete", "FLOAT")],
                  "🎨 RÉGLAGES " + ("NOIR ET BLANC" if nb else "COULEUR"), VERT)
-    g.node("MarkdownNote", (40, 550), (780, 210), [NOTE_NB if nb else NOTE_COULEUR], [], [], "Mode d'emploi", GRIS)
+    g.node("MarkdownNote", (40, 560), (780, 200), [NOTE_NB if nb else NOTE_COULEUR], [], [], "Mode d'emploi", GRIS)
+    ex = g.node("DJOExagererVisage", (40, 790), (380, 110), [2.5, 1.12], [("image", "IMAGE")], [("photo_exageree", "IMAGE"), ("info", "STRING")],
+                "😜 TES TRAITS EXAGÉRÉS (mesure de ton visage)", VERT)
+    g.lier(photo, 0, ex, "image", "IMAGE")
+    g.lier(reg, 12, ex, "force_traits", "FLOAT", widget=True)
+    g.lier(reg, 13, ex, "grosse_tete", "FLOAT", widget=True)
+    pe = g.node("PreviewImage", (440, 790), (380, 400), [], [("images", "IMAGE")], [], "Aperçu : ta photo exagérée (étape 1)", VERT)
+    g.lier(ex, 0, pe, "images", "IMAGE")
 
     # --- 2. Modèles ---
-    g.groupe("2. MODÈLES (préconfigurés pour 8 Go de VRAM — ne pas toucher)", 20, 800, 820, 620, "#444")
+    g.groupe("2. MODÈLES (préconfigurés pour 8 Go de VRAM — ne pas toucher)", 20, 1240, 820, 620, "#444")
     b = c["base"]
     if b["type"] == "checkpoint":
-        base = g.node("CheckpointLoaderSimple", (40, 850), (380, 100), [b["nom"]], [], [("MODEL", "MODEL"), ("CLIP", "CLIP"), ("VAE", "VAE")], "FLUX.1-dev", GRIS)
+        base = g.node("CheckpointLoaderSimple", (40, 1290), (380, 100), [b["nom"]], [], [("MODEL", "MODEL"), ("CLIP", "CLIP"), ("VAE", "VAE")], "FLUX.1-dev", GRIS)
         modele, clip, vae = (base, 0), (base, 1), (base, 2)
     else:
         if b["type"] == "gguf":
-            base = g.node("UnetLoaderGGUF", (40, 850), (380, 60), [b["nom"]], [], [("MODEL", "MODEL")], "FLUX.1-dev (GGUF)", GRIS)
+            base = g.node("UnetLoaderGGUF", (40, 1290), (380, 60), [b["nom"]], [], [("MODEL", "MODEL")], "FLUX.1-dev (GGUF)", GRIS)
         else:
-            base = g.node("UNETLoader", (40, 850), (380, 90), [b["nom"], "default"], [], [("MODEL", "MODEL")], "FLUX.1-dev", GRIS)
+            base = g.node("UNETLoader", (40, 1290), (380, 90), [b["nom"], "default"], [], [("MODEL", "MODEL")], "FLUX.1-dev", GRIS)
         modele = (base, 0)
         if c["t5"].get("gguf"):
-            cl = g.node("DualCLIPLoaderGGUF", (40, 980), (380, 110), [c["clip_l"]["nom"], c["t5"]["nom"], "flux"], [], [("CLIP", "CLIP")], "Encodeurs texte (CLIP-L + T5)", GRIS)
+            cl = g.node("DualCLIPLoaderGGUF", (40, 1420), (380, 110), [c["clip_l"]["nom"], c["t5"]["nom"], "flux"], [], [("CLIP", "CLIP")], "Encodeurs texte (CLIP-L + T5)", GRIS)
         else:
-            cl = g.node("DualCLIPLoader", (40, 980), (380, 130), [c["clip_l"]["nom"], c["t5"]["nom"], "flux", "default"], [], [("CLIP", "CLIP")], "Encodeurs texte (CLIP-L + T5)", GRIS)
+            cl = g.node("DualCLIPLoader", (40, 1420), (380, 130), [c["clip_l"]["nom"], c["t5"]["nom"], "flux", "default"], [], [("CLIP", "CLIP")], "Encodeurs texte (CLIP-L + T5)", GRIS)
         clip = (cl, 0)
-        va = g.node("VAELoader", (40, 1140), (380, 60), [c["vae"]["nom"]], [], [("VAE", "VAE")], "VAE FLUX", GRIS)
+        va = g.node("VAELoader", (40, 1580), (380, 60), [c["vae"]["nom"]], [], [("VAE", "VAE")], "VAE FLUX", GRIS)
         vae = (va, 0)
     lora_c = c["lora_nb" if nb else "lora_couleur"]
-    lora = g.node("LoraLoaderModelOnly", (440, 850), (380, 90), [lora_c["nom"], 1.0], [("model", "MODEL")], [("MODEL", "MODEL")],
+    lora = g.node("LoraLoaderModelOnly", (440, 1290), (380, 90), [lora_c["nom"], 1.0], [("model", "MODEL")], [("MODEL", "MODEL")],
                   "LoRA " + ("den123 Caricature-flux (N&B)" if nb else "TheAwakenOne caricature (CCTUR3)"), GRIS)
     g.lier(modele[0], modele[1], lora, "model", "MODEL")
     g.lier(reg, 5, lora, "strength_model", "FLOAT", widget=True)
-    pm = g.node("PulidFluxModelLoader", (440, 980), (380, 60), [c["pulid"]["nom"]], [], [("PULIDFLUX", "PULIDFLUX")], "PuLID-FLUX (identité)", GRIS)
-    ev = g.node("PulidFluxEvaClipLoader", (440, 1070), (380, 30), [], [], [("EVA_CLIP", "EVA_CLIP")], "EVA-CLIP (PuLID)", GRIS)
-    fa = g.node("PulidFluxInsightFaceLoader", (440, 1140), (380, 60), ["CPU"], [], [("FACEANALYSIS", "FACEANALYSIS")], "InsightFace sur CPU (économise la VRAM)", GRIS)
-    up = g.node("UpscaleModelLoader", (440, 1240), (380, 60), [c["upscale"]["nom"]], [], [("UPSCALE_MODEL", "UPSCALE_MODEL")], "Agrandissement (profil IMPRESSION)", GRIS)
+    pm = g.node("PulidFluxModelLoader", (440, 1420), (380, 60), [c["pulid"]["nom"]], [], [("PULIDFLUX", "PULIDFLUX")], "PuLID-FLUX (identité)", GRIS)
+    ev = g.node("PulidFluxEvaClipLoader", (440, 1510), (380, 30), [], [], [("EVA_CLIP", "EVA_CLIP")], "EVA-CLIP (PuLID)", GRIS)
+    fa = g.node("PulidFluxInsightFaceLoader", (440, 1580), (380, 60), ["CPU"], [], [("FACEANALYSIS", "FACEANALYSIS")], "InsightFace sur CPU (économise la VRAM)", GRIS)
+    up = g.node("UpscaleModelLoader", (440, 1680), (380, 60), [c["upscale"]["nom"]], [], [("UPSCALE_MODEL", "UPSCALE_MODEL")], "Agrandissement (profil IMPRESSION)", GRIS)
 
     # --- 3. Génération ---
-    g.groupe("3. GÉNÉRATION", 860, 20, 440, 1400, "#a1309b")
+    g.groupe("3. GÉNÉRATION", 860, 20, 440, 1840, "#a1309b")
     wv = [1.0, 0.0, 1.0]
     if variante_pulid == "enhanced":
         wv += ["mean", 1.0, 0.0, 1000, True]
@@ -458,7 +484,7 @@ def construire(famille, c, variante_pulid="ll"):
     zo = g.node("ConditioningZeroOut", (880, 600), (400, 30), [], [("conditioning", "CONDITIONING")], [("CONDITIONING", "CONDITIONING")], None, BLEU)
     g.lier(te, 0, zo, "conditioning", "CONDITIONING")
     sc = g.node("ImageScale", (880, 670), (400, 130), ["lanczos", 640, 832, "center"], [("image", "IMAGE")], [("IMAGE", "IMAGE")], "Cadrage de la photo", BLEU)
-    g.lier(photo, 0, sc, "image", "IMAGE")
+    g.lier(ex, 0, sc, "image", "IMAGE")
     g.lier(reg, 1, sc, "width", "INT", widget=True)
     g.lier(reg, 2, sc, "height", "INT", widget=True)
     en = g.node("VAEEncode", (880, 830), (400, 50), [], [("pixels", "IMAGE"), ("vae", "VAE")], [("LATENT", "LATENT")], None, BLEU)
@@ -478,7 +504,7 @@ def construire(famille, c, variante_pulid="ll"):
     g.lier(vae[0], vae[1], de, "vae", "VAE")
 
     # --- 4. Résultat ---
-    g.groupe("4. RÉSULTAT", 1320, 20, 640, 1400, "#88a")
+    g.groupe("4. RÉSULTAT", 1320, 20, 640, 1840, "#88a")
     pv = g.node("PreviewImage", (1340, 70), (600, 760), [], [("images", "IMAGE")], [], "👀 APERÇU", VERT)
     g.lier(de, 0, pv, "images", "IMAGE")
     ag = g.node("DJOAgrandirImpression", (1340, 860), (600, 80), [], [("image", "IMAGE"), ("modele_agrandissement", "UPSCALE_MODEL"), ("profil", "STRING")],

@@ -1,4 +1,4 @@
-DJ.O CARICATURE STUDIO LOCAL V1.3 — GUIDE SIMPLE
+DJ.O CARICATURE STUDIO LOCAL V1.4 — GUIDE SIMPLE
 ==============================================
 
 Tout fonctionne sur ton ASUS, avec ton ComfyUI déjà installé.
@@ -18,8 +18,9 @@ Ce que fait l'installation, tout seul :
  - Elle réutilise tes modèles FLUX, T5, CLIP et VAE déjà présents. Rien n'est dupliqué.
  - Elle télécharge seulement ce qui manque, en vérifiant chaque fichier par son empreinte SHA-256 :
      LoRA couleur TheAwakenOne (18 Mo), LoRA noir et blanc den123 (613 Mo), PuLID-FLUX (1,1 Go),
-     EVA-CLIP (856 Mo), InsightFace antelopev2 (428 Mo), facexlib (163 Mo), RealESRGAN x4 (67 Mo).
-     En tout, 3,3 Go au maximum si tu as déjà FLUX.1-dev.
+     EVA-CLIP (856 Mo), InsightFace antelopev2 (428 Mo), facexlib (163 Mo), RealESRGAN x4 (67 Mo),
+     traduction français -> anglais opus-mt-fr-en (305 Mo).
+     En tout, 3,6 Go au maximum si tu as déjà FLUX.1-dev.
  - Elle installe les custom nodes PuLID-Flux (lldacing), GGUF (city96) si nécessaire, et les nodes DJ.O.
    Un PuLID-Flux déjà installé est conservé.
  - Elle ajoute les paquets Python manquants (insightface, facexlib, etc.) SANS changer
@@ -53,9 +54,14 @@ Options (pour utilisateur avancé, dans une fenêtre PowerShell ouverte dans le 
      cadrage        Portrait (tête et épaules) ou Personnage (grosse tête, petit corps)
      expression     Celle de la photo (conseillé pour la ressemblance) / Sourire / Grand éclat de rire
      tenue          Celle de la photo / Costume élégant / Libre (au choix de l'IA)
+     rendu          Équilibré / Plus proche de la photo (plus ressemblant) / Plus dessiné (plus artistique)
      profil         RAPIDE (essai) / QUALITÉ / IMPRESSION A4 / IMPRESSION A3
-     description    facultatif mais très utile, en anglais. Ex. : man about 50, balding, very short grey hair,
-                    grey stubble beard, blue eyes
+     description    facultatif mais très utile, EN FRANÇAIS (ou en anglais). Ex. : homme de 50 ans, presque chauve,
+                    cheveux gris très courts sur les côtés, barbe grise de 3 jours, yeux marron
+                    La traduction anglaise envoyée à FLUX s'affiche dans la console de ComfyUI.
+   NOUVEAU V1.4 : la photo passe d'abord par « TES TRAITS EXAGÉRÉS ». Ton visage est mesuré (68 points),
+   comparé à un visage moyen, et seuls TES traits distinctifs sont exagérés (comme le fait un caricaturiste).
+   L'aperçu « ta photo exagérée » montre cette étape ; FLUX dessine ensuite la caricature par-dessus.
 5) Clique sur « Run » (bouton bleu en haut à droite).
 6) L'image apparaît dans « APERÇU ». Le PNG et le JPEG (300 dpi) sont enregistrés dans
    le dossier output\DJO Caricatures de ton ComfyUI.
@@ -69,6 +75,8 @@ Seed (dans le node orange « GÉNÉRATION ») :
  - Photo : visage net, bien éclairé, de face ou de trois quarts, sans lunettes de soleil, une seule personne.
  - Commence toujours en RAPIDE (environ 1 à 2 minutes) pour choisir le style et la seed.
    Passe ensuite en QUALITÉ (3 à 6 minutes), ou en IMPRESSION A4/A3 (plus long : agrandissement par tuiles).
+ - Les styles en cadrage « Portrait » ressemblent le plus (ils utilisent tes traits exagérés). « Grosse tête,
+   petit corps » et le cadrage « Personnage » redessinent tout : plus amusant, mais moins ressemblant.
  - Pas assez ressemblant : ressemblance « Maximale », exagération « Légère » ou « Prononcée »,
    et ajoute une description (cheveux, lunettes, barbe).
  - Pas assez caricatural : exagération « Extrême », ressemblance « Standard ».
