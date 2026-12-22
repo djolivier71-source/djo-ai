@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORIA 3.2 — prototype Caricature</title>
+<style>
+:root{--bg:#120a26;--card:#1e1442;--card2:#2a1d57;--line:#3b2c75;--txt:#f4f1ff;--mut:#b9b0dd;--acc:#ff7a3d;--acc2:#a855f7}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--txt)}
+main{max-width:980px;margin:auto;padding:16px}h1{font-size:22px;margin:6px 0}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--mut);margin:0 0 14px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,.btnf{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--card2);color:var(--txt);cursor:pointer;min-height:44px}
+.btn{width:100%;font-size:18px;font-weight:700;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;padding:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.styles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.st{display:flex;flex-direction:column;gap:6px;align-items:center;padding:8px;border:2px solid var(--line);border-radius:14px;background:var(--card2)}
+.st.on{border-color:var(--acc)}.st .th{width:100%;aspect-ratio:3/4;border-radius:10px;background:#0c0720;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mut);font-size:13px;text-align:center;padding:6px}
+.st .th canvas,.st .th img{width:100%;height:100%;object-fit:cover}
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px}.seg button{flex:1;background:none;min-height:40px}.seg button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));font-weight:700}
+.eng label{display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:10px;cursor:pointer}.eng label:hover{background:var(--card2)}
+.eng small,.hint{color:var(--mut);font-size:13px;line-height:1.4}
+input[type=text],input[type=password],select{font:inherit;background:#0c0720;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px;min-width:0;flex:1}
+#orig{max-width:100%;max-height:300px;border-radius:12px;display:block;margin:auto}
+.cmp{position:relative;max-width:560px;margin:auto;border-radius:14px;overflow:hidden;background:#000}
+.cmp img{display:block;width:100%}.cmp .av{position:absolute;inset:0 auto 0 0;overflow:hidden;border-right:2px solid #fff;width:50%}
+.cmp .av img{position:absolute;top:0;left:0;height:100%;width:auto;max-width:none}
+.cmp input{position:absolute;left:5%;right:5%;bottom:10px;width:90%}.tag{position:absolute;top:8px;background:#000a;padding:2px 8px;border-radius:8px;font-size:12px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.steps figure{margin:0;text-align:center;font-size:12px;color:var(--mut)}.steps img{width:100%;border-radius:10px}
+.warn{color:#fbbf24}.err{color:#f87171}.ok{color:#34d399}
+details summary{cursor:pointer;color:var(--mut)}pre{white-space:pre-wrap;font-size:12px;background:#0c0720;padding:10px;border-radius:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite;display:inline-block;vertical-align:middle}@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<main>
+<h1>ORIA 3.2 — prototype « Caricature »</h1>
+<p class="sub">Prototype indépendant à valider avant intégration dans ORIA PRO et ORIA EASY. Deux styles, trois intensités.</p>
+
+<div class="card">
+  <h2>1. Ta photo</h2>
+  <div class="row"><label class="btnf" for="file">Importer une photo</label><label class="btnf" for="cam">Prendre une photo</label></div>
+  <input type="file" id="file" accept="image/*" class="sr"><input type="file" id="cam" accept="image/*" capture="user" class="sr">
+  <p class="hint">Visage de face ou de trois quarts, bien éclairé. La détection du visage et la déformation se font sur cet appareil.</p>
+  <img id="orig" alt="" hidden>
+</div>
+
+<div class="card">
+  <h2>2. Style</h2>
+  <div class="styles" id="styles"></div>
+</div>
+
+<div class="card">
+  <h2>3. Intensité</h2>
+  <div class="seg" id="intens"></div>
+</div>
+
+<div class="card eng">
+  <h2>Moteur de rendu</h2>
+  <label><input type="radio" name="eng" value="local"><span><b>Aperçu sur l'appareil</b> — déformation réelle du visage + rendu crayon/aquarelle local. Gratuit, hors connexion.<br><small>Honnêtement : c'est une photo déformée et filtrée, pas un dessin d'artiste. Sert à juger la déformation.</small></span></label>
+  <label><input type="radio" name="eng" value="agnes" checked><span><b>Agnès Image (IA)</b> — gratuit temporairement (offre d'essai Agnès). Ta photo (déformée) est envoyée à Agnès uniquement, après confirmation.</span></label>
+  <div class="row" id="agnesCfg" style="padding:0 8px 8px 34px"><input type="password" id="agnesKey" placeholder="Clé API Agnès (gardée en mémoire seulement, jamais enregistrée)" autocomplete="off">
+    <select id="agnesSize" aria-label="Résolution"><option value="1K">1K</option><option value="2K">2K</option></select></div>
+  <label><input type="radio" name="eng" value="comfy"><span><b>ComfyUI sur ce PC — FLUX.1 Kontext [dev]</b> (ASUS RTX 5070). Gratuit, tout reste sur le PC. Voir COMFYUI-INSTALLATION.txt.</span></label>
+  <div class="row" id="comfyCfg" style="padding:0 8px 8px 34px" hidden><input type="text" id="comfyUrl" value="http://127.0.0.1:8188" aria-label="Adresse de ComfyUI">
+    <select id="comfySteps" aria-label="Qualité"><option value="20">Rapide (20 étapes)</option><option value="28" selected>Qualité (28 étapes)</option></select></div>
+  <label style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><input type="checkbox" id="preWarp" checked><span><b>Pré-déformer le visage</b> (recommandé)<br><small>Les modèles de retouche gardent la forme de la photo : la déformation préalable leur impose les proportions de caricature.</small></span></label>
+</div>
+
+<button class="btn" id="go" type="button" disabled>Créer ma caricature</button>
+<p id="etat" class="hint" aria-live="polite" style="text-align:center;min-height:22px"></p>
+
+<div class="card" id="res" hidden>
+  <h2>5. Résultat</h2>
+  <div class="cmp" id="cmp"></div>
+  <p class="hint" style="text-align:center">Fais glisser le curseur pour comparer avant et après.</p>
+  <div class="row" style="justify-content:center">
+    <button type="button" data-dl="png">Enregistrer PNG</button><button type="button" data-dl="jpg">Enregistrer JPG</button><button type="button" id="share">Partager</button>
+  </div>
+  <details style="margin-top:10px"><summary>Étapes et consigne envoyée</summary>
+    <div class="steps" id="steps"></div><pre id="promptTxt"></pre></details>
+</div>
+<p class="hint">Prototype ORIA 3.2. Aucune clé n'est enregistrée. MediaPipe Face Landmarker (Apache 2.0) inclus localement.</p>
+</main>
+<script src="canonical-face.js"></script>
+<script src="warp.js"></script>
+<script src="render-local.js"></script>
+<script src="prompts.js"></script>
+<script src="moteurs.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);const MP=new URL('vendor/mediapipe/',location.href).href;
+let photo=null,style='montmartre',intens='prononcee',result=null,busy=false;
+const STY=window.ORIA_STYLES;
+function renderStyles(){ $('#styles').innerHTML=Object.entries(STY).map(([id,s])=>`<button type="button" class="st${id===style?' on':''}" data-st="${id}" aria-pressed="${id===style}"><span class="th" data-th="${id}">${s.nom}<br>(miniature après import de la photo)</span><b>${s.nom}</b></button>`).join('') }
+renderStyles();
+$('#styles').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;style=b.dataset.st;document.querySelectorAll('.st').forEach(x=>{x.classList.toggle('on',x.dataset.st===style);x.setAttribute('aria-pressed',x.dataset.st===style)})};
+const INT=[['legere','Légère'],['prononcee','Prononcée'],['extreme','Extrême']];
+$('#intens').innerHTML=INT.map(([k,l])=>`<button type="button" data-k="${k}" class="${k===intens?'on':''}">${l}</button>`).join('');
+$('#intens').onclick=e=>{const b=e.target.closest('button');if(!b)return;intens=b.dataset.k;$('#intens').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
+document.querySelectorAll('[name=eng]').forEach(r=>r.onchange=()=>{const v=eng();$('#agnesCfg').hidden=v!=='agnes';$('#comfyCfg').hidden=v!=='comfy'});
+const eng=()=>document.querySelector('[name=eng]:checked').value;
+const etat=(t,cls)=>{$('#etat').className='hint '+(cls||'');$('#etat').innerHTML=t};
+function toCanvas(img,max){const k=Math.min(1,max/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height));const c=document.createElement('canvas');c.width=Math.round((img.naturalWidth||img.width)*k);c.height=Math.round((img.naturalHeight||img.height)*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+async function load(f){ if(!f)return; const u=URL.createObjectURL(f); const im=new Image(); im.src=u; try{await im.decode()}catch(e){etat('Photo illisible.','err');return}
+  photo=toCanvas(im,1280); $('#orig').src=photo.toDataURL('image/jpeg',.9); $('#orig').hidden=false; $('#go').disabled=false; $('#res').hidden=true; etat('Analyse du visage…');
+  try{ const small=toCanvas(im,420); const w=await OriaWarp.caricaturer(small,'prononcee',MP);
+    for(const [id,s] of Object.entries(STY)){const c=document.createElement('canvas');OriaLocal.applyLocal(s.local,w.canvas,c,60,true);const th=document.querySelector(`[data-th="${id}"]`);th.innerHTML='';th.appendChild(c)}
+    etat('Visage détecté. Choisis le style et l\'intensité.','ok') }catch(e){etat(e.message,'err')} }
+$('#file').onchange=e=>load(e.target.files[0]);$('#cam').onchange=e=>load(e.target.files[0]);
+const blobOf=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+$('#go').onclick=async()=>{ if(busy||!photo)return; busy=true;$('#go').disabled=true;const steps=[];
+  try{ const pre=$('#preWarp').checked; let entree=photo;
+    if(pre){etat('<span class="spin"></span> Déformation du visage…');const w=await OriaWarp.caricaturer(photo,intens,MP);entree=w.canvas}
+    steps.push(['Photo',photo.toDataURL('image/jpeg',.8)]);if(pre)steps.push(['Déformation ('+INT.find(i=>i[0]===intens)[1]+')',entree.toDataURL('image/jpeg',.8)]);
+    const prompt=oriaPrompt(style,intens,pre);let out;const e=eng();
+    if(e==='local'){const c=document.createElement('canvas');OriaLocal.applyLocal(STY[style].local,entree,c,70,false);out=c.toDataURL('image/png')}
+    else if(e==='agnes'){const cle=$('#agnesKey').value.trim();if(!cle)throw new Error('Saisis ta clé API Agnès (elle n\'est pas enregistrée).');
+      if(!confirm('Envoyer UNE image à Agnès AI ?\n\nStatut : gratuit temporairement (offre d\'essai Agnès ; tarif normal ≈ 0,010 $ en 1K, 0,018 $ en 2K).\nLa photo'+(pre?' déformée':'')+' est envoyée à Agnès uniquement. Pas de nouvelle tentative automatique.'))throw new Error('Annulé : rien n\'a été envoyé.');
+      etat('<span class="spin"></span> Agnès dessine ta caricature… (jusqu\'à 2 minutes, ne relance pas)');
+      out=await OriaMoteurs.agnes({cle,prompt,imageDataUrl:entree.toDataURL('image/jpeg',.9),ratio:'3:4',taille:$('#agnesSize').value})}
+    else{etat('<span class="spin"></span> Envoi à ComfyUI…');out=await OriaMoteurs.comfy({url:$('#comfyUrl').value,prompt,imageBlob:await blobOf(entree,'image/png'),etapes:+$('#comfySteps').value,onEtat:t=>etat('<span class="spin"></span> '+t)})}
+    steps.push(['Résultat',out]);result={url:out,steps};show(prompt);etat('Terminé.','ok');
+  }catch(err){etat(err.message,'err')}finally{busy=false;$('#go').disabled=!photo} };
+function show(prompt){ $('#res').hidden=false; const avant=photo.toDataURL('image/jpeg',.85);
+  $('#cmp').innerHTML=`<img src="${result.url}" alt="Après"><div class="av"><img src="${avant}" alt="Avant"></div><span class="tag" style="left:8px">Avant</span><span class="tag" style="right:8px">Après</span><input type="range" min="0" max="100" value="50" aria-label="Comparer avant et après">`;
+  const av=$('#cmp .av');$('#cmp input').oninput=e=>av.style.width=e.target.value+'%';
+  // l'image « avant » est cadrée comme le résultat
+  const ai=$('#cmp .av img'), ri=$('#cmp > img'); ri.onload=()=>{ai.style.height=ri.clientHeight+'px';ai.style.width=ri.clientWidth+'px';ai.style.objectFit='cover'};
+  $('#steps').innerHTML=result.steps.map(([t,u])=>`<figure><img src="${u}" alt=""><figcaption>${t}</figcaption></figure>`).join('');
+  $('#promptTxt').textContent=prompt; $('#res').scrollIntoView({behavior:'smooth'}) }
+async function exportAs(type){const r=await fetch(result.url);const b=await r.blob();if(b.type===type)return b;const im=new Image();im.src=URL.createObjectURL(b);await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);return blobOf(c,type,.92)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-dl]');if(!b||!result)return;const t=b.dataset.dl==='png'?'image/png':'image/jpeg';const bl=await exportAs(t);const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='ORIA-caricature-'+style+'-'+intens+'.'+b.dataset.dl;a.click()});
+$('#share').onclick=async()=>{if(!result)return;const bl=await exportAs('image/jpeg');const f=new File([bl],'ORIA-caricature.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f],title:'ORIA'})}catch(e){}else etat('Partage non disponible ici : utilise « Enregistrer ».','warn')};
+</script>
+</body>
+</html>

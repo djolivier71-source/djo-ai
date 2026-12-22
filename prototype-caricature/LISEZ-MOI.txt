@@ -1,0 +1,23 @@
+ORIA 3.2 — PROTOTYPE CARICATURE (à valider avant intégration)
+=============================================================
+
+Lancer : double-clic sur « Lancer le prototype.cmd » (Node.js requis, déjà installé pour le
+déploiement). Le navigateur s'ouvre sur http://127.0.0.1:8642/
+(Le simple double-clic sur index.html ne marche pas : le détecteur de visage exige un petit serveur local.)
+
+Parcours : 1. photo → 2. style (Montmartre au crayon / Aquarelle humoristique) → 3. intensité
+(Légère / Prononcée / Extrême) → « Créer ma caricature » → comparer, enregistrer, partager.
+
+Trois moteurs à comparer :
+- Aperçu sur l'appareil : déformation RÉELLE du visage (MediaPipe, sur l'appareil) + rendu local.
+  Gratuit, hors connexion. C'est une photo déformée et filtrée : pas un dessin d'artiste.
+- Agnès Image : la photo déformée + une consigne artistique détaillée. Gratuit temporairement
+  (offre d'essai Agnès). Clé saisie à chaque séance, jamais enregistrée. Confirmation avant
+  chaque envoi, une seule requête, jamais relancée automatiquement.
+- ComfyUI + FLUX.1 Kontext sur l'ASUS : voir COMFYUI-INSTALLATION.txt.
+
+Case « Pré-déformer le visage » : à comparer cochée / décochée avec Agnès.
+« Étapes et consigne envoyée » (sous le résultat) montre la photo, la déformation et la consigne.
+
+Ce que j'attends de toi : quelques résultats (captures) par moteur et ton avis visuel.
+Rien ne sera intégré à ORIA PRO / EASY avant ta validation.

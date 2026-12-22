@@ -1,0 +1,31 @@
+ORIA 3.2 — moteur optionnel ComfyUI + FLUX.1 Kontext [dev] sur l'ASUS (RTX 5070 Laptop 8 Go)
+======================================================================================
+
+Gratuit, tout reste sur le PC. ATTENTION : non testé sur ta machine (pas de carte graphique ici).
+Licence FLUX.1 [dev] : usage non commercial uniquement (usage familial = OK).
+
+1. Télécharger ComfyUI « Windows portable » (version NVIDIA, récente : les RTX 50xx
+   demandent une version récente, avec PyTorch cu128) :
+   https://github.com/comfyanonymous/ComfyUI/releases  → ComfyUI_windows_portable_nvidia.7z
+   Décompresser par exemple dans C:\ComfyUI_windows_portable
+
+2. Télécharger les 4 fichiers de modèles (≈ 17,7 Go au total) et les placer ici :
+   ComfyUI\models\diffusion_models\flux1-dev-kontext_fp8_scaled.safetensors   (11,9 Go)
+     https://huggingface.co/Comfy-Org/flux1-kontext-dev_ComfyUI/tree/main/split_files/diffusion_models
+   ComfyUI\models\text_encoders\clip_l.safetensors                            (0,25 Go)
+   ComfyUI\models\text_encoders\t5xxl_fp8_e4m3fn_scaled.safetensors           (5,2 Go)
+     https://huggingface.co/comfyanonymous/flux_text_encoders/tree/main
+   ComfyUI\models\vae\ae.safetensors                                          (0,34 Go)
+     https://huggingface.co/Comfy-Org/Lumina_Image_2.0_Repackaged/tree/main/split_files/vae
+
+3. Lancer ComfyUI en autorisant le prototype à lui parler (dans le dossier ComfyUI_windows_portable,
+   modifier une copie de run_nvidia_gpu.bat et ajouter à la fin de la ligne python) :
+       --enable-cors-header http://127.0.0.1:8642 --listen 127.0.0.1
+   ComfyUI reste accessible uniquement depuis ce PC.
+
+4. Dans le prototype : choisir « ComfyUI sur ce PC », adresse http://127.0.0.1:8188.
+
+Ce à quoi t'attendre (estimation, non mesurée) : avec 8 Go de mémoire vidéo, ComfyUI déplace
+une partie du modèle en mémoire vive (32 Go suffisent). Compter environ 1 à 3 minutes par image,
+plus long la toute première fois (chargement du modèle).
+En cas d'erreur « node_errors » : un nom de fichier de modèle ne correspond pas → vérifier l'étape 2.
