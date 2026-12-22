@@ -2,7 +2,7 @@
   "id": "./",
   "name": "ORIA EASY",
   "short_name": "ORIA EASY",
-  "description": "ORIA EASY 3.1 : l'intelligence artificielle facile, pour poser une question, créer une image, une vidéo ou une caricature",
+  "description": "ORIA EASY 4.0 : Portrait Studio hors connexion (retouche, lumières, effets, photo d'identité) et, si tu le souhaites, l'IA en ligne pour poser une question, créer une image, une vidéo ou une caricature",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -47,6 +47,18 @@
     }
   ],
   "shortcuts": [
+    {
+      "name": "Portrait Studio (hors connexion)",
+      "short_name": "Studio",
+      "url": "./studio/",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
     {
       "name": "Poser une question",
       "short_name": "Question",

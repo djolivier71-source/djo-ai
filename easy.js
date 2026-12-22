@@ -1,4 +1,4 @@
-/* ORIA EASY 3.0 — couche « débutant » posée sur le moteur commun ORIA.
+/* ORIA EASY 4.0 — couche « débutant » posée sur le moteur commun ORIA.
    Chargé seulement par easy/index.html. Ne modifie aucune donnée d'ORIA PRO :
    EASY a son propre espace (préfixe oe_, base oria-easy, coffre oria-keystore-easy). */
 'use strict';
@@ -66,7 +66,7 @@ const EZ={
 async function easyWizard(addOnly){
   // 1. Prénom
   if(!addOnly){
-    const ok=await sheet({title:'Bienvenue dans ORIA EASY',yes:'Continuer',no:'Plus tard',html:`<p class="ebigtxt">ORIA t'aide à poser des questions et à créer des images, des vidéos ou des caricatures avec l'intelligence artificielle. Certaines fonctions marchent même sans configuration.</p><label class="l" for="ezName">Comment t'appelles-tu ?</label><input type="text" id="ezName" maxlength="30" autocomplete="given-name" placeholder="Ton prénom" value="${esc(userName())}"><p class="hint">Étape 1 sur 6</p>`});
+    const ok=await sheet({title:'Bienvenue dans ORIA EASY',yes:'Continuer',no:'Plus tard',html:`<p class="ebigtxt">ORIA t'aide à poser des questions et à créer des images, des vidéos ou des caricatures avec l'intelligence artificielle. Le <b>Portrait Studio</b> marche tout de suite, même sans Internet. Pour les fonctions d'IA en ligne, cet assistant t'aide à les activer (tu peux le faire plus tard).</p><label class="l" for="ezName">Comment t'appelles-tu ?</label><input type="text" id="ezName" maxlength="30" autocomplete="given-name" placeholder="Ton prénom" value="${esc(userName())}"><p class="hint">Étape 1 sur 6</p>`});
     if(!ok){store.set('wizardDone',true);return renderHome()}
     const nm=($('#ezName').value||'').trim();store.set('userName',nm);if($('#userName'))$('#userName').value=nm;
   }
@@ -142,6 +142,7 @@ function easyFeatures(){
   if(imgs.length){on.push('Créer une image');on.push('Retoucher une photo')}else off.push(['Créer une image et retoucher','active Agnès AI (gratuit temporairement)']);
   const vids=VIDEO_ORDER.filter(id=>{const m=VIDEO_MODELS[id];return vidAvail(id)&&(vidProv(m)!=='agnes'||KEYS.length>0)});
   if(vids.some(id=>priceState(VIDEO_MODELS[id])==='trial'))on.push('Créer une vidéo courte (essai gratuit limité)');else off.push(['Créer une vidéo','active Agnès AI (essai gratuit limité) ; les autres services vidéo sont payants']);
+  on.push('Portrait Studio : retouche, lumières, effets et photo d\'identité (sans clé, hors connexion)');
   on.push('Portraits artistiques sur ton appareil (sans clé, hors connexion)');
   if(KEYS.length)on.push('Caricature IA à partir d\'une photo (Agnès, gratuit temporairement)');else off.push(['Caricature IA','active Agnès AI (gratuit temporairement)']);
   if('speechSynthesis' in window)on.push('Lire un texte à voix haute (voix de ton appareil)');
@@ -150,6 +151,7 @@ function easyFeatures(){
 
 /* ---------- Démarrage EASY ---------- */
 window.editionBoot=async function(){
+  const av=$('#appVer');if(av)av.textContent='ORIA EASY 4.0 (moteur '+APP_VERSION+')';
   $('#wizardBtn').onclick=()=>easyWizard(false);
   $('#wizardBtn').textContent='Relancer l\'assistant de démarrage';
   renderEasyServices();easyAutoVideo();

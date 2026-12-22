@@ -18,7 +18,7 @@ rep('<html lang="fr" data-edition="pro">', '<html lang="fr" data-edition="easy">
 rep('<title>ORIA PRO</title>', '<title>ORIA EASY</title>')
 rep('content="ORIA PRO"', 'content="ORIA EASY"')
 rep('content="ORIA PRO 3.1 : chat, images, vidéos, caricatures, voix et documents avec tes propres fournisseurs IA"',
-    'content="ORIA EASY 3.1 : l\'intelligence artificielle facile. Poser une question, créer une image, une vidéo ou une caricature."')
+    'content="ORIA EASY 4.0 : Portrait Studio hors connexion et IA facile en option. Retoucher un portrait, poser une question, créer une image, une vidéo ou une caricature."')
 # Ressources communes : chargées depuis la racine
 for f in ['styles.css', 'icons.js', 'providers.js', 'app.js', 'ui3.js', 'docs.js', 'caricature.js']:
     s = re.sub(r'(href|src)="' + re.escape(f) + '"', r'\1="../' + f + '"', s)
@@ -26,7 +26,7 @@ rep('<script src="../caricature.js"></script>', '<script src="../caricature.js">
 rep('<link rel="stylesheet" href="../styles.css">', '<link rel="stylesheet" href="../styles.css">\n<link rel="stylesheet" href="../easy.css">')
 # En-tête
 rep('aria-label="ORIA PRO, accueil"', 'aria-label="ORIA EASY, accueil"')
-rep('<span class="ed">PRO 3.1</span>', '<span class="ed">EASY</span>')
+rep('<span class="ed">PRO 3.1</span>', '<span class="ed">EASY 4.0</span>')
 rep('<h1 class="sr">ORIA PRO</h1>', '<h1 class="sr">ORIA EASY</h1>')
 rep('aria-label="Réglages" title="Réglages"', 'aria-label="Mes réglages" title="Mes réglages"')
 rep('Installer ORIA PRO', 'Installer ORIA EASY')
@@ -38,6 +38,8 @@ s = s[:i] + '''<section class="view on" id="v-home">
     <p class="sub">Que veux-tu faire ?</p>
     <div class="status" id="homeStatus"></div>
   </div>
+  <a class="estudio" href="studio/"><span class="ei"><i data-ic="camera"></i></span><span><b>Portrait Studio</b><small>Retouche, lumières, effets, photo d'identité. Fonctionne sans Internet, tes photos restent sur l'appareil.</small></span><em class="etag ok">Hors connexion</em></a>
+  <div class="hsec"><b>Avec l'IA en ligne</b> <small class="hint">(facultatif, nécessite Internet et un service activé)</small></div>
   <div class="ebig">
     <button type="button" class="eb c-chat" data-emod="chat"><span class="ei"><i data-ic="question"></i></span><b>Poser une question</b><small>Écris ou parle, l'IA répond</small></button>
     <button type="button" class="eb c-image" data-emod="image"><span class="ei"><i data-ic="image"></i></span><b>Créer une image</b><small>Décris, l'IA dessine</small></button>

@@ -86,7 +86,7 @@ function pngSize(f) { const b = fs.readFileSync(f); return [b.readUInt32BE(16), 
     ok(`Icônes ${m.name} : Apple Touch 180×180 opaque`, fs.existsSync(at) && pngSize(at).join() === '180,180' && fs.readFileSync(at)[25] === 2);
     const ico = fs.readFileSync(path.join(REPO, dir, 'favicon.ico'));
     ok(`Icônes ${m.name} : favicon.ico multi-résolution`, ico.readUInt16LE(2) === 1 && ico.readUInt16LE(4) >= 4, 'images=' + ico.readUInt16LE(4));
-    ok(`Raccourcis ${m.name} : 4 raccourcis vers les modules`, (m.shortcuts || []).length === 4 && m.shortcuts.every(s => /^\.\/\?v=/.test(s.url)));
+    ok(`Raccourcis ${m.name} : ${m.name==='ORIA EASY'?'5 raccourcis (Portrait Studio + 4 modules)':'4 raccourcis vers les modules'}`, m.name==='ORIA EASY' ? (m.shortcuts||[]).length===5 && m.shortcuts[0].url==='./studio/' && m.shortcuts.slice(1).every(s => /^\.\/\?v=/.test(s.url)) : (m.shortcuts || []).length === 4 && m.shortcuts.every(s => /^\.\/\?v=/.test(s.url)));
   }
   ok('Logos : originaux fournis conservés à l\'identique (WebP) + PNG HD', ['oria-pro-original.webp', 'oria-easy-original.webp', 'oria-pro-hd.png', 'oria-easy-hd.png'].every(f => fs.existsSync(path.join(REPO, 'logos', f))));
   ok('Moteur commun : aucun doublon du code dans easy/', !['app.js', 'providers.js', 'ui3.js', 'docs.js', 'styles.css'].some(f => fs.existsSync(path.join(REPO, 'easy', f))));
@@ -273,7 +273,7 @@ function pngSize(f) { const b = fs.readFileSync(f); return [b.readUInt32BE(16), 
     const p2 = await context.newPage(); await p2.goto(BASE + 'easy/'); await p2.evaluate(() => navigator.serviceWorker.ready); await p2.waitForTimeout(800);
     const info = await p2.evaluate(async () => ({ keys: await caches.keys(), scopes: (await navigator.serviceWorker.getRegistrations()).map(r => r.scope), ctl: navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL }));
     ok('PWA : deux service workers à portées distinctes', info.scopes.includes(BASE) && info.scopes.includes(BASE + 'easy/'), info.scopes.join());
-    ok('PWA : caches séparés ORIA PRO et ORIA EASY', info.keys.includes('oria-pro-3.1.0@' + BASE) && info.keys.includes('oria-easy-3.1.0@' + BASE + 'easy/'), info.keys.join());
+    ok('PWA : caches séparés ORIA PRO et ORIA EASY', info.keys.includes('oria-pro-3.1.0@' + BASE) && info.keys.includes('oria-easy-4.0.0@' + BASE + 'easy/'), info.keys.join());
     ok('PWA : ancien cache Djo AI supprimé, cache d\'une autre application conservé', !info.keys.includes('djo-ai-v3.0.0') && info.keys.includes('autre-application-cache'));
     await p2.reload(); await p2.waitForTimeout(600);
     ok('PWA : page EASY contrôlée par son propre service worker', /\/easy\/sw\.js$/.test(await p2.evaluate(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL)));
