@@ -1,7 +1,6 @@
 # ORIA PRO 3.1 et ORIA EASY 3.1 — rapport final (22/12/2026)
 
-Branche `claude/happy-goldberg-ugi5dd` du dépôt `djo-ai`. La 3.0 est sauvegardée : étiquette git `sauvegarde-oria-3.0`
-(commit `2638efa`) et dossier `08 - Sources et sauvegardes/sauvegarde-3.0` du pack. **Rien n'a été publié** sur
+Branche `claude/happy-goldberg-ugi5dd` du dépôt `djo-ai`. La 3.0 est sauvegardée : commit `2638efa`, dans l'historique de cette branche, et dossier `08 - Sources et sauvegardes/sauvegarde-3.0` du pack. **Rien n'a été publié** sur
 `oria-pro.pages.dev` ni sur `oria-easy.pages.dev` : la publication se fait avec `DEPLOYER-ORIA.ps1`, après ta validation.
 
 ## Ce qui a changé

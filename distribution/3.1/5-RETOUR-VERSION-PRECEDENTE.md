@@ -1,7 +1,7 @@
 # Revenir à la version précédente (ORIA 3.0)
 
 La version 3.0 actuellement en ligne a été vérifiée : ses fichiers sont **identiques** au commit `2638efa`.
-Elle est sauvegardée dans `08 - Sources et sauvegardes/sauvegarde-3.0/` (et par l'étiquette git `sauvegarde-oria-3.0`).
+Elle est sauvegardée dans `08 - Sources et sauvegardes/sauvegarde-3.0/` (et par le commit `2638efa` de la branche `claude/happy-goldberg-ugi5dd`).
 
 ## Méthode 1 — tableau de bord Cloudflare (la plus rapide, sans PC)
 1. https://dash.cloudflare.com > **Workers & Pages** > `oria-pro` (puis `oria-easy`).
