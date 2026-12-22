@@ -1,0 +1,1389 @@
+{
+ "id": "djo-caricature-studio",
+ "revision": 0,
+ "last_node_id": 22,
+ "last_link_id": 33,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "LoadImage",
+   "pos": [
+    40,
+    70
+   ],
+   "size": [
+    380,
+    460
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      7,
+      15
+     ],
+     "slot_index": 0
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [],
+     "slot_index": 1
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "widgets_values": [
+    "DJO-mets-ta-photo-ici.png",
+    "image"
+   ],
+   "title": "📷 TA PHOTO",
+   "color": "#2a5a3a",
+   "bgcolor": "#335f42"
+  },
+  {
+   "id": 2,
+   "type": "DJOCaricatureNoirBlanc",
+   "pos": [
+    440,
+    70
+   ],
+   "size": [
+    380,
+    420
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "consigne",
+     "type": "STRING",
+     "links": [
+      11
+     ],
+     "slot_index": 0
+    },
+    {
+     "name": "largeur",
+     "type": "INT",
+     "links": [
+      16
+     ],
+     "slot_index": 1
+    },
+    {
+     "name": "hauteur",
+     "type": "INT",
+     "links": [
+      17
+     ],
+     "slot_index": 2
+    },
+    {
+     "name": "etapes",
+     "type": "INT",
+     "links": [
+      24
+     ],
+     "slot_index": 3
+    },
+    {
+     "name": "denoise",
+     "type": "FLOAT",
+     "links": [
+      25
+     ],
+     "slot_index": 4
+    },
+    {
+     "name": "force_lora",
+     "type": "FLOAT",
+     "links": [
+      2
+     ],
+     "slot_index": 5
+    },
+    {
+     "name": "poids_pulid",
+     "type": "FLOAT",
+     "links": [
+      8
+     ],
+     "slot_index": 6
+    },
+    {
+     "name": "fin_pulid",
+     "type": "FLOAT",
+     "links": [
+      9
+     ],
+     "slot_index": 7
+    },
+    {
+     "name": "guidance",
+     "type": "FLOAT",
+     "links": [
+      13
+     ],
+     "slot_index": 8
+    },
+    {
+     "name": "profil",
+     "type": "STRING",
+     "links": [
+      31
+     ],
+     "slot_index": 9
+    },
+    {
+     "name": "prefixe",
+     "type": "STRING",
+     "links": [
+      33
+     ],
+     "slot_index": 10
+    },
+    {
+     "name": "resume",
+     "type": "STRING",
+     "links": [],
+     "slot_index": 11
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "DJOCaricatureNoirBlanc"
+   },
+   "widgets_values": [
+    "Crayon graphite",
+    "Prononcée",
+    "Forte",
+    "Portrait (tête et épaules)",
+    "RAPIDE (essai)",
+    ""
+   ],
+   "title": "🎨 RÉGLAGES NOIR ET BLANC",
+   "color": "#2a5a3a",
+   "bgcolor": "#335f42"
+  },
+  {
+   "id": 3,
+   "type": "MarkdownNote",
+   "pos": [
+    40,
+    550
+   ],
+   "size": [
+    780,
+    210
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "MarkdownNote"
+   },
+   "widgets_values": [
+    "## DJ.O CARICATURE STUDIO — NOIR ET BLANC\n**1.** Clique sur **« choose file to upload »** dans *TA PHOTO* et choisis la photo (visage net, bien éclairé, de face ou de trois quarts).\n**2.** Dans *RÉGLAGES*, choisis le **style**, l'**exagération**, la **ressemblance**, le **cadrage** et le **profil**.\n**3.** Clique sur **Run / Exécuter** (en haut). Aperçu à droite ; PNG + JPEG dans *output/DJO Caricatures*.\n\n- Commence en **RAPIDE** (≈ 1 min) pour choisir le style, puis **QUALITÉ** ou **IMPRESSION A4/A3**.\n- **Seed** (dans GÉNÉRATION) : *randomize* = nouvelle version à chaque essai, *fixed* = refaire la même avec d'autres réglages.\n- **Description** (facultative, en anglais) : ex. *man, short grey hair, glasses, beard*. Aide beaucoup la ressemblance.\n- Pas assez ressemblant ? **Ressemblance : Maximale**. Pas assez caricatural ? **Exagération : Extrême** ou **Ressemblance : Standard**.\n- Ne modifie pas les nodes du groupe MODÈLES : ils sont préconfigurés pour ton ASUS (8 Go de VRAM).\nLoRA : den123/Caricature-flux (Caricature) · Identité : PuLID-FLUX · Modèle : FLUX.1-dev"
+   ],
+   "title": "Mode d'emploi",
+   "color": "#333",
+   "bgcolor": "#3a3a3a"
+  },
+  {
+   "id": 4,
+   "type": "UnetLoaderGGUF",
+   "pos": [
+    40,
+    850
+   ],
+   "size": [
+    380,
+    60
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      1
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UnetLoaderGGUF"
+   },
+   "widgets_values": [
+    "flux1-dev-Q4_K_S.gguf"
+   ],
+   "title": "FLUX.1-dev (GGUF)",
+   "color": "#333",
+   "bgcolor": "#3a3a3a"
+  },
+  {
+   "id": 5,
+   "type": "DualCLIPLoader",
+   "pos": [
+    40,
+    980
+   ],
+   "size": [
+    380,
+    130
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      10
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "DualCLIPLoader"
+   },
+   "widgets_values": [
+    "clip_l.safetensors",
+    "t5xxl_fp8_e4m3fn.safetensors",
+    "flux",
+    "default"
+   ],
+   "title": "Encodeurs texte (CLIP-L + T5)",
+   "color": "#333",
+   "bgcolor": "#3a3a3a"
+  },
+  {
+   "id": 6,
+   "type": "VAELoader",
+   "pos": [
+    40,
+    1140
+   ],
+   "size": [
+    380,
+    60
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      19,
+      27
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader"
+   },
+   "widgets_values": [
+    "ae.safetensors"
+   ],
+   "title": "VAE FLUX",
+   "color": "#333",
+   "bgcolor": "#3a3a3a"
+  },
+  {
+   "id": 7,
+   "type": "LoraLoaderModelOnly",
+   "pos": [
+    440,
+    850
+   ],
+   "size": [
+    380,
+    90
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 1
+    },
+    {
+     "name": "strength_model",
+     "type": "FLOAT",
+     "link": 2,
+     "widget": {
+      "name": "strength_model"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      3
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoraLoaderModelOnly"
+   },
+   "widgets_values": [
+    "DJO-Caricature\\caricature-flux.safetensors",
+    1.0
+   ],
+   "title": "LoRA den123 Caricature-flux (N&B)",
+   "color": "#333",
+   "bgcolor": "#3a3a3a"
+  },
+  {
+   "id": 8,
+   "type": "PulidFluxModelLoader",
+   "pos": [
+    440,
+    980
+   ],
+   "size": [
+    380,
+    60
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "PULIDFLUX",
+     "type": "PULIDFLUX",
+     "links": [
+      4
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PulidFluxModelLoader"
+   },
+   "widgets_values": [
+    "pulid_flux_v0.9.1.safetensors"
+   ],
+   "title": "PuLID-FLUX (identité)",
+   "color": "#333",
+   "bgcolor": "#3a3a3a"
+  },
+  {
+   "id": 9,
+   "type": "PulidFluxEvaClipLoader",
+   "pos": [
+    440,
+    1070
+   ],
+   "size": [
+    380,
+    30
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "EVA_CLIP",
+     "type": "EVA_CLIP",
+     "links": [
+      5
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PulidFluxEvaClipLoader"
+   },
+   "widgets_values": [],
+   "title": "EVA-CLIP (PuLID)",
+   "color": "#333",
+   "bgcolor": "#3a3a3a"
+  },
+  {
+   "id": 10,
+   "type": "PulidFluxInsightFaceLoader",
+   "pos": [
+    440,
+    1140
+   ],
+   "size": [
+    380,
+    60
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "FACEANALYSIS",
+     "type": "FACEANALYSIS",
+     "links": [
+      6
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PulidFluxInsightFaceLoader"
+   },
+   "widgets_values": [
+    "CPU"
+   ],
+   "title": "InsightFace sur CPU (économise la VRAM)",
+   "color": "#333",
+   "bgcolor": "#3a3a3a"
+  },
+  {
+   "id": 11,
+   "type": "UpscaleModelLoader",
+   "pos": [
+    440,
+    1240
+   ],
+   "size": [
+    380,
+    60
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "UPSCALE_MODEL",
+     "type": "UPSCALE_MODEL",
+     "links": [
+      30
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UpscaleModelLoader"
+   },
+   "widgets_values": [
+    "RealESRGAN_x4plus.pth"
+   ],
+   "title": "Agrandissement (profil IMPRESSION)",
+   "color": "#333",
+   "bgcolor": "#3a3a3a"
+  },
+  {
+   "id": 12,
+   "type": "ApplyPulidFlux",
+   "pos": [
+    880,
+    70
+   ],
+   "size": [
+    400,
+    220
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 3
+    },
+    {
+     "name": "pulid_flux",
+     "type": "PULIDFLUX",
+     "link": 4
+    },
+    {
+     "name": "eva_clip",
+     "type": "EVA_CLIP",
+     "link": 5
+    },
+    {
+     "name": "face_analysis",
+     "type": "FACEANALYSIS",
+     "link": 6
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 7
+    },
+    {
+     "name": "weight",
+     "type": "FLOAT",
+     "link": 8,
+     "widget": {
+      "name": "weight"
+     }
+    },
+    {
+     "name": "end_at",
+     "type": "FLOAT",
+     "link": 9,
+     "widget": {
+      "name": "end_at"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      20
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ApplyPulidFlux"
+   },
+   "widgets_values": [
+    1.0,
+    0.0,
+    1.0
+   ],
+   "title": "Ressemblance du visage (PuLID)",
+   "color": "#233a5a",
+   "bgcolor": "#2c4566"
+  },
+  {
+   "id": 13,
+   "type": "CLIPTextEncode",
+   "pos": [
+    880,
+    320
+   ],
+   "size": [
+    400,
+    160
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 10
+    },
+    {
+     "name": "text",
+     "type": "STRING",
+     "link": 11,
+     "widget": {
+      "name": "text"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      12,
+      14
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "Consigne artistique (automatique)",
+   "color": "#233a5a",
+   "bgcolor": "#2c4566"
+  },
+  {
+   "id": 14,
+   "type": "FluxGuidance",
+   "pos": [
+    880,
+    510
+   ],
+   "size": [
+    400,
+    60
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 12
+    },
+    {
+     "name": "guidance",
+     "type": "FLOAT",
+     "link": 13,
+     "widget": {
+      "name": "guidance"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      21
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "FluxGuidance"
+   },
+   "widgets_values": [
+    3.5
+   ],
+   "color": "#233a5a",
+   "bgcolor": "#2c4566"
+  },
+  {
+   "id": 15,
+   "type": "ConditioningZeroOut",
+   "pos": [
+    880,
+    600
+   ],
+   "size": [
+    400,
+    30
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 14
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      22
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ConditioningZeroOut"
+   },
+   "widgets_values": [],
+   "color": "#233a5a",
+   "bgcolor": "#2c4566"
+  },
+  {
+   "id": 16,
+   "type": "ImageScale",
+   "pos": [
+    880,
+    670
+   ],
+   "size": [
+    400,
+    130
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 15
+    },
+    {
+     "name": "width",
+     "type": "INT",
+     "link": 16,
+     "widget": {
+      "name": "width"
+     }
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "link": 17,
+     "widget": {
+      "name": "height"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      18
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageScale"
+   },
+   "widgets_values": [
+    "lanczos",
+    640,
+    832,
+    "center"
+   ],
+   "title": "Cadrage de la photo",
+   "color": "#233a5a",
+   "bgcolor": "#2c4566"
+  },
+  {
+   "id": 17,
+   "type": "VAEEncode",
+   "pos": [
+    880,
+    830
+   ],
+   "size": [
+    400,
+    50
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "pixels",
+     "type": "IMAGE",
+     "link": 18
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 19
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      23
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEEncode"
+   },
+   "widgets_values": [],
+   "color": "#233a5a",
+   "bgcolor": "#2c4566"
+  },
+  {
+   "id": 18,
+   "type": "KSampler",
+   "pos": [
+    880,
+    910
+   ],
+   "size": [
+    400,
+    270
+   ],
+   "flags": {},
+   "order": 17,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 20
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 21
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 22
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 23
+    },
+    {
+     "name": "steps",
+     "type": "INT",
+     "link": 24,
+     "widget": {
+      "name": "steps"
+     }
+    },
+    {
+     "name": "denoise",
+     "type": "FLOAT",
+     "link": 25,
+     "widget": {
+      "name": "denoise"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      26
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler"
+   },
+   "widgets_values": [
+    20261225,
+    "randomize",
+    16,
+    1.0,
+    "euler",
+    "simple",
+    0.93
+   ],
+   "title": "GÉNÉRATION (seed : randomize ou fixed)",
+   "color": "#6a3a10",
+   "bgcolor": "#7a4a1c"
+  },
+  {
+   "id": 19,
+   "type": "VAEDecode",
+   "pos": [
+    880,
+    1210
+   ],
+   "size": [
+    400,
+    50
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 26
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 27
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      28,
+      29
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode"
+   },
+   "widgets_values": [],
+   "color": "#233a5a",
+   "bgcolor": "#2c4566"
+  },
+  {
+   "id": 20,
+   "type": "PreviewImage",
+   "pos": [
+    1340,
+    70
+   ],
+   "size": [
+    600,
+    760
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 28
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "PreviewImage"
+   },
+   "widgets_values": [],
+   "title": "👀 APERÇU",
+   "color": "#2a5a3a",
+   "bgcolor": "#335f42"
+  },
+  {
+   "id": 21,
+   "type": "DJOAgrandirImpression",
+   "pos": [
+    1340,
+    860
+   ],
+   "size": [
+    600,
+    80
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 29
+    },
+    {
+     "name": "modele_agrandissement",
+     "type": "UPSCALE_MODEL",
+     "link": 30
+    },
+    {
+     "name": "profil",
+     "type": "STRING",
+     "link": 31
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      32
+     ],
+     "slot_index": 0
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "DJOAgrandirImpression"
+   },
+   "widgets_values": [],
+   "title": "Agrandir (seulement en IMPRESSION A4/A3)",
+   "color": "#233a5a",
+   "bgcolor": "#2c4566"
+  },
+  {
+   "id": 22,
+   "type": "DJOEnregistrerCaricature",
+   "pos": [
+    1340,
+    970
+   ],
+   "size": [
+    600,
+    380
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 32
+    },
+    {
+     "name": "prefixe",
+     "type": "STRING",
+     "link": 33
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "DJOEnregistrerCaricature"
+   },
+   "widgets_values": [
+    95
+   ],
+   "title": "💾 ENREGISTRER PNG + JPEG (output/DJO Caricatures)",
+   "color": "#2a5a3a",
+   "bgcolor": "#335f42"
+  }
+ ],
+ "links": [
+  [
+   1,
+   4,
+   0,
+   7,
+   0,
+   "MODEL"
+  ],
+  [
+   2,
+   2,
+   5,
+   7,
+   1,
+   "FLOAT"
+  ],
+  [
+   3,
+   7,
+   0,
+   12,
+   0,
+   "MODEL"
+  ],
+  [
+   4,
+   8,
+   0,
+   12,
+   1,
+   "PULIDFLUX"
+  ],
+  [
+   5,
+   9,
+   0,
+   12,
+   2,
+   "EVA_CLIP"
+  ],
+  [
+   6,
+   10,
+   0,
+   12,
+   3,
+   "FACEANALYSIS"
+  ],
+  [
+   7,
+   1,
+   0,
+   12,
+   4,
+   "IMAGE"
+  ],
+  [
+   8,
+   2,
+   6,
+   12,
+   5,
+   "FLOAT"
+  ],
+  [
+   9,
+   2,
+   7,
+   12,
+   6,
+   "FLOAT"
+  ],
+  [
+   10,
+   5,
+   0,
+   13,
+   0,
+   "CLIP"
+  ],
+  [
+   11,
+   2,
+   0,
+   13,
+   1,
+   "STRING"
+  ],
+  [
+   12,
+   13,
+   0,
+   14,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   13,
+   2,
+   8,
+   14,
+   1,
+   "FLOAT"
+  ],
+  [
+   14,
+   13,
+   0,
+   15,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   15,
+   1,
+   0,
+   16,
+   0,
+   "IMAGE"
+  ],
+  [
+   16,
+   2,
+   1,
+   16,
+   1,
+   "INT"
+  ],
+  [
+   17,
+   2,
+   2,
+   16,
+   2,
+   "INT"
+  ],
+  [
+   18,
+   16,
+   0,
+   17,
+   0,
+   "IMAGE"
+  ],
+  [
+   19,
+   6,
+   0,
+   17,
+   1,
+   "VAE"
+  ],
+  [
+   20,
+   12,
+   0,
+   18,
+   0,
+   "MODEL"
+  ],
+  [
+   21,
+   14,
+   0,
+   18,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   22,
+   15,
+   0,
+   18,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   23,
+   17,
+   0,
+   18,
+   3,
+   "LATENT"
+  ],
+  [
+   24,
+   2,
+   3,
+   18,
+   4,
+   "INT"
+  ],
+  [
+   25,
+   2,
+   4,
+   18,
+   5,
+   "FLOAT"
+  ],
+  [
+   26,
+   18,
+   0,
+   19,
+   0,
+   "LATENT"
+  ],
+  [
+   27,
+   6,
+   0,
+   19,
+   1,
+   "VAE"
+  ],
+  [
+   28,
+   19,
+   0,
+   20,
+   0,
+   "IMAGE"
+  ],
+  [
+   29,
+   19,
+   0,
+   21,
+   0,
+   "IMAGE"
+  ],
+  [
+   30,
+   11,
+   0,
+   21,
+   1,
+   "UPSCALE_MODEL"
+  ],
+  [
+   31,
+   2,
+   9,
+   21,
+   2,
+   "STRING"
+  ],
+  [
+   32,
+   21,
+   0,
+   22,
+   0,
+   "IMAGE"
+  ],
+  [
+   33,
+   2,
+   10,
+   22,
+   1,
+   "STRING"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "1. TA PHOTO ET TES RÉGLAGES",
+   "bounding": [
+    20,
+    20,
+    820,
+    760
+   ],
+   "color": "#3f789e",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "2. MODÈLES (préconfigurés pour 8 Go de VRAM — ne pas toucher)",
+   "bounding": [
+    20,
+    800,
+    820,
+    620
+   ],
+   "color": "#444",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "3. GÉNÉRATION",
+   "bounding": [
+    860,
+    20,
+    440,
+    1400
+   ],
+   "color": "#a1309b",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "4. RÉSULTAT",
+   "bounding": [
+    1320,
+    20,
+    640,
+    1400
+   ],
+   "color": "#88a",
+   "font_size": 24,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.75,
+   "offset": [
+    40,
+    40
+   ]
+  },
+  "frontendVersion": "1.30.0",
+  "djo_caricature_studio": "1.0.0"
+ },
+ "version": 0.4
+}

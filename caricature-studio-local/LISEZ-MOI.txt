@@ -1,26 +1,87 @@
-DJ.O CARICATURE STUDIO LOCAL V1 - ETAPE 1 : INVENTAIRE (LECTURE SEULE)
-=====================================================================
+DJ.O CARICATURE STUDIO LOCAL V1 — GUIDE SIMPLE
+==============================================
 
-1. Decompresse ce ZIP (clic droit > Extraire tout).
-2. Double-clic sur « 1 - LANCER L'INVENTAIRE.cmd ».
-   Si Windows affiche un avertissement : « Informations complementaires » > « Executer quand meme ».
-3. Patiente (quelques minutes a une demi-heure : le disque F: de 6 To est parcouru).
-4. A la fin, un ZIP est cree sur ton Bureau : DJO-INVENTAIRE-COMFYUI-date.zip
-   Envoie-le moi dans la conversation.
+Tout fonctionne sur ton ASUS, avec ton ComfyUI déjà installé.
+Pas d'Internet pendant les créations, pas d'abonnement, pas d'API payante.
 
-CE QUE LE SCRIPT FAIT
-  - Lit la liste des fichiers de C: et F: (modeles .safetensors .gguf .pth .onnx ...).
-  - Lit les premiers octets des modeles pour reconnaitre leur type (FLUX, LoRA, VAE, T5, PuLID...).
-  - Lit les configurations ComfyUI Desktop et Pinokio, les custom nodes et les workflows.
-  - Interroge les Python de ComfyUI pour connaitre les versions (torch, CUDA, insightface...).
-  - Controle si les 2 LoRA de caricature sont deja presents (empreinte SHA-256).
 
-CE QUE LE SCRIPT NE FAIT PAS
-  - Aucun telechargement, aucune installation, aucune suppression, aucun deplacement.
-  - Aucune modification de tes modeles, workflows, custom nodes, Python, PyTorch, CUDA.
-  - Aucune modification durable de la politique d'execution PowerShell.
-  - Tes photos ne sont pas lues. Ton nom d'utilisateur est remplace par %USERPROFILE% dans le rapport.
+1. INSTALLATION (une seule fois, environ 10 à 40 minutes)
+---------------------------------------------------------
+1) Décompresse le ZIP où tu veux (par exemple sur le Bureau).
+2) Ferme ComfyUI (ComfyUI Desktop, ou « Stop » dans Pinokio).
+3) Double-clique sur « INSTALLER DJ.O CARICATURE STUDIO.cmd ».
+   Si Windows affiche « Windows a protégé votre ordinateur » : « Informations complémentaires » puis « Exécuter quand même ».
+4) Attends le message vert « INSTALLATION TERMINÉE ».
 
-Options (PowerShell) : -Disques C,F,E  -SansPython  -SansEntetes (plus rapide)
+Ce que fait l'installation, tout seul :
+ - Elle trouve ton ComfyUI Desktop et ton ComfyUI Pinokio, puis choisit celui qui a déjà FLUX.1-dev.
+ - Elle réutilise tes modèles FLUX, T5, CLIP et VAE déjà présents. Rien n'est dupliqué.
+ - Elle télécharge seulement ce qui manque, en vérifiant chaque fichier par son empreinte SHA-256 :
+     LoRA couleur TheAwakenOne (18 Mo), LoRA noir et blanc den123 (613 Mo), PuLID-FLUX (1,1 Go),
+     EVA-CLIP (856 Mo), InsightFace antelopev2 (428 Mo), facexlib (163 Mo), RealESRGAN x4 (67 Mo).
+     En tout, 3,3 Go au maximum si tu as déjà FLUX.1-dev.
+ - Elle installe les custom nodes PuLID-Flux (lldacing), GGUF (city96) si nécessaire, et les nodes DJ.O.
+   Un PuLID-Flux déjà installé est conservé.
+ - Elle ajoute les paquets Python manquants (insightface, facexlib, etc.) SANS changer
+   les versions existantes : torch, CUDA, numpy... restent identiques.
+ - Elle crée les 2 workflows dans : Workflows > 01 - FAVORIS DJ.O > DJ.O CARICATURE STUDIO.
+ - Elle écrit un rapport sur le Bureau : DJ.O-CARICATURE-STUDIO-RAPPORT-....txt
 
-Voir aussi ETUDE-COMPATIBILITE.md : analyse des 2 LoRA et des methodes photo -> caricature.
+Elle ne supprime, ne déplace et ne remplace aucun de tes modèles ou workflows.
+Si un téléchargement est coupé, relance simplement l'installation : elle reprend où elle s'était arrêtée.
+Si le total dépasse 7 Go (cas où aucun FLUX.1-dev n'est trouvé), elle te demande de taper OUI avant de continuer.
+
+Options (pour utilisateur avancé, dans une fenêtre PowerShell ouverte dans le dossier) :
+   .\INSTALLER-DJO-CARICATURE-STUDIO.ps1 -Simulation        affiche le plan sans rien installer
+   .\INSTALLER-DJO-CARICATURE-STUDIO.ps1 -Cible Desktop     force ComfyUI Desktop
+   .\INSTALLER-DJO-CARICATURE-STUDIO.ps1 -Cible Pinokio     force ComfyUI Pinokio
+
+
+2. CRÉER UNE CARICATURE
+-----------------------
+1) Lance ComfyUI.
+2) Barre de gauche, « Workflows » > 01 - FAVORIS DJ.O > DJ.O CARICATURE STUDIO >
+   « DJ.O CARICATURE STUDIO - COULEUR » ou « DJ.O CARICATURE STUDIO - NOIR ET BLANC ».
+3) Dans le cadre vert « TA PHOTO » : « choose file to upload », puis choisis ta photo.
+4) Dans « RÉGLAGES », choisis :
+     style          COULEUR : Caricature humoristique, Dessin aux feutres, Crayons de couleur,
+                              Illustration artistique, Grosse tête petit corps
+                    NOIR ET BLANC : Crayon graphite, Dessin à la plume, Caricature de Montmartre,
+                              Dessin humoristique de presse
+     exagération    Légère / Prononcée / Extrême
+     ressemblance   Standard / Forte / Maximale (Forte par défaut)
+     cadrage        Portrait (tête et épaules) ou Personnage (grosse tête, petit corps)
+     profil         RAPIDE (essai) / QUALITÉ / IMPRESSION A4 / IMPRESSION A3
+     description    facultatif, en anglais. Ex. : man, short grey hair, glasses, beard
+5) Clique sur « Run » (bouton bleu en haut à droite).
+6) L'image apparaît dans « APERÇU ». Le PNG et le JPEG (300 dpi) sont enregistrés dans
+   le dossier output\DJO Caricatures de ton ComfyUI.
+
+Seed (dans le node orange « GÉNÉRATION ») :
+   randomize = une nouvelle version à chaque clic ; fixed = refaire la même image en changeant un réglage.
+
+
+3. CONSEILS POUR DE BONS RÉSULTATS
+----------------------------------
+ - Photo : visage net, bien éclairé, de face ou de trois quarts, sans lunettes de soleil, une seule personne.
+ - Commence toujours en RAPIDE (environ 1 à 2 minutes) pour choisir le style et la seed.
+   Passe ensuite en QUALITÉ (3 à 6 minutes), ou en IMPRESSION A4/A3 (plus long : agrandissement par tuiles).
+ - Pas assez ressemblant : ressemblance « Maximale », exagération « Légère » ou « Prononcée »,
+   et ajoute une description (cheveux, lunettes, barbe).
+ - Pas assez caricatural : exagération « Extrême », ressemblance « Standard ».
+ - La description aide beaucoup : âge approximatif, coiffure, couleur des cheveux, barbe, lunettes, tenue.
+ - Durées indicatives pour une RTX 5070 Laptop (8 Go) ; elles n'ont pas encore été mesurées sur ton PC.
+   La toute première création est plus lente, le temps de charger les modèles.
+
+
+4. SI ÇA NE MARCHE PAS
+----------------------
+ - Node rouge ou « missing node » : relance l'installation, puis redémarre ComfyUI.
+ - « No face detected » / erreur InsightFace : choisis une photo où le visage est plus grand et plus net.
+ - Mémoire insuffisante (« out of memory ») : profil RAPIDE, ferme les autres logiciels,
+   et vérifie que tu n'as pas lancé deux ComfyUI en même temps.
+ - Toute autre erreur : envoie-moi le rapport DJ.O-CARICATURE-STUDIO-RAPPORT-....txt (sur le Bureau)
+   et une capture de la fenêtre ComfyUI.
+
+Licences : le modèle de base FLUX.1-dev est sous licence non commerciale.
+Pour des cadeaux de famille (usage personnel), c'est parfait.
