@@ -2,19 +2,38 @@
   "id": "./",
   "name": "Djo AI",
   "short_name": "Djo AI",
-  "description": "Créer des images, vidéos et musiques avec l'IA",
+  "description": "Chat, images, vidéos, musique, voix et documents avec tes propres fournisseurs IA",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0b0b12",
-  "theme_color": "#0b0b12",
+  "background_color": "#120a26",
+  "theme_color": "#140a2e",
   "lang": "fr",
   "dir": "ltr",
-  "categories": ["photo", "productivity", "entertainment"],
+  "categories": [
+    "photo",
+    "productivity",
+    "entertainment"
+  ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

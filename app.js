@@ -3,7 +3,7 @@
    Sources des modèles : documentation officielle wiki.agnes-ai.com (llms-full.txt, vérifiée le 21/12/2026) :
    Agnes 3.0 Flash, Agnes Image 2.5 Flash, Agnes Video 2.5 / 2.5 Flash / 3.0 Preview, page Tarifs. */
 "use strict";
-const APP_VERSION='2.0.0';
+const APP_VERSION='3.0.0';
 
 /* ================= CONFIG ================= */
 const API='https://apihub.agnes-ai.com/v1';
@@ -68,6 +68,10 @@ const VIDEO_MODELS={
   }
 };
 const VIDEO_ORDER=['agnes-video-2.5-flash','agnes-video-2.5','agnes-video-3.0-preview','agnes-video-v2.0'];
+// Modèles vidéo d'autres fournisseurs (fal.ai, MiniMax), affichés seulement si le fournisseur est configuré.
+Object.entries(EXT_VIDEO).forEach(([id,m])=>{VIDEO_MODELS[id]=m;VIDEO_ORDER.push(id)});
+const vidProv=m=>m.prov||'agnes';
+const vidAvail=id=>{const m=VIDEO_MODELS[id];return vidProv(m)==='agnes'||usable(vidProv(m))};
 // Prix actuel (offre d'essai) si différent du tarif public
 const vidNowPrice=(m,res)=>m.trial?m.trial(res):m.price(res);
 // Trois états clairement distincts : gratuit temporairement / payant (tarif connu) / tarif inconnu
@@ -82,14 +86,15 @@ const safeUrl=u=>{u=String(u||'');return /^(https?:|blob:|data:(image|video|audi
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // Préfixe « vs_ » conservé : les données des versions précédentes restent lisibles.
 const store={get(k,d){try{const v=localStorage.getItem('vs_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('vs_'+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem('vs_'+k)}catch(e){}}};
-const money=v=>v<=0?'0 $':v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:3})+' $';
+const money=v=>v<=0?'0 $':v<0.001?'< 0,001 $':v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:3})+' $';
 const fmtBytes=b=>b<1024?b+' o':b<1048576?(b/1024).toFixed(0)+' Ko':b<1073741824?(b/1048576).toFixed(1).replace('.',',')+' Mo':(b/1073741824).toFixed(2).replace('.',',')+' Go';
 const fmtDate=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 
 let KEYS=store.get('keys',[]),keyIdx=0;
+PCFG=(()=>{const v=store.get('prov',{});return v&&typeof v==='object'?v:{}})();
 if(!Array.isArray(KEYS))KEYS=[];
 
-function redact(s){s=String(s);for(const k of KEYS)if(k&&k.length>6)s=s.split(k).join('••••');return s.replace(/Bearer\s+[\w\-.]+/gi,'Bearer ••••')}
+function redact(s){s=String(s);for(const k of (typeof allSecrets==='function'?allSecrets():KEYS))if(k&&k.length>6)s=s.split(k).join('••••');return s.replace(/Bearer\s+[\w\-.]+/gi,'Bearer ••••')}
 function log(...a){const line='['+new Date().toLocaleTimeString('fr-FR')+'] '+redact(a.join(' '));const el=$('#log');if(el)el.textContent=(line+'\n'+el.textContent).slice(0,8000);console.log(line)}
 let tT;function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(tT);tT=setTimeout(()=>t.className='toast',err?5200:3200)}
 
@@ -121,8 +126,9 @@ function friendly(status,raw){
 const NET_MSG='Pas de connexion internet ou service Agnès injoignable.';
 
 /* ================= NAVIGATION ================= */
-function go(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});if(v==='gallery')renderGallery();if(v==='settings')renderStorage();window.scrollTo(0,0)}
+function go(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});document.body.dataset.mod=v;if(v==='gallery')renderGallery();if(v==='settings')renderStorage();if(v==='providers')renderProviders();if(v==='home')renderHome();if(v==='voice')renderVoice();store.set('lastView',v);window.scrollTo(0,0)}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go)}});
 
 function seg(el,opts,val,cb){el.innerHTML=opts.map(o=>`<button type="button" data-k="${esc(o[0])}" class="${o[0]===val?'on':''}">${esc(o[1])}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.k)}}
 function chips(el,opts,val,cb,multi){el.innerHTML=opts.map(o=>`<button type="button" class="chip ${o[0]===val?'on':''}" data-k="${esc(o[0])}">${esc(o[1])}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const was=b.classList.contains('on');el.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));if(!was||!multi)b.classList.add('on');cb(b.classList.contains('on')?b.dataset.k:'')}}
@@ -161,18 +167,10 @@ async function apiOnce(path,body,key,signal){
   return d;
 }
 function chatModelOrder(){let pref=store.get('chatModel','agnes-3.0-flash');if(!TXT_MODELS.find(m=>m.id===pref))pref='agnes-3.0-flash';const ids=TXT_MODELS.filter(m=>m.auto).map(m=>m.id);return [pref,...ids.filter(i=>i!==pref)]}
-// Texte uniquement (coût négligeable) : on peut essayer un autre modèle si le premier ne répond pas.
+// Petites tâches texte (améliorer un prompt, composer une musique) : sélecteur intelligent, mode gratuit respecté.
 async function chat(system,user,{temperature=.8,max_tokens=1200}={}){
-  let lastErr;
-  for(const model of chatModelOrder().slice(0,3)){
-    try{
-      const d=await apiOnce('/chat/completions',{model,messages:[{role:'system',content:system},{role:'user',content:user}],temperature,max_tokens,chat_template_kwargs:{enable_thinking:false}},nextKey());
-      const c=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
-      if(c)return String(c).trim();
-      lastErr=new ApiError('Réponse vide',0);
-    }catch(e){lastErr=e;if(e.status===401||e.status===402||e.status===0&&!e.network)throw e;if(e.status===429)await sleep(3000)}
-  }
-  throw lastErr;
+  const r=await smartChat([{role:'system',content:system},{role:'user',content:user}],{temperature,max_tokens});
+  return r.text;
 }
 function imgPrice(size){const s=IMG_SIZES.find(x=>x[0]===size);return s?s[2]:0.024}
 function imgCost(n,size,nrefs){return n*(imgPrice(size)+Math.max(0,nrefs-IMG_REF_FREE)*IMG_REF_PRICE)}
@@ -210,7 +208,7 @@ async function save(type,src,prompt,extra={}){
 const liveURLs=new Set();
 function itemSrc(it){if(it.blob){const u=URL.createObjectURL(it.blob);liveURLs.add(u);return u}return it.url}
 function freeURLs(){liveURLs.forEach(u=>URL.revokeObjectURL(u));liveURLs.clear()}
-function extOf(it){if(it.type==='music')return '.wav';const t=(it.blob&&it.blob.type)||'';if(it.type==='video')return t.includes('webm')?'.webm':'.mp4';return t.includes('png')?'.png':t.includes('webp')?'.webp':'.jpg'}
+function extOf(it){if(it.type==='music')return '.wav';if(it.type==='audio')return (it.blob&&/wav/.test(it.blob.type))?'.wav':'.mp3';if(it.type==='doc')return '.md';const t=(it.blob&&it.blob.type)||'';if(it.type==='video')return t.includes('webm')?'.webm':'.mp4';return t.includes('png')?'.png':t.includes('webp')?'.webp':'.jpg'}
 function download(src,name){const a=document.createElement('a');a.href=src;a.download=name;a.rel='noopener';a.target='_blank';document.body.appendChild(a);a.click();a.remove()}
 async function downloadAny(u,name){const b=u instanceof Blob?u:await toBlob(u);if(b){const x=URL.createObjectURL(b);download(x,name);setTimeout(()=>URL.revokeObjectURL(x),30000)}else download(u,name)}
 async function shareAny(u,name,type){try{const b=u instanceof Blob?u:await toBlob(u);if(b){const f=new File([b],name,{type:b.type||type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Djo AI'});return}}}catch(e){if(e&&e.name==='AbortError')return}downloadAny(u,name)}
@@ -218,22 +216,19 @@ async function shareAny(u,name,type){try{const b=u instanceof Blob?u:await toBlo
 /* ================= CLÉS ================= */
 function renderKeys(){
   $('#keyList').innerHTML=KEYS.map((k,i)=>`<div class="keyrow"><span>🔑 ${esc(k.slice(0,4))}••••${esc(k.slice(-4))}</span><button class="mini" data-i="${i}" type="button">Retirer</button></div>`).join('')||'<p class="hint" style="margin:0 0 8px">Aucune clé pour l\'instant.</p>';
-  $('#keydot').classList.toggle('on',KEYS.length>0);$('#keydot span').textContent=KEYS.length?KEYS.length+' clé'+(KEYS.length>1?'s':''):'Pas de clé';
+  const np=PROVIDERS.filter(p=>hasCreds(p.id)).length;$('#keydot').classList.toggle('on',np>0);$('#keydot span').textContent=Vault.locked()?'🔒 Verrouillé':np?np+' fournisseur'+(np>1?'s':''):'Aucun fournisseur';
 }
 $('#keyList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(!await confirmBox('Retirer cette clé ?','<p>La clé sera retirée de cet appareil. Les vidéos en cours créées avec elle ne pourront plus être suivies.</p>',{yes:'Retirer',danger:true}))return;
-  KEYS.splice(+b.dataset.i,1);store.set('keys',KEYS);renderKeys()};
-$('#keyAdd').onclick=()=>{const v=$('#keyIn').value.trim();if(!v)return;v.split(/[\s,;]+/).filter(Boolean).forEach(k=>{if(!KEYS.includes(k))KEYS.push(k)});store.set('keys',KEYS);$('#keyIn').value='';renderKeys();renderChat();toast('Clé ajoutée ✓')};
-$('#keyTest').onclick=async()=>{const b=$('#keyTest');const old=b.textContent;b.disabled=true;b.textContent='Test…';try{const r=await chat('Réponds en un mot.','Dis bonjour.',{max_tokens:20});toast('Connexion OK : '+r.slice(0,40))}catch(e){toast(e.message,1)}b.disabled=false;b.textContent=old};
-$('#keydot').onclick=()=>go('settings');
+  KEYS.splice(+b.dataset.i,1);saveKeys();renderKeys()};
+$('#keyAdd').onclick=()=>{const v=$('#keyIn').value.trim();if(!v)return;v.split(/[\s,;]+/).filter(Boolean).forEach(k=>{if(!KEYS.includes(k))KEYS.push(k)});saveKeys();$('#keyIn').value='';renderKeys();renderChat();toast('Clé ajoutée ✓')};
+$('#keyTest').onclick=async()=>{const b=$('#keyTest');const old=b.textContent;b.disabled=true;b.textContent='Test…';const r=await testProvider('agnes');toast(r.ok?r.msg:r.msg,!r.ok);b.disabled=false;b.textContent=old;if(typeof renderProviders==='function'&&$('#v-providers').classList.contains('on'))renderProviders()};
+$('#keydot').onclick=()=>go('providers');
 
 /* ================= MODE EXPERT ================= */
 function setExpert(on){document.body.classList.toggle('expert',!!on);store.set('expert',!!on)}
 $('#expertTgl').checked=store.get('expert',false);setExpert($('#expertTgl').checked);
-$('#expertTgl').onchange=e=>{setExpert(e.target.checked);renderImgOpts();renderVideoOpts();toast(e.target.checked?'Mode expert activé':'Mode simple')};
-$('#chatModel').innerHTML=TXT_MODELS.map(m=>`<option value="${m.id}">${esc(m.label)}</option>`).join('');
-$('#chatModel').value=chatModelOrder()[0];
-$('#chatModel').onchange=e=>{store.set('chatModel',e.target.value);const m=TXT_MODELS.find(x=>x.id===e.target.value);if(m&&m.legacy)toast('Modèle ancien, tarif inconnu : en cas d\'échec, l\'app passera sur Agnes 3.0 Flash.');else if(m&&!m.auto)toast('Modèle facturé au jeton (prix public de la doc Agnès).')};
+$('#expertTgl').onchange=e=>{setExpert(e.target.checked);renderImgOpts();renderVideoOpts();if(typeof renderVoice==='function')renderVoice();toast(e.target.checked?'Mode expert activé':'Mode simple')};
 $('#imgModel').innerHTML=IMG_MODELS.map(m=>`<option value="${m.id}">${esc(m.label)}</option>`).join('');
 $('#imgModel').value=store.get('imgModel','agnes-image-2.5-flash');
 $('#imgModel').onchange=e=>store.set('imgModel',e.target.value);
@@ -250,11 +245,12 @@ function renderImgOpts(){
   seg($('#imgRatio'),IMG_RATIOS_MAIN,imgRatio,v=>{imgRatio=v;store.set('imgRatio',v);$('#imgRatioX').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));updImgCost()});
   chips($('#imgRatioX'),IMG_RATIOS_X,imgRatio,v=>{imgRatio=v||'9:16';store.set('imgRatio',imgRatio);$('#imgRatio').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===imgRatio));updImgCost()});
   seg($('#imgSize'),IMG_SIZES.filter(s=>expert||!s[3]).map(s=>[s[0],s[1]]),imgSize,v=>{imgSize=v;store.set('imgSize',v);updImgCost()});
-  updImgCost();
+  renderImgEngine();updImgCost();
 }
-function updImgCost(){const n=+$('#imgN').value;const c=imgCost(n,imgSize,imgRefs.length);const el=$('#imgCost');
-  el.className='costbar'+(IMG_TRIAL_FREE?' free':'');
-  el.innerHTML=IMG_TRIAL_FREE?`<span>💰 Gratuit temporairement · tarif payant normal ≈ ${money(c)}</span><span class="v">0 $ (temporaire)</span>`:`<span>💰 Coût estimé (tarif public)</span><span class="v">≈ ${money(c)}</span>`}
+function updImgCost(){const n=+$('#imgN').value;const el=$('#imgCost');const eng=curImgEngine();
+  if(!eng){el.className='costbar';el.innerHTML='<span>⚠️ Aucun moteur d\'image disponible</span><span class="v">—</span>';return}
+  const ci=imgCostInfo(eng,n,imgSize,imgRefs.length);
+  el.className='costbar'+(isFreeNow(ci.st)?' free':'');el.innerHTML=`<span>💰 ${esc(ci.txt)}</span><span class="v">${esc(ci.v)}</span>`}
 $('#imgN').oninput=e=>{$('#imgNLab').textContent=e.target.value;updImgCost()};
 
 async function fileToSmallDataURL(file,max=1280){
@@ -275,15 +271,44 @@ $('#imgEnhance').onclick=e=>busy(e.currentTarget,'…',async()=>{const p=$('#img
 const IDEAS=['un renard en armure de samouraï dans une forêt de bambous sous la pluie','une ville flottante au-dessus des nuages au coucher du soleil','un café parisien en 2080 avec des robots serveurs','une baleine qui nage dans le ciel étoilé au-dessus d\'un village','portrait d\'une danseuse de flamenco faite de flammes','un jardin japonais sur la Lune avec la Terre au loin','un vieux pêcheur vietnamien au lever du jour sur la baie d\'Halong'];
 $('#imgIdea').onclick=()=>{$('#imgPrompt').value=IDEAS[Math.floor(Math.random()*IDEAS.length)]};
 
-// Confirmation avant une génération d'image payante
-function confirmImages(n,size,nrefs,what){
-  const c=imgCost(n,size,nrefs);
-  return confirmBox('Confirmer la création',`<p>${esc(what)}</p><p><b>${n} image${n>1?'s':''}</b> · résolution ${esc(size)}${nrefs?' · '+nrefs+' image(s) de référence':''}</p><div class="costbar${IMG_TRIAL_FREE?' free':''}"><span>💰 ${IMG_TRIAL_FREE?'Gratuit temporairement (offre Agnès). Tarif payant normal ≈ '+money(c):'Payant (tarif public)'}</span><span class="v">${IMG_TRIAL_FREE?'0 $ (temporaire)':'≈ '+money(c)}</span></div><p class="hint">Cette offre gratuite peut s'arrêter à tout moment. Aucune nouvelle tentative automatique ne sera faite.</p>`,{yes:'Créer'});
+// Moteur d'image : choisi en mode expert, sinon automatique (gratuit d'abord, jamais payant en mode gratuit).
+function imgEnginesAvail(){return IMG_ENGINES.filter(e=>e.pid==='agnes'?KEYS.length>0:usable(e.pid))}
+function curImgEngine(){
+  let list=imgEnginesAvail();const id=store.get('imgEngine','auto');
+  const free=routeCfg().mode==='free';
+  if(id!=='auto'){const e=list.find(x=>x.id===id);if(e&&(!free||isFreeNow(imgEngineState(e))))return e}
+  if(free)list=list.filter(e=>isFreeNow(imgEngineState(e)));
+  const order=routeCfg().order;
+  list.sort((x,y)=>(isFreeNow(imgEngineState(x))?0:1)-(isFreeNow(imgEngineState(y))?0:1)||order.indexOf(x.pid)-order.indexOf(y.pid));
+  return list[0]||null;
 }
-
-function resCard(kind,src,prompt,item){
+function imgCostInfo(eng,n,size,nrefs,ratio){
+  const st=imgEngineState(eng);
+  if(eng.pid==='agnes'){const c=imgCost(n,size,nrefs);return IMG_TRIAL_FREE?{st,now:0,txt:'Gratuit temporairement (offre Agnès). Tarif payant normal ≈ '+money(c),v:'0 $ (temporaire)'}:{st:'paid',now:c,txt:'Payant (tarif public)',v:'≈ '+money(c)}}
+  const c=imgEngineCost(eng,ratio||imgRatio,n);
+  if(st==='free')return {st,now:0,txt:eng.note+' (selon ton compte déclaré gratuit). Tarif au-delà ≈ '+money(c),v:'0 $'};
+  if(st==='unknown')return {st,now:c,txt:'Tarif lié à ton type de compte, non indiqué. Prix public ≈ '+money(c),v:'≈ '+money(c)+' ?'};
+  return {st,now:c,txt:'Payant chez '+PROV[eng.pid].name+' : '+eng.note,v:'≈ '+money(c)};
+}
+async function confirmImages(n,size,nrefs,what,eng){
+  eng=eng||curImgEngine();
+  if(!eng){toast(routeCfg().mode==='free'?'Mode gratuit : aucun moteur d\'image gratuit configuré.':'Aucun moteur d\'image configuré.',1);return false}
+  const ci=imgCostInfo(eng,n,size,nrefs);
+  if(routeCfg().mode==='free'&&!isFreeNow(ci.st)){toast('Mode « Gratuit uniquement » : '+eng.label+' est payant. Change de mode dans Mes fournisseurs IA.',1);return false}
+  if(!await budgetGate(ci.now,'Cette création'))return false;
+  return confirmBox('Confirmer la création',`<p>${esc(what)}</p><p><b>${n} image${n>1?'s':''}</b> · ${esc(eng.label)}${eng.pid==='agnes'?' · résolution '+esc(size):''}${nrefs&&eng.pid==='agnes'?' · '+nrefs+' image(s) de référence':''}</p>${nrefs&&eng.pid!=='agnes'?'<p class="hint" style="color:var(--warn)">⚠️ Les images de référence ne sont utilisées qu\'avec Agnès : elles seront ignorées par ce moteur.</p>':''}<div class="costbar${isFreeNow(ci.st)?' free':''}"><span>💰 ${esc(ci.txt)}</span><span class="v">${esc(ci.v)}</span></div><p class="hint">Aucune nouvelle tentative automatique ne sera faite. Les offres gratuites peuvent s'arrêter à tout moment.</p>`,{yes:isFreeNow(ci.st)?'Créer':'Créer (payant)'});
+}
+function trackImage(eng,ratio,n,ok,err){const ci=imgCostInfo(eng,n,imgSize,0,ratio);track(eng.pid,eng.id,{ok,err,usd:ok?ci.now||0:0,kind:'image'});genLog({kind:'image',prov:eng.pid,model:eng.id,usd:ok?ci.now||0:0,status:ok?'ok':'échec',err:err?String(redact(err)).slice(0,120):''})}
+function renderImgEngine(){
+  const sel=$('#imgEngine');if(!sel)return;const av=imgEnginesAvail();const cur=store.get('imgEngine','auto');
+  sel.innerHTML='<option value="auto">Automatique ('+(routeCfg().mode==='free'?'gratuit uniquement':'gratuit d\'abord')+')</option>'+IMG_ENGINES.map(e=>{const ok=av.includes(e);return `<option value="${esc(e.id)}"${ok?'':' disabled'}>${esc(e.label)} — ${esc(ok?FREE_TXT[imgEngineState(e)]:'non configuré')}</option>`}).join('');
+  sel.value=av.find(e=>e.id===cur)?cur:'auto';
+  const e=curImgEngine();$('#imgEngineNow').textContent=e?'Moteur utilisé : '+e.label+' · '+FREE_TXT[imgEngineState(e)]:'Aucun moteur d\'image disponible avec tes réglages.';
+  $('#imgAgnesOpts').classList.toggle('na',!!e&&e.pid!=='agnes');
+}
+function resCard(kind,src,prompt,item,via){
   const d=document.createElement('div');d.className='res';
-  d.innerHTML=(kind==='image'?`<img src="${safeUrl(src)}" alt="">`:`<video src="${safeUrl(src)}" controls playsinline loop></video>`)+`<div class="acts"><button class="mini" data-a="dl" type="button">⬇️ Garder</button><button class="mini" data-a="share" type="button" aria-label="Partager">📤</button>${kind==='image'?'<button class="mini" data-a="anim" type="button">🎬 Animer</button><button class="mini" data-a="var" type="button" aria-label="Variante">🔁</button>':''}</div>`;
+  d.innerHTML=(kind==='image'?`<img src="${safeUrl(src)}" alt="">`:`<video src="${safeUrl(src)}" controls playsinline loop></video>`)+(via?`<div class="via">${esc(via)}</div>`:'')+`<div class="acts"><button class="mini" data-a="dl" type="button">⬇️ Garder</button><button class="mini" data-a="share" type="button" aria-label="Partager">📤</button>${kind==='image'?'<button class="mini" data-a="anim" type="button">🎬 Animer</button><button class="mini" data-a="var" type="button" aria-label="Variante">🔁</button>':''}</div>`;
   d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;const name='djo-ai-'+Date.now()+(item?extOf(item):(kind==='image'?'.jpg':'.mp4'));
     if(a==='dl')downloadAny(item&&item.blob||src,name);
     if(a==='share')shareAny(item&&item.blob||src,name,kind==='image'?'image/png':'video/mp4');
@@ -295,19 +320,19 @@ let imgBusy=false;
 $('#imgGo').onclick=async()=>{
   if(imgBusy)return;
   const p=$('#imgPrompt').value.trim();if(!p)return toast('Décris ton image',1);
-  if(!KEYS.length){toast('Ajoute ta clé Agnès dans Réglages',1);return go('settings')}
+  const eng=curImgEngine();if(!eng){if(routeCfg().mode==='free'&&imgEnginesAvail().length)return toast('Mode « Gratuit uniquement » : tes moteurs d\'image configurés sont payants. Change de mode dans Mes fournisseurs IA.',1);toast('Aucun moteur d\'image disponible : configure un fournisseur.',1);return go('providers')}
   const n=+$('#imgN').value;
   imgBusy=true;
   try{
-    if(!await confirmImages(n,imgSize,imgRefs.length,'Créer '+(n>1?n+' images':'une image')+' avec Agnès.'))return;
+    if(!await confirmImages(n,imgSize,imgRefs.length,'Créer '+(n>1?n+' images':'une image')+' avec '+eng.label+'.',eng))return;
     const full=p+(imgStyle?', '+STYLE_TXT[imgStyle]:'');
     const out=$('#imgOut');const btn=$('#imgGo');btn.disabled=true;
     const ratio=imgRatio,size=imgSize,refs=imgRefs.slice();
     const slots=[];for(let i=0;i<n;i++){const s=document.createElement('div');s.className='res';s.innerHTML='<div class="ph" style="aspect-ratio:'+ratio.replace(':','/')+'"><div><div class="spin"></div>Création…</div></div>';out.prepend(s);slots.push(s)}
     await Promise.all(slots.map(async(s,i)=>{
       await sleep(i*900);
-      try{const u=await genImage(full,ratio,refs,{size});const it=await save('image',u,p,{ratio,size});s.replaceWith(resCard('image',itemSrc(it),p,it))}
-      catch(e){s.innerHTML='<div class="ph">⚠️ '+esc(e.message)+'</div>'}
+      try{const r=await genImageWith(eng,full,ratio,refs);trackImage(eng,ratio,1,true);const it=await save('image',r.url,p,{ratio,size,prov:eng.pid,model:eng.id});s.replaceWith(resCard('image',itemSrc(it),p,it,eng.label))}
+      catch(e){trackImage(eng,ratio,1,false,e.message);s.innerHTML='<div class="ph">⚠️ '+esc(e.message)+'</div>'}
     }));
     btn.disabled=false;
   }finally{imgBusy=false}
@@ -317,7 +342,7 @@ $('#imgGo').onclick=async()=>{
 // Migration : l'ancien réglage « Formule » (Gratuite = v2.0, Payante = 2.5 Flash) est remplacé par
 // agnes-video-2.5-flash, documenté et gratuit actuellement (v2.0 n'est plus dans la doc officielle).
 let vidModel=store.get('vidModel',null);
-if(!vidModel||!VIDEO_MODELS[vidModel]){vidModel='agnes-video-2.5-flash';store.set('vidModel',vidModel)}
+if(!vidModel||!VIDEO_MODELS[vidModel]||!vidAvail(vidModel)){vidModel='agnes-video-2.5-flash';store.set('vidModel',vidModel)}
 let vidRatio=store.get('vidRatio','9:16'),vidDur=null,vidRes=null,vidFrame=null,vidFrameUrl=null,vidLast=null,vidCam='';
 const CAMS=[['','Auto'],['slow dolly-in, camera slowly pushes forward','Travelling avant'],['slow dolly-out revealing the scene','Travelling arrière'],['smooth orbit around the subject','Tour autour'],['drone aerial shot rising up','Drone'],['handheld camera, documentary feel','Caméra à l\'épaule'],['static locked-off shot','Plan fixe'],['slow motion','Ralenti']];
 chips($('#vidCam'),CAMS,'',v=>vidCam=v);
@@ -325,10 +350,11 @@ const vm=()=>VIDEO_MODELS[vidModel];
 const isExpert=()=>document.body.classList.contains('expert');
 
 function renderVideoModels(){
-  $('#vidModels').innerHTML=VIDEO_ORDER.map(id=>{const m=VIDEO_MODELS[id];const pr=m.resList.map(r=>m.price(r));const lo=Math.min(...pr),hi=Math.max(...pr);
+  const hidden=VIDEO_ORDER.filter(id=>!vidAvail(id)).length;
+  $('#vidModels').innerHTML=VIDEO_ORDER.filter(vidAvail).map(id=>{const m=VIDEO_MODELS[id];const pr=m.resList.map(r=>m.price(r));const lo=Math.min(...pr),hi=Math.max(...pr);
     const st=priceState(m);
     const pz=st==='trial'?'<b style="color:var(--ok)">Gratuit</b>temporairement':st==='unknown'?'<b style="color:var(--warn)">Tarif</b>inconnu':'Payant<br>'+(lo===hi?money(lo):money(lo)+' à '+money(hi))+'/s';
-    return `<button type="button" class="mcard ${id===vidModel?'on':''}" data-id="${id}" aria-pressed="${id===vidModel}"><div><b>${esc(m.name)}</b><small>${esc(m.desc)}</small></div><div class="price">${pz}</div></button>`}).join('');
+    return `<button type="button" class="mcard ${id===vidModel?'on':''}" data-id="${id}" aria-pressed="${id===vidModel}"><div><b>${esc(m.name)}</b><small>${esc(m.desc)}</small></div><div class="price">${pz}</div></button>`}).join('')+(hidden?`<p class="hint">${hidden} modèle(s) de fal.ai ou MiniMax s'afficheront quand tu auras configuré ces fournisseurs. <button class="mini" data-go="providers" type="button">Configurer</button></p>`:'');
 }
 $('#vidModels').onclick=e=>{const b=e.target.closest('.mcard');if(!b)return;vidModel=b.dataset.id;store.set('vidModel',vidModel);renderVideoModels();renderVideoOpts()};
 
@@ -343,9 +369,11 @@ function renderVideoOpts(){
   chips($('#vidRes'),m.resList.map(r=>[r,r+(m.resList.length>1&&m.price(r)!=null?' · '+money(m.price(r))+'/s':'')]),vidRes,v=>{vidRes=v||m.defRes;updVidCost()});
   // Image de départ : seulement si le modèle sait animer une image
   $('#vidDrop').style.opacity=m.i2v?'':'.45';$('#vidImgIn').disabled=!m.i2v;$('#vidMakeFrame').disabled=!m.i2v;
-  $('#vidImgNote').textContent=m.i2v?'Conforme à la documentation : une image créée dans Djo AI (Images ou « Créer l\'image de départ »), puis « Animer ». Une photo du téléphone est un essai non garanti : Agnès ne documente pas cet envoi.':'⚠️ Ce modèle ne fait que texte → vidéo : l\'image de départ sera ignorée.';
+  if(vidProv(m)!=='agnes')$('#vidImgNote').textContent=m.i2v?(m.kind==='mm'?'Photo de l\'appareil acceptée par MiniMax (format documenté). Le format de la vidéo suit alors celui de la photo.':'Photo envoyée à fal.ai en data URI : accepté en pratique, non garanti par la page du modèle.'):'';
+  else $('#vidImgNote').textContent=m.i2v?'Conforme à la documentation : une image créée dans Djo AI (Images ou « Créer l\'image de départ »), puis « Animer ». Une photo du téléphone est un essai non garanti : Agnès ne documente pas cet envoi.':'⚠️ Ce modèle ne fait que texte → vidéo : l\'image de départ sera ignorée.';
   $('#vidLastWrap').classList.toggle('na',!m.last);
   $('#vidModelInfo').textContent=m.priceNote||'Payant : tarif public de la documentation Agnès.';
+  $('#vidRes').closest('.vres')&&($('#vidRes').closest('.vres').style.display=m.resList.length>1||isExpert()?'':'none');
   updVidCost();
 }
 function vidCostText(m,res,dur){
@@ -374,9 +402,9 @@ async function useAsFrame(src,url){
 }
 $('#vidMakeFrame').onclick=e=>busy(e.currentTarget,'Création de l\'image…',async()=>{
   const p=$('#vidPrompt').value.trim();if(!p)throw new Error('Décris d\'abord la scène');
-  if(!KEYS.length)throw new Error('Ajoute ta clé Agnès dans ⚙️ Réglages');
-  if(!await confirmImages(1,'1K',0,'Créer l\'image de départ de la vidéo.'))return;
-  const u=await genImage(p+', cinematic film still, first frame',vidRatio,[],{size:'1K'});const it=await save('image',u,p);
+  const eng=curImgEngine();if(!eng)throw new Error('Aucun moteur d\'image disponible : configure un fournisseur.');
+  if(!await confirmImages(1,'1K',0,'Créer l\'image de départ de la vidéo.',eng))return;
+  const r=await genImageWith(eng,p+', cinematic film still, first frame',vidRatio,[]);trackImage(eng,vidRatio,1,true);const u=r.url;const it=await save('image',u,p,{prov:eng.pid,model:eng.id});
   setFrame(it.blob?await fileToSmallDataURL(it.blob,1280):u,u);toast('Image de départ créée ✓');
 });
 $('#vidEnhance').onclick=e=>busy(e.currentTarget,'…',async()=>{const p=$('#vidPrompt').value.trim();if(!p)throw new Error('Écris d\'abord une idée');
@@ -420,7 +448,7 @@ function saveJobs(){JOBS=JOBS.slice(0,30);store.set('vjobs',JOBS)}
 const jobById=id=>JOBS.find(j=>j.id===id);
 const polling=new Set(),stopReq=new Set();
 const JOB_LIVE=['queued','processing'];
-const ST_TXT={submitting:'Envoi de la demande…',queued:'En file d\'attente chez Agnès',processing:'Création en cours',downloading:'Téléchargement de la vidéo…',saved:'Vidéo prête ✓',failed:'Échec',unknown:'Statut inconnu',paused:'Suivi arrêté',timeout:'Suivi interrompu (délai local)',nokey:'Clé manquante'};
+const ST_TXT={submitting:'Envoi de la demande…',queued:'En file d\'attente',processing:'Création en cours',downloading:'Téléchargement de la vidéo…',saved:'Vidéo prête ✓',failed:'Échec',unknown:'Statut inconnu',paused:'Suivi arrêté',timeout:'Suivi interrompu (délai local)',nokey:'Clé manquante'};
 
 let vidSubmitting=false;
 $('#vidGo').onclick=async()=>{
@@ -429,39 +457,48 @@ $('#vidGo').onclick=async()=>{
   const p=$('#vidPrompt').value.trim();
   const frame=m.i2v?vidFrame:null;
   if(!p&&!frame)return toast(m.i2v?'Décris la vidéo ou choisis une image':'Ce modèle a besoin d\'une description',1);
-  if(!KEYS.length){toast('Ajoute ta clé Agnès dans Réglages',1);return go('settings')}
+  const pv=vidProv(m);
+  if(pv==='agnes'?!KEYS.length:!usable(pv)){toast('Configure d\'abord '+PROV[pv].name+' dans Mes fournisseurs IA',1);return go('providers')}
+  if(Vault.locked()){toast('Déverrouille tes clés d\'abord',1);return unlockFlow()}
   const o={ratio:vidRatio,dur:vidDur,res:vidRes,frame,frameUrl:frame?vidFrameUrl:null,last:(m.last&&isExpert()&&frame)?vidLast:null};
   const cc=vidCostText(m,o.res,o.dur),cost=cc.now;
   // Photo de l'appareil (data URI) : non documenté par Agnès → essai explicite, jamais présenté comme garanti
-  const localImg=!!frame&&(m.kind==='v2'||!o.frameUrl||!!o.last);
+  const localImg=!!frame&&pv!=='minimax'&&(m.kind==='v2'||!o.frameUrl||!!o.last);
+  if(routeCfg().mode==='free'&&cc.state!=='trial'){toast('Mode « Gratuit uniquement » : ce modèle vidéo est '+(cc.state==='unknown'?'à tarif inconnu':'payant')+'. Change de mode dans Mes fournisseurs IA pour l\'utiliser.',1);return}
+  if(!await budgetGate(cost||0,'Cette vidéo'))return;
   const live=JOBS.filter(j=>['submitting',...JOB_LIVE].includes(j.status)).length;
   vidSubmitting=true;const btn=$('#vidGo');btn.disabled=true;
   try{
     const ok=await confirmBox('Confirmer la création de la vidéo',
-      `<p><b>${esc(m.name)}</b> <span class="badge">${esc(model)}</span></p>
+      `<p><b>${esc(m.name)}</b> <span class="badge">${esc(m.model||model)}</span> <span class="badge">${esc(PROV[pv].name)}</span></p>
        <p>${o.dur} s · ${esc(o.res)} · format ${esc(o.ratio)} · ${frame?'image → vidéo':'texte → vidéo'}${o.last?' + image de fin':''}</p>
        <div class="costbar${cc.state==='trial'?' free':''}"><span>💰 ${esc(cc.txt)}</span><span class="v"${cc.state==='unknown'?' style="color:var(--warn)"':''}>${esc(cc.v)}</span></div>
-       ${localImg?'<p class="hint" style="color:var(--warn)">⚠️ <b>Essai non garanti</b> : une photo de ton appareil n\'est pas un envoi documenté par Agnès (la documentation demande une adresse publique). Elle peut être refusée ou mal interprétée. Méthode conforme : crée l\'image dans Djo AI puis « Animer ».</p>':''}
+       ${localImg?(pv==='fal'?'<p class="hint" style="color:var(--warn)">⚠️ <b>Essai non garanti</b> : la photo est envoyée en data URI, non documenté sur la page du modèle fal.ai.</p>':'<p class="hint" style="color:var(--warn)">⚠️ <b>Essai non garanti</b> : une photo de ton appareil n\'est pas un envoi documenté par Agnès (la documentation demande une adresse publique). Elle peut être refusée ou mal interprétée. Méthode conforme : crée l\'image dans Djo AI puis « Animer ».</p>'):''}
        ${m.legacy?'<p class="hint" style="color:var(--warn)">⚠️ Modèle retiré de la documentation actuelle.</p>':''}
-       <p class="hint">Agnès peut facturer la vidéo dès l'envoi. Elle ne sera <b>jamais relancée automatiquement</b>. Le suivi de progression, lui, est gratuit.</p>
+       <p class="hint">${esc(PROV[pv].name)} peut facturer la vidéo dès l'envoi. Elle ne sera <b>jamais relancée automatiquement</b>. Le suivi de progression, lui, est gratuit.</p>
        ${live?`<p class="hint" style="color:var(--warn)">⚠️ ${live} vidéo(s) déjà en cours : ta formule limite le nombre de vidéos par minute.</p>`:''}`,
       {yes:localImg?'Essayer quand même (non garanti)':(cc.state==='paid'?'Lancer (payant)':cc.state==='unknown'?'Lancer (tarif inconnu)':'Lancer la vidéo')});
     if(!ok)return;
-    const key=nextKey();
+    const key=pv==='agnes'?nextKey():pcfg(pv).key;
     const full=(p||'subtle natural motion, cinematic')+(vidCam?', '+vidCam:'');
-    const job={id:'job_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),model,prompt:p,full,ratio:o.ratio,dur:o.dur,res:o.res,hasImage:!!frame,cost,keyFp:keyFp(key),status:'submitting',created:Date.now(),ids:[],progress:0};
+    const job={id:'job_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),model,prov:pv,prompt:p,full,ratio:o.ratio,dur:o.dur,res:o.res,hasImage:!!frame,cost,keyFp:keyFp(key),status:'submitting',created:Date.now(),ids:[],progress:0};
     JOBS.unshift(job);saveJobs();renderJob(job);
     let d;
-    try{d=await apiOnce('/videos',buildVideoBody(model,full,o),key)}
+    try{
+      if(pv==='agnes')d=await apiOnce('/videos',buildVideoBody(model,full,o),key);
+      else{const x=await extVideoSubmit(m,full,o,key);Object.assign(job,x);d={__ext:true}}
+    }
     catch(e){
-      if(e.network){job.status='unknown';job.error='La connexion a été coupée pendant l\'envoi : impossible de savoir si Agnès a reçu la demande. Vérifie ta console Agnès avant de relancer, pour ne pas payer deux fois.'}
+      track(pv,m.model||model,{ok:false,err:e.message,kind:'video'});genLog({kind:'video',prov:pv,model:m.model||model,status:e.network?'inconnu':'échec',err:String(redact(e.message)).slice(0,120)});
+      if(e.network){job.status='unknown';job.error='La connexion a été coupée pendant l\'envoi : impossible de savoir si '+PROV[pv].name+' a reçu la demande. Vérifie ta console '+PROV[pv].name+' avant de relancer, pour ne pas payer deux fois.'}
       else{job.status='failed';job.error=e.message;job.http=e.status}
       saveJobs();renderJob(job);return;
     }
-    job.ids=videoIds(d);
-    const direct=findVideoUrl(d);
+    if(!d.__ext)job.ids=videoIds(d);
+    track(pv,m.model||model,{usd:cost||0,kind:'video'});genLog({kind:'video',prov:pv,model:m.model||model,usd:cost||0,status:'envoyée',ids:job.ids});
+    const direct=d.__ext?null:findVideoUrl(d);
     if(direct){job.url=direct;job.status='downloading';saveJobs();renderJob(job);await finalizeJob(job);return}
-    if(!job.ids.length){job.status='unknown';job.error='Agnès a répondu sans identifiant de vidéo. La génération a peut-être démarré : vérifie ta console Agnès avant de relancer.';log('Réponse vidéo sans id',JSON.stringify(d).slice(0,300));saveJobs();renderJob(job);return}
+    if(!job.ids||!job.ids.length){job.status='unknown';job.error=PROV[pv].name+' a répondu sans identifiant de tâche. La génération a peut-être démarré : vérifie ta console avant de relancer.';log('Réponse vidéo sans id',JSON.stringify(d).slice(0,300));saveJobs();renderJob(job);return}
     job.status='queued';saveJobs();renderJob(job);log('Vidéo lancée',model,job.ids.join(' / '));
     toast('Vidéo lancée 🎬 Tu peux quitter l\'app, le suivi reprendra.');
     pollJob(job);
@@ -470,8 +507,9 @@ $('#vidGo').onclick=async()=>{
 
 async function pollJob(job){
   if(polling.has(job.id)||!job.ids||!job.ids.length)return;
-  const key=keyByFp(job.keyFp);
-  if(!key){job.status='nokey';job.error='La clé qui a créé cette vidéo n\'est plus dans Réglages. Rajoute-la pour reprendre le suivi.';saveJobs();renderJob(job);return}
+  const pv=job.prov||'agnes';
+  const key=pv==='agnes'?keyByFp(job.keyFp):(pcfg(pv).key&&keyFp(pcfg(pv).key)===job.keyFp?pcfg(pv).key:null);
+  if(!key){job.status='nokey';job.error=Vault.locked()?'Tes clés sont verrouillées : déverrouille-les pour reprendre le suivi.':'La clé '+PROV[pv].name+' qui a créé cette vidéo n\'est plus enregistrée. Rajoute-la pour reprendre le suivi.';saveJobs();renderJob(job);return}
   polling.add(job.id);stopReq.delete(job.id);
   if(!JOB_LIVE.includes(job.status))job.status='queued';
   job.error='';saveJobs();renderJob(job);
@@ -482,6 +520,17 @@ async function pollJob(job){
       await sleep(i===0?2500:7000);
       if(!jobById(job.id))return;
       if(stopReq.has(job.id)){stopReq.delete(job.id);job.status='paused';job.error='';saveJobs();renderJob(job);return}
+      if(pv!=='agnes'){
+        let x;try{x=await extVideoCheck(job,key);fails=0;job.note=''}
+        catch(e){if(e.network){fails++;job.note='Connexion perdue, le suivi continue…';renderJob(job);await sleep(Math.min(30000,3000*fails));continue}
+          if(e.status===429){job.note='Le fournisseur demande de patienter…';renderJob(job);await sleep(15000);continue}
+          if(e.status===401||e.status===403){job.status='failed';job.error=e.message;break}
+          log('Suivi',pv,e.message);continue}
+        i++;
+        if(x.s==='done'){job.url=x.url;job.status='downloading';saveJobs();renderJob(job);await finalizeJob(job);return}
+        if(x.s==='fail'){job.status='failed';job.error=x.err;break}
+        job.server=x.server;job.status='processing';saveJobs();renderJob(job);continue;
+      }
       const vid=job.ids[i%job.ids.length];i++;
       let r;
       try{r=await fetch(POLL+'?video_id='+encodeURIComponent(vid)+'&model_name='+encodeURIComponent(job.model),{headers:{Authorization:'Bearer '+key}})}
@@ -507,7 +556,7 @@ async function pollJob(job){
   }finally{polling.delete(job.id)}
 }
 async function finalizeJob(job){
-  const it=await save('video',job.url,job.prompt||job.full,{model:job.model,ratio:job.ratio,dur:job.dur});
+  const it=await save('video',job.url,job.prompt||job.full,{model:(VIDEO_MODELS[job.model]||{}).model||job.model,prov:job.prov||'agnes',ratio:job.ratio,dur:job.dur});
   job.status='saved';job.itemId=it.id;job.linkOnly=!it.blob;saveJobs();renderJob(job,it);
   toast(it.blob?'Vidéo prête et enregistrée dans la Galerie 🎬':'Vidéo prête. ⚠️ Gardée sous forme de lien temporaire : télécharge-la vite.',!it.blob);
 }
@@ -519,7 +568,7 @@ function renderJob(job,item){
   const m=VIDEO_MODELS[job.model]||{name:job.model};
   const live=JOB_LIVE.includes(job.status)||job.status==='submitting'||job.status==='downloading';
   el.className='job'+(job.status==='failed'||job.status==='nokey'?' err':job.status==='unknown'?' unknown':'');
-  const head=`<div class="jh"><b>${esc(m.name)} · ${job.dur} s · ${esc(job.res)} · ${esc(job.ratio)}</b><span class="badge">${job.cost==null?'tarif inconnu':job.cost===0?'0 $':'≈ '+money(job.cost)}</span></div><div class="jp">${esc(job.prompt||'(image animée)')} · ${fmtDate(job.created)}</div>`;
+  const head=`<div class="jh"><b>${esc((PROV[job.prov||'agnes']||{}).name||'')} · ${esc(m.name)} · ${job.dur} s · ${esc(job.res)} · ${esc(job.ratio)}</b><span class="badge">${job.cost==null?'tarif inconnu':job.cost===0?'0 $':'≈ '+money(job.cost)}</span></div><div class="jp">${esc(job.prompt||'(image animée)')} · ${fmtDate(job.created)}</div>`;
   let body='',acts='';
   if(live){
     const pct=job.status==='submitting'?3:job.status==='downloading'?100:Math.max(6,job.progress||Math.min(90,((Date.now()-job.created)/1000)/3));
@@ -539,7 +588,7 @@ function renderJob(job,item){
     (async()=>{const it=item||await dbGet(job.itemId);const src=it?itemSrc(it):job.url;if(src)slot.innerHTML=`<video src="${safeUrl(src)}" controls playsinline loop preload="metadata"></video>`;el._item=it})();
   }
   el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
-    if(a==='stop'){if(await confirmBox('Arrêter le suivi ?','<p>La vidéo continue d\'être créée chez Agnès (et peut être facturée). Tu pourras reprendre le suivi plus tard, gratuitement.</p>',{yes:'Arrêter le suivi'})){stopReq.add(job.id);job.note='Arrêt du suivi…';renderJob(job)}}
+    if(a==='stop'){if(await confirmBox('Arrêter le suivi ?','<p>La vidéo continue d\'être créée chez le fournisseur (et peut être facturée). Tu pourras reprendre le suivi plus tard, gratuitement.</p>',{yes:'Arrêter le suivi'})){stopReq.add(job.id);job.note='Arrêt du suivi…';renderJob(job)}}
     if(a==='resume')pollJob(job);
     if(a==='hide'){JOBS=JOBS.filter(j=>j.id!==job.id);saveJobs();el.remove()}
     if(a==='edit'){vidModel=VIDEO_MODELS[job.model]?job.model:vidModel;store.set('vidModel',vidModel);vidRatio=job.ratio;vidDur=job.dur;vidRes=job.res;$('#vidPrompt').value=job.prompt||'';renderVideoModels();renderVideoOpts();window.scrollTo(0,0);toast(job.hasImage?'Réglages repris : remets l\'image de départ, vérifie, puis « Créer la vidéo ».':'Réglages repris : vérifie puis appuie sur « Créer la vidéo ».')}
@@ -550,7 +599,7 @@ function renderJob(job,item){
   };
 }
 function restoreJobs(){
-  JOBS.forEach(j=>{if(j.status==='submitting'){j.status='unknown';j.error='L\'app a été fermée pendant l\'envoi : impossible de savoir si Agnès a reçu la demande. Vérifie ta console Agnès avant de relancer.'}});
+  JOBS.forEach(j=>{if(j.status==='submitting'){j.status='unknown';j.error='L\'app a été fermée pendant l\'envoi : impossible de savoir si le fournisseur a reçu la demande. Vérifie ta console avant de relancer.'}});
   saveJobs();
   const shown=[...JOBS].filter((j,i)=>j.status!=='saved'||i<5).reverse();
   shown.forEach(j=>renderJob(j));
@@ -690,23 +739,23 @@ $('#musGo').onclick=async()=>{
   if(musBusy)return;
   const p=$('#musPrompt').value.trim(),mood=musMood,dur=+$('#musDur').value;
   if(!p&&!mood)return toast('Décris ta musique ou choisis une ambiance',1);
-  const wantCover=$('#musCover').checked&&KEYS.length>0;
+  const coverEng=curImgEngine();const wantCover=$('#musCover').checked&&!!coverEng;
   musBusy=true;
   try{
-    if(wantCover&&!await confirmImages(1,'1K',0,'La pochette du morceau est une image créée par Agnès.'))return;
+    if(wantCover&&!await confirmImages(1,'1K',0,'La pochette du morceau est une image créée par IA.',coverEng))return;
     const btn=$('#musGo');btn.disabled=true;
     const box=document.createElement('div');box.className='card';box.innerHTML='<div class="ph" style="aspect-ratio:auto;padding:22px"><div><div class="spin"></div><div class="st">L\'IA compose…</div></div></div>';$('#musOut').prepend(box);
     const st=m=>{const e=box.querySelector('.st');if(e)e.textContent=m};
     let S,src='IA Agnès';
     try{
-      if(!KEYS.length)throw new Error('pas de clé');
+      if(!PROVIDERS.some(p=>usable(p.id)))throw new Error('aucun fournisseur');
       const moodTxt=mood?(' Ambiance : '+MOODS.find(m=>m[0]===mood)[1]+'.'):'';
       const raw=await chat(COMPOSE_SYS,'Compose : '+(p||'un morceau')+'.'+moodTxt,{temperature:.9,max_tokens:2200});
       S=validateSong(parseJSON(raw));
-    }catch(e){log('Composition IA indisponible ('+e.message+'), composition locale');S=localCompose(p,mood);src='compositeur intégré';if(KEYS.length)toast('IA indisponible, composition locale utilisée')}
+    }catch(e){log('Composition IA indisponible ('+e.message+'), composition locale');S=localCompose(p,mood);src='compositeur intégré';if(anyProvider())toast('IA indisponible, composition locale utilisée')}
     try{
       st('Enregistrement des instruments… ('+S.bpm+' BPM)');
-      const coverP=wantCover?genImage('album cover art, '+(p||S.title)+(mood?', '+mood:'')+', artistic, no text','1:1',[],{size:'1K'}).catch(e=>{log('Pochette',e.message);return null}):Promise.resolve(null);
+      const coverP=wantCover?genImageWith(coverEng,'album cover art, '+(p||S.title)+(mood?', '+mood:'')+', artistic, no text','1:1',[]).then(r=>{trackImage(coverEng,'1:1',1,true);return r.url}).catch(e=>{trackImage(coverEng,'1:1',1,false,e.message);log('Pochette',e.message);return null}):Promise.resolve(null);
       const buf=await renderSong(S,dur);
       st('Finalisation…');
       const wav=toWav(buf);let cover=await coverP;
@@ -723,39 +772,46 @@ $('#musGo').onclick=async()=>{
 let galF='all';
 async function renderGallery(){
   freeURLs();
-  seg($('#galFilter'),[['all','Tout'],['image','Images'],['video','Vidéos'],['music','Musiques']],galF,v=>{galF=v;renderGallery()});
+  seg($('#galFilter'),[['all','Tout'],['fav','★ Favoris'],['image','Images'],['video','Vidéos'],['music','Musiques'],['audio','Voix'],['doc','Documents']],galF,v=>{galF=v;renderGallery()});
   const items=(await dbAll()).sort((a,b)=>b.created-a.created);
-  const cnt={image:0,video:0,music:0};items.forEach(i=>cnt[i.type]=(cnt[i.type]||0)+1);
-  $('#galInfo').textContent=`${cnt.image} image${cnt.image>1?'s':''} · ${cnt.video} vidéo${cnt.video>1?'s':''} · ${cnt.music} musique${cnt.music>1?'s':''}`;
-  const all=items.filter(i=>galF==='all'||i.type===galF);
+  const cnt={image:0,video:0,music:0,audio:0,doc:0};items.forEach(i=>cnt[i.type]=(cnt[i.type]||0)+1);
+  $('#galInfo').textContent=`${cnt.image} image${cnt.image>1?'s':''} · ${cnt.video} vidéo${cnt.video>1?'s':''} · ${cnt.music} musique${cnt.music>1?'s':''}`+(cnt.audio?` · ${cnt.audio} voix`:'')+(cnt.doc?` · ${cnt.doc} document${cnt.doc>1?'s':''}`:'');
+  const q=($('#galSearch')&&$('#galSearch').value||'').trim().toLowerCase();
+  const all=items.filter(i=>(galF==='all'||(galF==='fav'?i.fav:i.type===galF))&&(!q||((i.prompt||'')+' '+(i.title||'')+' '+(i.prov||'')).toLowerCase().includes(q)));
   const g=$('#gal');
-  if(!all.length){g.innerHTML='<div class="empty" style="grid-column:1/-1">Rien encore ici.<br>Crée ta première image, vidéo ou musique !</div>';return}
+  if(!all.length){g.innerHTML='<div class="empty" style="grid-column:1/-1">'+(q||galF!=='all'?'Aucun résultat.':'Rien encore ici.<br>Crée ta première image, vidéo ou musique !')+'</div>';return}
   g.innerHTML='';
   all.forEach(it=>{const d=document.createElement('div');const src=itemSrc(it);
     if(it.type==='image')d.innerHTML=`<img src="${safeUrl(src)}" loading="lazy" alt="">`;
     else if(it.type==='video')d.innerHTML=`<video src="${safeUrl(src)}" muted playsinline preload="metadata"></video><span class="bad">🎬${it.blob?'':' lien'}</span>`;
+    else if(it.type==='audio'){d.classList.add('mus');d.innerHTML=`<div>🎙️<br>${esc((it.prompt||'Voix').slice(0,40))}</div>`}
+    else if(it.type==='doc'){d.classList.add('mus','doc');d.innerHTML=`<div>📄<br>${esc((it.title||'Document').slice(0,40))}</div>`}
     else{d.classList.add('mus');d.innerHTML=it.cover?`<img src="${safeUrl(it.cover)}" alt=""><span class="bad">🎵</span>`:`<div>🎵<br>${esc(it.title||'Musique')}</div>`}
-    d.insertAdjacentHTML('beforeend','<button class="dlb" type="button" aria-label="Télécharger">⬇️</button>');
+    d.insertAdjacentHTML('beforeend','<button class="dlb" type="button" aria-label="Télécharger">⬇️</button><button class="favb'+(it.fav?' on':'')+'" type="button" aria-label="Favori" aria-pressed="'+(!!it.fav)+'">'+(it.fav?'★':'☆')+'</button>');
     d.classList.add('gi');
-    d.onclick=e=>{if(e.target.closest('.dlb')){e.stopPropagation();downloadAny(it.blob||src,'djo-ai-'+it.id+extOf(it));return}openItem(it,src)};
+    d.onclick=async e=>{if(e.target.closest('.dlb')){e.stopPropagation();downloadAny(it.blob||src,'djo-ai-'+it.id+extOf(it));return}
+      if(e.target.closest('.favb')){e.stopPropagation();it.fav=!it.fav;await dbPut(it);renderGallery();return}openItem(it,src)};
     g.appendChild(d)});
 }
 function openItem(it,src){
-  $('#mTitle').textContent=it.type==='image'?'Image':it.type==='video'?'Vidéo':(it.title||'Musique');
+  $('#mTitle').textContent=it.type==='image'?'Image':it.type==='video'?'Vidéo':it.type==='audio'?'Voix':it.type==='doc'?(it.title||'Document'):(it.title||'Musique');
   const mb=$('#mBody');mb.innerHTML='';
   if(it.type==='image')mb.innerHTML=`<img src="${safeUrl(src)}" alt="">`;
   else if(it.type==='video')mb.innerHTML=`<video src="${safeUrl(src)}" controls autoplay playsinline loop></video>`;
+  else if(it.type==='audio')mb.innerHTML=`<audio src="${safeUrl(src)}" controls style="width:100%"></audio>`;
+  else if(it.type==='doc'){mb.innerHTML='<div class="docview"></div>';(async()=>{const t=it.blob?await it.blob.text():'';mb.querySelector('.docview').innerHTML=md(t)})()}
   else{const c=musicCard(it);c.style.width='100%';mb.appendChild(c)}
-  $('#mPrompt').textContent=(it.prompt||'')+(it.created?' — '+fmtDate(it.created):'')+(it.type==='video'&&!it.blob?' — ⚠️ lien temporaire':'');
+  $('#mPrompt').textContent=(it.prompt||'')+(it.created?' — '+fmtDate(it.created):'')+(it.prov&&PROV[it.prov]?' — '+PROV[it.prov].name+(it.model?' · '+it.model:''):'')+(it.type==='video'&&!it.blob?' — ⚠️ lien temporaire':'');
   const ext=extOf(it);
-  $('#mActs').innerHTML=`<button class="mini" data-a="dl" type="button">⬇️ Télécharger</button><button class="mini" data-a="share" type="button">📤 Partager</button>${it.type==='image'?'<button class="mini" data-a="anim" type="button">🎬 Animer</button>':''}<button class="mini" data-a="reuse" type="button">✏️ Réutiliser le texte</button><button class="mini" data-a="del" type="button" style="color:var(--err)">🗑️ Supprimer</button>`;
+  $('#mActs').innerHTML=`<button class="mini" data-a="dl" type="button">⬇️ Télécharger</button><button class="mini" data-a="share" type="button">📤 Partager</button>${it.type==='image'?'<button class="mini" data-a="anim" type="button">🎬 Animer</button>':''}<button class="mini" data-a="fav" type="button">${it.fav?'★ Retirer des favoris':'☆ Favori'}</button>${['image','video','music'].includes(it.type)?'<button class="mini" data-a="reuse" type="button">✏️ Réutiliser le texte</button>':''}<button class="mini" data-a="del" type="button" style="color:var(--err)">🗑️ Supprimer</button>`;
   $('#mActs').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;const s=it.blob||src;
     if(a==='dl')downloadAny(s,'djo-ai-'+it.id+ext);
     if(a==='share')shareAny(s,'djo-ai-'+it.id+ext,it.blob&&it.blob.type);
     if(a==='anim'){closeM();useAsFrame(s,it.srcUrl)}
+    if(a==='fav'){it.fav=!it.fav;await dbPut(it);b.textContent=it.fav?'★ Retirer des favoris':'☆ Favori';renderGallery()}
     if(a==='reuse'){closeM();const v=it.type==='image'?'image':it.type==='video'?'video':'music';$({image:'#imgPrompt',video:'#vidPrompt',music:'#musPrompt'}[v]).value=it.prompt||'';go(v)}
     if(a==='del'){const what=it.type==='image'?'cette image':it.type==='video'?'cette vidéo':'cette musique';
-      if(!await confirmBox('Supprimer '+what+' ?','<p>Elle sera effacée définitivement de cet appareil.</p>',{yes:'Supprimer',danger:true}))return;
+      if(!await confirmBox('Supprimer '+(it.type==='audio'?'cet audio':it.type==='doc'?'ce document':what)+' ?','<p>Elle sera effacée définitivement de cet appareil.</p>',{yes:'Supprimer',danger:true}))return;
       await dbDel(it.id);closeM();renderGallery();toast('Supprimé')}};
   $('#modal').classList.add('on');
 }
@@ -868,13 +924,13 @@ async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Cop
 function msgEl(m){
   const d=document.createElement('div');d.className='msg '+(m.role==='user'?'u':'a');
   if(m.role==='user'){d.innerHTML=(m.img?`<img class="att" src="${safeUrl(m.img)}" alt="">`:'')+esc(m.content)}
-  else if(m.genImg){d.innerHTML=`<img class="att" src="${safeUrl(m.genImg)}" alt="" style="max-width:100%;width:280px;cursor:pointer"><div class="body">${md(m.content)}</div><div class="macts"><button data-a="anim" type="button">🎬 Animer</button><button data-a="dl" type="button">⬇️ Télécharger</button><button data-a="again" type="button">🔁 Une autre</button></div>`;
+  else if(m.genImg){d.innerHTML=`<img class="att" src="${safeUrl(m.genImg)}" alt="" style="max-width:100%;width:280px;cursor:pointer"><div class="body">${md(m.content)}</div>${m.via?`<div class="via">${esc(m.via)}</div>`:''}<div class="macts"><button data-a="anim" type="button">🎬 Animer</button><button data-a="dl" type="button">⬇️ Télécharger</button><button data-a="again" type="button">🔁 Une autre</button></div>`;
     d.querySelector('img').onclick=()=>{$('#mTitle').textContent='Image';$('#mBody').innerHTML=`<img src="${safeUrl(m.genImg)}" alt="">`;$('#mPrompt').textContent=m.prompt||'';$('#mActs').innerHTML='';$('#modal').classList.add('on')};
     d.querySelector('.macts').onclick=e=>{const b=e.target.closest('button');if(!b)return;
       if(b.dataset.a==='anim')useAsFrame(m.genImg,m.url);
       if(b.dataset.a==='dl')downloadAny(m.genImg,'djo-ai-'+Date.now()+'.jpg');
       if(b.dataset.a==='again'){$('#chatIn').value=m.ask||('Crée une autre image : '+(m.prompt||''));sendChat()}}}
-  else{d.innerHTML=`<div class="body">${md(m.content)}</div><div class="macts"><button data-a="copy" type="button">📋 Copier</button><button data-a="read" type="button">🔊 Lire</button><button data-a="img" type="button">🎨 En image</button></div>`;
+  else{d.innerHTML=`<div class="body">${md(m.content)}</div>${m.via?`<div class="via">${esc(m.via)}</div>`:''}<div class="macts"><button data-a="copy" type="button">📋 Copier</button><button data-a="read" type="button">🔊 Lire</button><button data-a="img" type="button">🎨 En image</button></div>`;
     d.querySelector('.macts').onclick=e=>{const b=e.target.closest('button');if(!b)return;
       if(b.dataset.a==='copy')copyText(m.content);
       if(b.dataset.a==='read')speak(m.content,b);
@@ -883,48 +939,33 @@ function msgEl(m){
 }
 function renderChat(){
   const c=curChat();renderSel();const log=$('#chatLog');log.innerHTML='';
-  if(!c.msgs.length){log.innerHTML=`<div class="welcome"><div class="big">💬</div><div style="font-weight:700;color:var(--txt);font-size:18px">Bonjour${userName()?' '+esc(userName()):''}, je t'écoute !</div>${KEYS.length?'':'<div style="color:var(--warn);margin-top:6px">👉 Commence par ajouter ta clé Agnès dans ⚙️ Réglages</div>'}<div>Pose une question, envoie une photo ou appuie sur 🎤 pour parler.</div><div class="sugg">
+  if(!c.msgs.length){log.innerHTML=`<div class="welcome"><div class="big">💬</div><div style="font-weight:700;color:var(--txt);font-size:18px">Bonjour${userName()?' '+esc(userName()):''}, je t'écoute !</div>${anyProvider()?'':'<div style="color:var(--warn);margin-top:6px">👉 Commence par configurer un fournisseur IA : <button class="mini" data-go="providers" type="button">Mes fournisseurs IA</button></div>'}<div>Pose une question, envoie une photo ou appuie sur 🎤 pour parler.</div><div class="sugg">
     <button type="button">✍️ Écris-moi un texte pour présenter ma micro-entreprise</button><button type="button">🎬 Donne-moi 5 idées de courts-métrages IA originaux</button><button type="button">🎵 Écris les paroles d'une chanson sur l'été, pour Suno</button><button type="button">🖼️ Crée une image d'un dragon rouge au-dessus de Paris la nuit</button></div></div>`;
     log.querySelectorAll('.sugg button').forEach(b=>b.onclick=()=>{$('#chatIn').value=b.textContent.replace(/^\S+\s/,'');sendChat()});return}
   c.msgs.forEach(m=>log.appendChild(msgEl(m)));
   setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),30);
 }
-async function streamChat(messages,onDelta,signal){
-  let lastErr;
-  for(const model of chatModelOrder().slice(0,3)){
-    for(let attempt=0;attempt<2;attempt++){
-      const k=nextKey();
-      try{
-        let r;
-        try{r=await fetch(API+'/chat/completions',{method:'POST',signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},
-          body:JSON.stringify({model,messages,temperature:.7,max_tokens:2000,stream:true,chat_template_kwargs:{enable_thinking:false}})})}
-        catch(e){if(e.name==='AbortError')throw e;throw new ApiError(NET_MSG,0)}
-        if(r.status===429){await sleep(5000);lastErr=new ApiError(friendly(429),429);continue}
-        if(!r.ok){const t=await r.text();let m=t;try{const j=JSON.parse(t);m=(j.error&&(j.error.message||j.error))||j.message||t}catch(e){}const raw=String(typeof m==='string'?m:JSON.stringify(m));log('Chat',model,r.status,raw.slice(0,200));const er=new ApiError(friendly(r.status,raw),r.status);if(r.status===401||r.status===402)throw er;lastErr=er;break}
-        const ct=r.headers.get('content-type')||'';let full='';
-        if(ct.includes('event-stream')&&r.body){
-          const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
-          while(true){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
-            let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
-              if(!line.startsWith('data:'))continue;const data=line.slice(5).trim();if(data==='[DONE]')continue;
-              try{const j=JSON.parse(data);const dlt=j.choices&&j.choices[0]&&((j.choices[0].delta&&j.choices[0].delta.content)||(j.choices[0].message&&j.choices[0].message.content));if(dlt){full+=dlt;onDelta(full)}}catch(e){}}}
-        }else{const j=await r.json();full=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';onDelta(full)}
-        if(full.trim())return full.trim();
-        lastErr=new ApiError('Réponse vide',0);
-      }catch(e){if(e.name==='AbortError'||e.status===401||e.status===402)throw e;lastErr=e;log('Chat',model,e.message)}
-    }
-  }
-  throw lastErr||new ApiError('Pas de réponse',0);
+function anyProvider(){return PROVIDERS.some(p=>hasCreds(p.id))}
+async function runChatImage(text,refImg){
+  const eng=curImgEngine();
+  if(!eng)throw new ApiError(routeCfg().mode==='free'?'Mode gratuit : aucun moteur d\'image gratuit configuré (Agnès ou Cloudflare).':'Aucun moteur d\'image configuré.',0);
+  if(!await confirmImages(1,'1K',refImg?1:0,'Le Chat va créer une image à partir de ta demande.',eng))return null;
+  let prompt=text;
+  try{prompt=await chat(IMG_PROMPT_SYS,text,{temperature:.8,max_tokens:250})}catch(e){}
+  const ratio=/portrait|vertical|story|t[ée]l[ée]phone|fond d'[ée]cran/i.test(text)?'9:16':/paysage|horizontal|banni[èe]re|youtube|16[:/]9/i.test(text)?'16:9':'1:1';
+  const r=await genImageWith(eng,prompt,ratio,refImg?[refImg]:[]);
+  trackImage(eng,ratio,1,true);
+  const it=await save('image',r.url,prompt,{prov:eng.pid,model:eng.id});
+  return {it,url:r.url,prompt,eng};
 }
 async function sendChat(){
   if(chatAbort){chatAbort.abort();return}
   const ta=$('#chatIn');const text=ta.value.trim();if(!text&&!chatImg)return;
-  if(!KEYS.length){toast('Ajoute ta clé Agnès dans Réglages',1);return go('settings')}
+  if(!anyProvider()){toast('Ajoute d\'abord un fournisseur IA (clé API)',1);return go('providers')}
+  if(Vault.locked()){toast('Déverrouille tes clés d\'abord',1);return unlockFlow()}
   if(rec)stopMic();
   const c=curChat();
   const wantsImg=IMG_INTENT.test(text)&&!PROMPT_ONLY.test(text);
-  // Demande d'image : confirmation avant la génération (payante au tarif public)
-  if(wantsImg&&!await confirmImages(1,'1K',chatImg?1:0,'Le Chat va créer une image à partir de ta demande.'))return;
   const um={role:'user',content:text||'Que vois-tu sur cette image ?'};if(chatImg)um.img=chatImg;
   c.msgs.push(um);if(c.title==='Nouvelle conversation')c.title=um.content.slice(0,40)+(um.content.length>40?'…':'');
   c.updated=Date.now();
@@ -934,27 +975,29 @@ async function sendChat(){
     const send=$('#chatSend');send.disabled=true;
     bubble.innerHTML='<div class="typing"><span></span><span></span><span></span></div> 🎨 Je crée ton image…';
     try{
-      let prompt=um.content;
-      try{prompt=await chat(IMG_PROMPT_SYS,um.content,{temperature:.8,max_tokens:250})}catch(e){}
-      const ratio=/portrait|vertical|story|t[ée]l[ée]phone|fond d'[ée]cran/i.test(um.content)?'9:16':/paysage|horizontal|banni[èe]re|youtube|16[:/]9/i.test(um.content)?'16:9':'1:1';
-      const url=await genImage(prompt,ratio,um.img?[um.img]:[],{size:'1K'});
-      const it=await save('image',url,prompt);
-      let thumb=url;try{if(it.blob)thumb=await fileToSmallDataURL(it.blob,768)}catch(e){}
-      c.msgs.push({role:'assistant',content:'Voilà ton image 🎨 (elle est aussi dans ta Galerie)',genImg:thumb,url:/^https:/.test(url)?url:undefined,prompt,ask:um.content});saveChats();
-      if($('#chatVoice').checked)speak('Voilà ton image.');
+      const r=await runChatImage(um.content,um.img);
+      if(!r){c.msgs.push({role:'assistant',content:'Création d\'image annulée.'});saveChats()}
+      else{let thumb=r.url;try{if(r.it.blob)thumb=await fileToSmallDataURL(r.it.blob,768)}catch(e){}
+        c.msgs.push({role:'assistant',content:'Voilà ton image 🎨 (elle est aussi dans ta Galerie)',genImg:thumb,url:/^https:/.test(r.url)?r.url:undefined,prompt:r.prompt,ask:um.content,via:r.eng.label});saveChats();
+        if($('#chatVoice').checked)speak('Voilà ton image.')}
     }catch(e){c.msgs.push({role:'assistant',content:'⚠️ Je n\'ai pas pu créer l\'image : '+e.message});saveChats()}
     send.disabled=false;renderChat();return;
   }
   const hist=c.msgs.slice(-20).map((m,i,arr)=>{if(m.genImg)return{role:'assistant',content:'[Image créée avec le prompt : '+(m.prompt||'')+']'};if(m.img&&i===arr.length-1)return{role:m.role,content:[{type:'text',text:m.content},{type:'image_url',image_url:{url:m.img}}]};return{role:m.role,content:m.content}});
   const send=$('#chatSend');chatAbort=new AbortController();send.textContent='■';send.title='Arrêter';
-  let got='';
+  let got='',via='',note='';
+  const show=()=>{bubble.innerHTML='<div class="body">'+(got?md(got):'<div class="typing"><span></span><span></span><span></span></div>')+'</div>'+(via?`<div class="via">${esc(via)}${note?' · '+esc(note):''}</div>`:'')};
   try{
-    got=await streamChat([{role:'system',content:chatSys()},...hist],full=>{got=full;bubble.innerHTML='<div class="body">'+md(full)+'</div>';if(window.innerHeight+window.scrollY>document.body.scrollHeight-260)window.scrollTo(0,document.body.scrollHeight)},chatAbort.signal);
-    c.msgs.push({role:'assistant',content:got});saveChats();
+    const r=await smartChat([{role:'system',content:chatSys()},...hist],{signal:chatAbort.signal,
+      onRoute:rt=>{via=routeLabel(rt)+' · '+FREE_TXT[rt.st];show()},
+      onSwitch:(a,b,err)=>{note=a.p.name+' indisponible, bascule automatique (gratuit)';toast(a.p.name+' indisponible → '+b.p.name+' (gratuit)')},
+      onDelta:full=>{got=full;show();if(window.innerHeight+window.scrollY>document.body.scrollHeight-260)window.scrollTo(0,document.body.scrollHeight)}});
+    got=r.text;
+    c.msgs.push({role:'assistant',content:got,via:via+(note?' · '+note:'')+(r.usd?' · ≈ '+money(r.usd)+(r.estimated?' (estimé)':''):'')});saveChats();
     if($('#chatVoice').checked)speak(got);
   }catch(e){
-    if(e.name==='AbortError'&&got){c.msgs.push({role:'assistant',content:got+' …'});saveChats()}
-    else if(e.name!=='AbortError'){bubble.innerHTML='⚠️ '+esc(e.message);chatAbort=null;send.textContent='➤';send.title='Envoyer';return}
+    if(e.name==='AbortError'&&got){c.msgs.push({role:'assistant',content:got+' …',via});saveChats()}
+    else if(e.name!=='AbortError'){bubble.innerHTML='⚠️ '+esc(e.message)+(/fournisseur|Mode/.test(e.message)?' <button class="mini" data-go="providers" type="button">Mes fournisseurs IA</button>':'');chatAbort=null;send.textContent='➤';send.title='Envoyer';return}
   }
   chatAbort=null;send.textContent='➤';send.title='Envoyer';renderChat();
 }
@@ -966,7 +1009,7 @@ function chatToMarkdown(c){
 }
 function chatToText(c){return c.msgs.map(m=>(m.role==='user'?(userName()||'Moi'):'Djo AI')+' : '+(m.content||'')).join('\n\n')}
 function saveText(text,name,type){const b=new Blob([text],{type});downloadAny(b,name)}
-const fileSafe=s=>String(s||'conversation').replace(/[^\wÀ-ÿ\-]+/g,'_').slice(0,40);
+const fileSafe=s=>String(s||'conversation').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'document';
 $('#chatCopyAll').onclick=()=>{const c=curChat();if(!c.msgs.length)return toast('Conversation vide');copyText(chatToText(c))};
 $('#chatExport').onclick=async()=>{
   const c=curChat();
@@ -1011,13 +1054,4 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 // Protège la galerie contre l'effacement automatique du navigateur (si possible)
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(p=>log('Stockage persistant',p?'oui':'non'))}catch(e){}
 
-/* ================= DÉMARRAGE ================= */
-$('#appVer').textContent=APP_VERSION;
-renderKeys();
-renderImgOpts();
-renderVideoModels();renderVideoOpts();
-renderChat();
-restoreJobs();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeLive()});
-if(!KEYS.length)setTimeout(()=>toast('Bienvenue ! Ajoute ta clé Agnès dans ⚙️ Réglages'),600);
-log('Djo AI '+APP_VERSION+' prêt');
+/* ================= DÉMARRAGE : voir ui3.js (bootV3) ================= */

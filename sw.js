@@ -1,7 +1,7 @@
 /* Djo AI — service worker : permet l'installation et l'ouverture hors connexion.
-   Il ne met JAMAIS en cache les appels à l'API Agnès ni les fichiers générés. */
-const VERSION='djo-ai-v2.0.0';
-const SHELL=['./','index.html','styles.css','app.js','manifest.webmanifest','favicon.png','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
+   Il ne met JAMAIS en cache les appels aux fournisseurs IA ni les fichiers générés. */
+const VERSION='djo-ai-v3.0.0';
+const SHELL=['./','index.html','styles.css','providers.js','app.js','ui3.js','manifest.webmanifest','favicon.png','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));

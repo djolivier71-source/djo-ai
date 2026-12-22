@@ -1,0 +1,268 @@
+# Djo AI 3.0 — Guide de configuration des fournisseurs IA
+
+Informations vérifiées le **22/12/2026** dans la documentation officielle de chaque fournisseur. Les offres gratuites, les quotas et les prix changent souvent : en cas de doute, la page officielle fait foi. Djo AI n'invente aucun modèle, tarif ni quota. Quand une information n'a pas pu être confirmée, l'application affiche « Information non disponible » ou « Tarif non confirmé ».
+
+## Pour bien démarrer
+
+1. Ouvre **🔌 Mes fournisseurs IA** (bouton en haut à droite, ou tuile sur l'accueil).
+2. Commence avec **un ou deux fournisseurs**. Conseils pour débuter :
+   - **Discuter gratuitement :** Groq (sans carte bancaire), Google Gemini (niveau gratuit) ou OpenRouter (modèles « :free »).
+   - **Images et vidéos :** Agnès AI (offres gratuites temporaires).
+   - **Images, vidéos et voix payantes de qualité :** fal.ai ou MiniMax (à l'usage, prépayé).
+3. Touche la fiche du fournisseur, puis **« 🔑 Créer une clé (site officiel) »**. Colle la clé, réponds à la question **« Ton compte est-il gratuit ou payant ? »** si elle est posée, puis **Enregistrer**.
+4. Accepte le **test de connexion** : il vérifie la clé sans lancer de génération (liste des modèles).
+
+Chaque fournisseur a **sa propre clé**. Une clé n'est jamais envoyée à un autre fournisseur, et l'app refuse d'enregistrer la même clé pour deux fournisseurs.
+
+## Le sélecteur intelligent
+
+| Mode | Ce qu'il fait |
+|---|---|
+| 🟢 Gratuit uniquement *(par défaut)* | Utilise seulement les modèles dont la gratuité est confirmée. Tout le reste est bloqué, même en cas de panne. |
+| ✨ Automatique | Gratuit d'abord. Un modèle payant n'est utilisé qu'après ta confirmation, avec le tarif affiché. |
+| ⚡ Rapide / 🏆 Meilleure qualité | Même règle, mais trie par vitesse ou par qualité. |
+| 🏷️ Fournisseur choisi / 🎯 Modèle choisi | Tu imposes le fournisseur ou le modèle. |
+
+- **Ordre de priorité :** onglet « ↕️ Priorité ».
+- **Bascule automatique :** si un fournisseur est en panne (limite atteinte, clé refusée…), Djo AI peut passer seul à un autre fournisseur **gratuit** (réglage activable). Vers un fournisseur payant, il demande toujours.
+- **Un seul essai par fournisseur :** rien n'est renvoyé sans ton accord. Une création payante n'est jamais relancée automatiquement.
+- **Réponses :** chaque réponse affiche le fournisseur et le modèle réellement utilisés, la gratuité et le coût estimé.
+
+## Protection des dépenses
+
+- Les créations payantes (images, vidéos, voix) affichent toujours le **coût estimé avant l'envoi** et demandent confirmation. Si le prix est inconnu, c'est écrit.
+- Les vidéos et images asynchrones gardent leur **identifiant de tâche** et leur fournisseur. Elles reprennent après fermeture de l'app, sans nouvel envoi.
+- **Budget local indicatif :** Djo AI t'avertit au-delà d'un montant mensuel. C'est une estimation faite sur ton appareil : elle **ne bloque pas** la facturation chez le fournisseur. Pour une vraie limite, règle-la dans la console du fournisseur (OpenRouter et Groq, par exemple, proposent des limites de dépense).
+
+## Passerelle personnelle (NVIDIA, Cloudflare, Z.AI)
+
+Ces trois fournisseurs refusent les appels faits directement depuis un navigateur. C'est la règle « CORS », testée le 22/12/2026. Pour les utiliser, il faut une petite **passerelle** que **tu déploies toi-même**, avec le fichier `outils/passerelle-cloudflare-worker.js` (le mode d'emploi est en tête du fichier).
+
+- La passerelle n'accepte que ces fournisseurs, exige ton **jeton secret** et seulement ton application. Ce n'est pas un proxy public.
+- fal.ai fonctionne sans passerelle, mais fal.ai recommande de ne pas placer de clé dans une application web : la passerelle est conseillée.
+- Djo AI ne déploie rien et n'active aucun service payant à ta place.
+
+## Où sont stockées les clés ? (à lire)
+
+- Par défaut, les clés sont enregistrées **en clair** dans le stockage du navigateur (localStorage) de **cet appareil**. Ce n'est **pas un coffre-fort**.
+- Peuvent les lire :
+  - une autre page publiée à la même adresse (`djolivier71-source.github.io`) ;
+  - une extension de navigateur malveillante ;
+  - une personne qui utilise ton appareil.
+- **Option « 🔐 Verrouiller mes clés avec un code »** (Réglages) : les clés sont chiffrées (AES-GCM, clé dérivée de ton code avec PBKDF2-SHA256, 310 000 itérations) et déchiffrées en mémoire seulement, à chaque ouverture. Cela protège contre la lecture « au repos ». Cela ne protège pas d'un programme malveillant qui tourne pendant que l'app est déverrouillée.
+- **Conseils :**
+  - crée des clés dédiées à Djo AI ;
+  - mets des limites de dépense chez les fournisseurs payants ;
+  - supprime la clé chez le fournisseur si un appareil est perdu.
+- Les clés ne figurent jamais dans le code, le pack, les exports de réglages, les sauvegardes de conversations ni le journal technique.
+
+# Fiches des fournisseurs
+
+## Agnès AI
+
+- **Ce qu'il fait dans Djo AI :** Conversation, Lecture d'images, Images, Vidéo
+- **Créer la clé :** https://platform.agnes-ai.com
+- **Documentation officielle :** https://wiki.agnes-ai.com
+- **Champs à remplir :** une ou plusieurs clés Agnès (commencent par « sk- »)
+- **Appel depuis le navigateur :** autorisé (testé le 22/12/2026)
+- **Aide :** Fournisseur d'origine de Djo AI (chat, images, vidéos). Crée ta clé dans le tableau de bord développeur Agnès : elle commence par « sk- ». Tu peux en ajouter plusieurs.
+- **Limites gratuites connues :** Limites selon ta formule Agnès (nombre de vidéos par minute, etc.). Information non disponible via l'API.
+- **Tarifs :** Agnes 3.0 Flash et les images : gratuits temporairement. Vidéo 2.5 Flash : 0 $ (essai limité). Vidéo 2.5 : 0,025 à 0,055 $/s. Vidéo 3.0 : 0,08 $/s.
+
+| Modèle | Usage | Gratuité |
+|---|---|---|
+| `agnes-3.0-flash` | Conversation | Gratuit temporairement |
+| `agnes-3.0-pro` | Conversation | Payant |
+| `agnes-2.5-pro` | Conversation | Payant |
+
+## Groq
+
+- **Ce qu'il fait dans Djo AI :** Conversation, Lecture d'images, Transcription (audio → texte)
+- **Créer la clé :** https://console.groq.com/keys
+- **Documentation officielle :** https://console.groq.com/docs/models
+- **Champs à remplir :** Clé API Groq ; question « Ton compte est-il gratuit ou payant ? »
+- **Appel depuis le navigateur :** autorisé (testé le 22/12/2026)
+- **Aide :** Très rapide. Crée un compte sur console.groq.com, puis « API Keys » → « Create API Key ». Sans carte bancaire, ton compte reste en offre gratuite (Free tier).
+- **Limites gratuites connues :** Offre gratuite : limites basses par modèle (exemple de la doc : 10 requêtes/min et 100 requêtes/jour pour openai/gpt-oss-20b). Tes limites exactes : console.groq.com/settings/limits.
+- **Tarifs :** Compte gratuit : 0 $. Compte Developer (payant à l'usage), par million de jetons : gpt-oss-20b 0,17 $ entrée / 0,36 $ sortie ; gpt-oss-120b 0,33 $ / 0,71 $ ; Whisper turbo 0,04 $/heure.
+
+| Modèle | Usage | Gratuité |
+|---|---|---|
+| `openai/gpt-oss-20b` | Conversation | Selon ton compte (gratuit ou payant) |
+| `openai/gpt-oss-120b` | Conversation | Selon ton compte (gratuit ou payant) |
+| `qwen/qwen3.8-27b` | Conversation | Selon ton compte (gratuit ou payant) |
+| `whisper-large-v3-turbo` | Transcription (audio → texte) | Selon ton compte (gratuit ou payant) |
+
+## Google Gemini
+
+- **Ce qu'il fait dans Djo AI :** Conversation, Lecture d'images
+- **Créer la clé :** https://aistudio.google.com/apikey
+- **Documentation officielle :** https://ai.google.dev/gemini-api/docs/pricing
+- **Champs à remplir :** Clé API Gemini ; question « Ton compte est-il gratuit ou payant ? »
+- **Appel depuis le navigateur :** autorisé (testé le 22/12/2026)
+- **Aide :** Crée une clé dans Google AI Studio (« Get API key »). Le niveau gratuit s'applique tant que ton projet Google n'a pas de facturation activée.
+- **Limites gratuites connues :** Limites par projet (et non par clé), variables selon le modèle et le niveau. Consulte-les dans AI Studio → Rate limit. ⚠️ En niveau gratuit, Google peut utiliser tes échanges pour améliorer ses produits.
+- **Tarifs :** Niveau gratuit : 0 $ pour les modèles listés ici. Niveau payant (par million de jetons) : 3.6 Flash 0,75 $ / 3,75 $ jusqu'au 31/12/2026 puis 1,50 $ / 7,50 $ ; 3.5 Flash-Lite 0,30 $ / 2,50 $ ; 2.5 Flash-Lite 0,10 $ / 0,40 $. Génération d'images Gemini : payante uniquement (non intégrée).
+
+| Modèle | Usage | Gratuité |
+|---|---|---|
+| `gemini-3.6-flash` | Conversation | Selon ton compte (gratuit ou payant) |
+| `gemini-3.5-flash-lite` | Conversation | Selon ton compte (gratuit ou payant) |
+| `gemini-2.5-flash-lite` | Conversation | Selon ton compte (gratuit ou payant) |
+
+## OpenRouter
+
+- **Ce qu'il fait dans Djo AI :** Conversation, Lecture d'images
+- **Créer la clé :** https://openrouter.ai/settings/keys
+- **Documentation officielle :** https://openrouter.ai/docs/api/reference/limits
+- **Champs à remplir :** Clé API OpenRouter
+- **Appel depuis le navigateur :** autorisé (testé le 22/12/2026)
+- **Aide :** Un seul compte pour des centaines de modèles. Les modèles dont le nom finit par « :free » sont gratuits. L'app récupère la liste à jour des modèles gratuits.
+- **Limites gratuites connues :** Modèles « :free » : 20 requêtes/min, 50 requêtes/jour (1 000/jour si tu as acheté au moins 10 crédits). Un solde négatif peut bloquer aussi les modèles gratuits.
+- **Tarifs :** Modèles « :free » : 0 $. Les autres modèles sont payants (prix affiché par modèle sur openrouter.ai). Djo AI n'utilise que les modèles « :free ».
+
+| Modèle | Usage | Gratuité |
+|---|---|---|
+| `google/gemma-4-31b-it:free` | Conversation | Gratuit (confirmé) |
+| `z-ai/glm-5.3:free` | Conversation | Gratuit (confirmé) |
+| `nvidia/nemotron-3.5-lightning:free` | Conversation | Gratuit (confirmé) |
+
+## NVIDIA NIM
+
+- **Ce qu'il fait dans Djo AI :** Conversation
+- **Créer la clé :** https://build.nvidia.com
+- **Documentation officielle :** https://docs.api.nvidia.com/nim/reference/llm-apis
+- **Champs à remplir :** Clé API NVIDIA
+- **Appel depuis le navigateur :** refusé par le fournisseur (CORS) → **passerelle personnelle obligatoire**
+- **Aide :** Crée une clé sur build.nvidia.com (bouton « Get API Key » d'un modèle). ⚠️ L'API NVIDIA refuse les appels directs depuis une page web (CORS testé le 22/12/2026) : il faut ta passerelle personnelle (voir le guide).
+- **Limites gratuites connues :** Doc officielle : jusqu'à 40 requêtes/min et 10 000 requêtes/jour, variables selon le modèle et la charge.
+- **Tarifs :** Gratuité non confirmée par une page officielle lisible le 22/12/2026 : l'app la traite comme « tarif non confirmé » (bloquée en mode Gratuit uniquement).
+
+| Modèle | Usage | Gratuité |
+|---|---|---|
+| `deepseek-ai/deepseek-v4-flash` | Conversation | Tarif non confirmé |
+
+## Cloudflare Workers AI
+
+- **Ce qu'il fait dans Djo AI :** Conversation, Images
+- **Créer la clé :** https://dash.cloudflare.com/profile/api-tokens
+- **Documentation officielle :** https://developers.cloudflare.com/workers-ai/platform/pricing/
+- **Champs à remplir :** Account ID ; API Token (Workers AI) ; question « Ton compte est-il gratuit ou payant ? »
+- **Appel depuis le navigateur :** refusé par le fournisseur (CORS) → **passerelle personnelle obligatoire**
+- **Aide :** Il faut deux informations : ton Account ID (tableau de bord Cloudflare, à droite) et un API Token avec la permission « Workers AI ». ⚠️ L'API Cloudflare refuse les appels directs depuis une page web : il faut ta passerelle personnelle.
+- **Limites gratuites connues :** 10 000 « Neurons » gratuits par jour, sur les offres Workers Free et Workers Paid. Avec Workers Free, l'usage s'arrête au-delà (pas de facturation).
+- **Tarifs :** Au-delà de 10 000 Neurons/jour (offre Workers Paid uniquement) : 0,011 $ / 1 000 Neurons. Ex. gpt-oss-20b : 0,20 $ / 0,30 $ par million de jetons. FLUX.1 schnell ≈ 0,0006 $ par image 1024×1024 (4 étapes).
+
+| Modèle | Usage | Gratuité |
+|---|---|---|
+| `@cf/openai/gpt-oss-20b` | Conversation | Selon ton compte (gratuit ou payant) |
+| `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | Conversation | Selon ton compte (gratuit ou payant) |
+| `@cf/black-forest-labs/flux-1-schnell` | Images | Selon ton compte (gratuit ou payant) |
+
+## Z.AI (GLM)
+
+- **Ce qu'il fait dans Djo AI :** Conversation, Lecture d'images
+- **Créer la clé :** https://z.ai/manage-apikey/apikey-list
+- **Documentation officielle :** https://docs.z.ai/guides/overview/pricing
+- **Champs à remplir :** Type de clé (Clé API standard (paiement à l'usage ou forfaits) / Clé GLM Coding Plan) ; Clé API Z.AI
+- **Appel depuis le navigateur :** refusé par le fournisseur (CORS) → **passerelle personnelle obligatoire**
+- **Aide :** Depuis le 16/10/2026, les clés « standard » et « Coding Plan » sont séparées : le type de clé décide de la facturation. ⚠️ Le chat Z.AI refuse les appels directs depuis une page web (CORS testé) : passerelle personnelle nécessaire. Le test de connexion, lui, fonctionne directement.
+- **Limites gratuites connues :** Limites de débit selon le compte (page Rate Limits de Z.AI). Information non disponible via l'API.
+- **Tarifs :** GLM-4.7-Flash, GLM-4.5-Flash et GLM-4.6V-Flash : gratuits. Les autres modèles sont payants (ex. GLM-5.3-Flash 0,15 $ / 0,50 $ par million de jetons).
+
+| Modèle | Usage | Gratuité |
+|---|---|---|
+| `glm-4.7-flash` | Conversation | Gratuit (confirmé) |
+| `glm-4.6v-flash` | Conversation | Gratuit (confirmé) |
+| `glm-5.3-flash` | Conversation | Payant |
+
+## Hugging Face
+
+- **Ce qu'il fait dans Djo AI :** Conversation
+- **Créer la clé :** https://huggingface.co/settings/tokens/new?ownUserPermissions=inference.serverless.write&tokenType=fineGrained
+- **Documentation officielle :** https://huggingface.co/docs/inference-providers/pricing
+- **Champs à remplir :** Jeton Hugging Face (fine-grained)
+- **Appel depuis le navigateur :** autorisé (testé le 22/12/2026)
+- **Aide :** Crée un jeton « fine-grained » avec la permission « Make calls to Inference Providers » (le lien ci-dessous la pré-coche). Rien d'autre n'est nécessaire.
+- **Limites gratuites connues :** Information non disponible via l'API pour un compte personnel. Ton usage est visible dans les réglages Inference Providers.
+- **Tarifs :** Comptes gratuits : aucun crédit inclus, achat de crédits obligatoire. Comptes PRO : 2 $ de crédits par mois. Prix du fournisseur répercuté sans marge.
+
+| Modèle | Usage | Gratuité |
+|---|---|---|
+| `meta-llama/Llama-3.1-8B-Instruct` | Conversation | Payant |
+| `Qwen/Qwen3.8-27B` | Conversation | Payant |
+
+## Mistral AI
+
+- **Ce qu'il fait dans Djo AI :** Conversation, Lecture d'images
+- **Créer la clé :** https://admin.mistral.ai/organization/api-keys
+- **Documentation officielle :** https://docs.mistral.ai/inference/pricing
+- **Champs à remplir :** Clé API Mistral
+- **Appel depuis le navigateur :** autorisé (testé le 22/12/2026)
+- **Aide :** Crée ta clé dans la console Mistral. ⚠️ Le mode « Free » de Mistral n'inclut pas l'API : l'API est facturée (ou incluse dans un abonnement Pro/Team).
+- **Limites gratuites connues :** Limites par modèle (requêtes par seconde), visibles dans la console Mistral. Information non disponible via l'API.
+- **Tarifs :** Payant. Par million de jetons : Mistral Small 4 0,15 $ / 0,60 $ ; Mistral Large 4 0,70 $ / 2,10 $.
+
+| Modèle | Usage | Gratuité |
+|---|---|---|
+| `mistral-small-latest` | Conversation | Payant |
+| `mistral-large-latest` | Conversation | Payant |
+
+## Cerebras
+
+- **Ce qu'il fait dans Djo AI :** Conversation
+- **Créer la clé :** https://cloud.cerebras.ai
+- **Documentation officielle :** https://inference-docs.cerebras.ai/support/rate-limits
+- **Champs à remplir :** Clé API Cerebras
+- **Appel depuis le navigateur :** autorisé (testé le 22/12/2026)
+- **Aide :** Extrêmement rapide. ⚠️ Pas d'offre gratuite permanente : 5 $ de crédits d'essai (valables 30 jours, carte demandée), puis achat de crédits.
+- **Limites gratuites connues :** Limites par minute, heure et jour selon le niveau (Free Trial ou Pay as You Go), visibles dans la console.
+- **Tarifs :** Payant après les crédits d'essai. Tarifs par modèle sur le site Cerebras (non repris ici : page non lisible le 22/12/2026).
+
+| Modèle | Usage | Gratuité |
+|---|---|---|
+| `gpt-oss-120b` | Conversation | Payant |
+| `qwen-3.8-27b` | Conversation | Payant |
+
+## fal.ai
+
+- **Ce qu'il fait dans Djo AI :** Images, Vidéo, Voix (texte → audio)
+- **Créer la clé :** https://fal.ai/dashboard/keys
+- **Documentation officielle :** https://fal.ai/docs/model-apis/model-endpoints/queue
+- **Champs à remplir :** Clé API fal
+- **Appel depuis le navigateur :** autorisé (testé le 22/12/2026). fal.ai recommande de ne jamais mettre sa clé dans une application web : passerelle conseillée.
+- **Aide :** Images, vidéos et voix de nombreux modèles. ⚠️ fal recommande de ne jamais mettre une clé dans une application web : utilise une clé dédiée à Djo AI, avec un plafond de dépenses bas, ou ta passerelle personnelle.
+- **Limites gratuites connues :** Information non disponible via l'API.
+- **Tarifs :** Payant (crédits prépayés). FLUX.1 schnell : 0,003 $ par mégapixel. Kling 3 Pro : 0,112 $/s sans son. MiniMax Speech 02 HD : 0,10 $ / 1 000 caractères. Pas de frais en cas d'erreur serveur.
+
+| Modèle | Usage | Gratuité |
+|---|---|---|
+| `fal-ai/flux/schnell` | Images | Payant |
+| `fal-ai/minimax/speech-02-hd` | Voix (texte → audio) | Payant |
+
+## MiniMax
+
+- **Ce qu'il fait dans Djo AI :** Conversation, Images, Vidéo, Voix (texte → audio)
+- **Créer la clé :** https://platform.minimax.io/user-center/basic-information/interface-key
+- **Documentation officielle :** https://platform.minimax.io/docs/guides/pricing-paygo
+- **Champs à remplir :** Clé API MiniMax (paiement à l'usage)
+- **Appel depuis le navigateur :** autorisé (testé le 22/12/2026)
+- **Aide :** Images (H3-Image), vidéos (H3) et voix de synthèse, dont 6 voix françaises. ⚠️ La génération de musique MiniMax n'est plus ouverte aux nouveaux utilisateurs depuis le 20/08/2026 : elle n'est pas intégrée.
+- **Limites gratuites connues :** Limites de débit par modèle (page Rate Limits). Information non disponible via l'API.
+- **Tarifs :** Payant. Image H3 1K ≈ 0,022 $. Vidéo H3-Lite 768P 0,04 $/s, H3-Highspeed 768P 0,06 $/s, H3 768P 0,08 $/s. Voix speech-2.8-turbo 60 $ / million de caractères.
+
+| Modèle | Usage | Gratuité |
+|---|---|---|
+| `MiniMax-M3.1-Flash` | Conversation | Payant |
+| `MiniMax-H3-Image` | Images | Payant |
+| `speech-2.8-turbo` | Voix (texte → audio) | Payant |
+| `speech-2.8-hd` | Voix (texte → audio) | Payant |
+
+## Voix françaises MiniMax intégrées
+
+- Présentatrice (`French_FemaleAnchor`)
+- Narrateur (`French_MaleNarrator`)
+- Présentatrice patiente (`French_Female_News Anchor`)
+- Homme posé (`French_Male_Speech_New`)
+- Homme décontracté (`French_CasualMan`)
+- Héroïne de film (`French_MovieLeadFemale`)

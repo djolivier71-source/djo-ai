@@ -4,4 +4,4 @@ DJO AI - MAC (macOS)
 2. Va sur : https://djolivier71-source.github.io/djo-ai-test/
 3. Safari : menu Fichier -> "Ajouter au Dock".
    Chrome : icône d'installation dans la barre d'adresse.
-4. Réglages ⚙️ -> colle TA clé Agnès -> Ajouter -> Tester la connexion.
+4. Assistant de démarrage (ou 🔌 Mes fournisseurs IA, en haut à droite) -> choisis un fournisseur -> « Créer une clé » -> colle TA clé -> Enregistrer -> Tester la connexion.

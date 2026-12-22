@@ -5,6 +5,6 @@ DJO AI - IPHONE ET IPAD
    (ou scanne le QR code avec l'appareil photo)
 3. Bouton Partager (carré avec une flèche) -> "Sur l'écran d'accueil" -> Ajouter.
 4. Ouvre Djo AI depuis l'écran d'accueil.
-5. Réglages ⚙️ -> colle TA clé Agnès -> Ajouter -> Tester la connexion.
+5. Assistant de démarrage (ou 🔌 Mes fournisseurs IA, en haut à droite) -> choisis un fournisseur -> « Créer une clé » -> colle TA clé -> Enregistrer -> Tester la connexion.
 
 Remarque : sur iPhone/iPad, chaque application installée a ses propres données.

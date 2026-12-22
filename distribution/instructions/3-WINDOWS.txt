@@ -5,6 +5,6 @@ DJO AI - WINDOWS
 3. Clique sur l'icône d'installation à droite de la barre d'adresse
    (ou menu ... -> Applications -> Installer Djo AI).
 4. Djo AI s'ouvre dans sa fenêtre et apparaît dans le menu Démarrer.
-5. Réglages ⚙️ -> colle TA clé Agnès -> Ajouter -> Tester la connexion.
+5. Assistant de démarrage (ou 🔌 Mes fournisseurs IA, en haut à droite) -> choisis un fournisseur -> « Créer une clé » -> colle TA clé -> Enregistrer -> Tester la connexion.
 
 Astuce : ouvre GUIDE-FAMILLE.html (double-clic) pour le guide illustré.
