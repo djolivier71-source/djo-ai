@@ -1,0 +1,10 @@
+ORIA PRO et ORIA EASY - CHROMEBOOK
+
+1. Ouvre Chrome.
+2. ORIA PRO : https://djolivier71-source.github.io/djo-ai-test/
+   ORIA EASY : https://djolivier71-source.github.io/djo-ai-test/easy/
+3. Clique sur l'icône d'installation dans la barre d'adresse (ou menu ⋮ -> Diffuser, enregistrer et partager -> Installer la page en tant qu'application).
+4. ORIA apparaît dans le lanceur d'applications.
+5. Premier lancement : suis l'assistant. Utilise TON propre compte et TON propre code d'accès.
+
+Astuce : ouvre guide/easy.html pour le guide illustré.

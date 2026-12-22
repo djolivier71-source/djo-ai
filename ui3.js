@@ -1,35 +1,49 @@
-/* Djo AI 3.0 Color Edition : accueil, fournisseurs, tableau de bord, voix, documents, thèmes, démarrage. */
+/* ORIA 3.0 (commun PRO et EASY) : accueil, fournisseurs, tableau de bord, voix, thèmes, sécurité, démarrage. */
 'use strict';
 
 /* ================= MODULES ET ACCUEIL ================= */
 const MODULES=[
-  {id:'chat',view:'chat',ic:'💬',fr:'Chat IA',en:'AI Chat',d:'Discuter, poser des questions',c:'chat'},
-  {id:'image',view:'image',ic:'🎨',fr:'Images',en:'Images',d:'Créer des images',c:'image'},
-  {id:'video',view:'video',ic:'🎬',fr:'Vidéo',en:'Video',d:'Texte ou image → vidéo',c:'video'},
-  {id:'music',view:'music',ic:'🎵',fr:'Musique',en:'Music',d:'Composer un morceau',c:'music'},
-  {id:'retouch',view:'image',ic:'🪄',fr:'Retouche photo',en:'Photo edit',d:'Transformer une photo',c:'retouch'},
-  {id:'voice',view:'voice',ic:'🎙️',fr:'Voix et audio',en:'Voice & audio',d:'Lire un texte, transcrire',c:'voice'},
-  {id:'docs',view:'docs',ic:'📄',fr:'Documents',en:'Documents',d:'Résumer, traduire, corriger',c:'docs'},
-  {id:'gallery',view:'gallery',ic:'🗂️',fr:'Galerie',en:'Gallery',d:'Toutes tes créations',c:'gallery'},
-  {id:'providers',view:'providers',ic:'🔌',fr:'Mes fournisseurs IA',en:'My AI providers',d:'Clés, modèles, coûts',c:'tools'},
-  {id:'settings',view:'settings',ic:'⚙️',fr:'Réglages',en:'Settings',d:'Thème, sécurité, stockage',c:'tools'}
+  {id:'chat',view:'chat',ic:'chat',fr:'Chat IA',en:'AI Chat',d:'Discuter, poser des questions',c:'chat'},
+  {id:'image',view:'image',ic:'image',fr:'Images',en:'Images',d:'Créer des images',c:'image'},
+  {id:'video',view:'video',ic:'video',fr:'Vidéo',en:'Video',d:'Texte ou image → vidéo',c:'video'},
+  {id:'music',view:'music',ic:'music',fr:'Musique',en:'Music',d:'Composer un morceau',c:'music'},
+  {id:'retouch',view:'image',ic:'wand',fr:'Retouche photo',en:'Photo edit',d:'Transformer une photo',c:'retouch'},
+  {id:'voice',view:'voice',ic:'mic',fr:'Voix et audio',en:'Voice & audio',d:'Lire un texte, transcrire',c:'voice'},
+  {id:'docs',view:'docs',ic:'doc',fr:'Documents',en:'Documents',d:'Résumer, traduire, corriger',c:'docs'},
+  {id:'gallery',view:'gallery',ic:'gallery',fr:'Galerie',en:'Gallery',d:'Toutes tes créations',c:'gallery'},
+  {id:'providers',view:'providers',ic:'plug',fr:'Mes fournisseurs IA',en:'My AI providers',d:'Clés, modèles, coûts',c:'tools'},
+  {id:'settings',view:'settings',ic:'settings',fr:'Réglages',en:'Settings',d:'Thème, sécurité, stockage',c:'tools'}
 ];
 const lang=()=>store.get('lang','fr');
 const modLabel=m=>lang()==='en'?m.en:m.fr;
 let homeEditing=false;
 function homeFavs(){const f=store.get('homeFavs',null);return Array.isArray(f)?f.filter(id=>MODULES.find(m=>m.id===id)):['chat','image','video','music']}
-function tile(m,fav){return `<button type="button" class="tile c-${m.c}" data-mod="${m.id}"><span class="ti">${m.ic}</span><b>${esc(modLabel(m))}</b><small>${esc(m.d)}</small>${homeEditing?`<span class="star" aria-label="Favori">${fav?'★':'☆'}</span>`:''}</button>`}
+function tile(m,fav){return `<button type="button" class="tile c-${m.c}" data-mod="${m.id}"><span class="ti">${ic(m.ic)}</span><b>${esc(modLabel(m))}</b><small>${esc(m.d)}</small>${homeEditing?`<span class="star${fav?' on':''}" aria-label="${fav?'Favori':'Ajouter aux favoris'}">${ic('star')}</span>`:''}</button>`}
+// Fournisseurs réellement opérationnels : configurés, joignables (passerelle si besoin) et dont le dernier test n'a pas échoué.
+function opProviders(){const T=store.get('provTest',{});return PROVIDERS.filter(p=>usable(p.id)&&!(T[p.id]&&T[p.id].ok===false))}
 function renderHome(){
   const n=userName();const h=new Date().getHours();
-  $('#homeHello').textContent=(lang()==='en'?(h<18?'Hello':'Good evening'):(h<18?'Bonjour':'Bonsoir'))+(n?' '+n:'')+' 👋';
+  $('#homeHello').textContent=(lang()==='en'?(h<18?'Hello':'Good evening'):(h<18?'Bonjour':'Bonsoir'))+(n?' '+n:'');
   const favs=homeFavs();
   $('#homeFav').innerHTML=favs.map(id=>tile(MODULES.find(m=>m.id===id),true)).join('')||'<p class="hint">Aucun favori : appuie sur « Personnaliser ».</p>';
   $('#homeAll').innerHTML=MODULES.filter(m=>homeEditing||!favs.includes(m.id)).map(m=>tile(m,favs.includes(m.id))).join('');
-  $('#homeEdit').textContent=homeEditing?'✓ Terminé':(lang()==='en'?'✏️ Customize':'✏️ Personnaliser');
-  const np=PROVIDERS.filter(p=>hasCreds(p.id));const R=routeCfg();
+  $('#homeEdit').innerHTML=homeEditing?ic('check')+' Terminé':ic('edit')+' '+(lang()==='en'?'Customize':'Personnaliser');
+  const cfg=PROVIDERS.filter(p=>hasCreds(p.id)),op=opProviders();const R=routeCfg();
   const live=JOBS.filter(j=>['submitting','queued','processing','downloading'].includes(j.status)).length;
-  $('#homeStatus').innerHTML=`<span class="pill ${np.length?'ok':'warn'}" data-go="providers">🔌 ${np.length?np.length+' fournisseur'+(np.length>1?'s':''):'Aucun fournisseur'}</span><span class="pill" data-go="providers">${esc((ROUTE_MODES.find(x=>x[0]===R.mode)||[])[1]||'')}</span>${live?`<span class="pill busy" data-go="video">🎬 ${live} vidéo(s) en cours</span>`:''}${!navigator.onLine?'<span class="pill warn">📴 Hors ligne : les fonctions IA ont besoin d\'Internet</span>':''}${Vault.locked()?'<span class="pill warn" id="homeUnlock">🔒 Clés verrouillées</span>':''}`;
+  const provTxt=Vault.locked()?'Clés verrouillées':cfg.length?op.length+' opérationnel'+(op.length>1?'s':'')+(cfg.length>op.length?' sur '+cfg.length:''):'Aucun fournisseur';
+  $('#homeStatus').innerHTML=`<span class="pill ${op.length?'ok':'warn'}" data-go="providers">${ic('plug')} ${esc(provTxt)}</span><span class="pill" data-go="providers">${esc((ROUTE_MODES.find(x=>x[0]===R.mode)||[])[1]||'')}</span>${live?`<span class="pill busy" data-go="video">${ic('video')} ${live} vidéo(s) en cours</span>`:''}${!navigator.onLine?`<span class="pill warn">${ic('offline')} Hors ligne : les fonctions IA ont besoin d'Internet</span>`:''}${Vault.locked()?`<span class="pill warn" id="homeUnlock">${ic('lock')} Déverrouiller</span>`:''}`;
   const u=$('#homeUnlock');if(u)u.onclick=()=>unlockFlow();
+  renderRecent();
+}
+// Dernières créations sur l'accueil (6 maximum)
+async function renderRecent(){
+  const box=$('#homeRecent');if(!box)return;
+  let items=[];try{items=(await dbAll()).sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,6)}catch(e){}
+  $('#homeRecentHead').hidden=!items.length;
+  box.querySelectorAll('img,video').forEach(x=>{if(x.src&&x.src.startsWith('blob:'))URL.revokeObjectURL(x.src)});
+  box.innerHTML=items.map(it=>{const src=['image','video'].includes(it.type)?itemSrc(it):'';const icn={image:'image',video:'video',music:'music',audio:'mic',doc:'doc'}[it.type]||'gallery';
+    return `<button type="button" class="rc" data-rid="${esc(it.id)}" title="${esc(it.title||it.prompt||'')}">${it.type==='image'&&src?`<img src="${safeUrl(src)}" alt="" loading="lazy">`:it.type==='video'&&src?`<video src="${safeUrl(src)}" muted playsinline preload="metadata"></video>`:`<span class="rci c-${it.type==='doc'?'docs':it.type==='audio'?'voice':'music'}">${ic(icn)}</span>`}<small>${esc((it.title||it.prompt||'').slice(0,28))}</small></button>`}).join('');
+  box.onclick=async e=>{const b=e.target.closest('[data-rid]');if(!b)return;const it=await dbGet(b.dataset.rid);if(it)openItem(it,itemSrc(it))};
 }
 $('#homeEdit').onclick=()=>{homeEditing=!homeEditing;renderHome()};
 function openModule(id){
@@ -54,13 +68,15 @@ function provStatus(pid){
 }
 function freeSummary(p){
   const all=Object.values(p.models).flat();const st=all.map(m=>effFree(p.id,m));
-  if(st.some(s=>s==='free'))return ['free','Modèles gratuits disponibles'];
+  if(st.some(s=>s==='free'))return ['free','Gratuit sous quota disponible'];
   if(st.some(s=>s==='trial'))return ['trial','Gratuit temporairement'];
-  if(all.some(m=>m.free==='tier')&&!pcfg(p.id).plan)return ['unknown','Indique si ton compte est gratuit'];
+  if(all.some(m=>m.free==='tier')&&!pcfg(p.id).plan)return ['unknown','Indique ton type de compte'];
+  if(st.some(s=>s==='account'))return ['account','Gratuit selon ton compte (non garanti)'];
+  if(st.some(s=>s==='credit'))return ['credit','Crédit d\'essai, puis payant'];
   if(st.every(s=>s==='paid'))return ['paid','Payant'];
   return ['unknown','Tarif non confirmé'];
 }
-const CAP_TXT={chat:'💬 Chat',vision:'👁️ Vision',image:'🎨 Images',video:'🎬 Vidéo',tts:'🔊 Voix',stt:'📝 Transcription'};
+const CAP_TXT={chat:'Chat',vision:'Vision',image:'Images',video:'Vidéo',tts:'Voix',stt:'Transcription'};
 function fieldHtml(p,f,c,locked){
   const v=c[f.k]||'';
   if(f.type==='select')return `<label class="l">${esc(f.label)}</label><select data-f="${f.k}" ${locked?'disabled':''}>${f.options.map(o=>`<option value="${esc(o[0])}" ${v===o[0]?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
@@ -81,14 +97,14 @@ function provCard(p){
       ${p.plan?`<fieldset class="plan" ${locked?'disabled':''}><legend>${esc(PLAN_Q.q)}</legend>${PLAN_Q.o.map(o=>`<label class="radio"><input type="radio" name="plan-${p.id}" value="${o[0]}" ${c.plan===o[0]?'checked':''}> ${esc(o[1])}</label>`).join('')}<p class="hint">Obligatoire : sans réponse, l'app considère le tarif comme non confirmé et ne l'utilise pas en mode « Gratuit uniquement ».</p></fieldset>`:''}
       ${p.cors==='gateway'||p.id==='fal'?`<details ${p.cors==='gateway'?'open':''} class="gwbox"><summary>🛡️ Passerelle personnelle ${p.cors==='gateway'?'(obligatoire pour ce fournisseur)':'(facultative, recommandée par fal.ai)'}</summary>
         <p class="hint">Petite fonction que TU déploies (modèle fourni dans le pack : « passerelle-cloudflare-worker.js »). Elle relaie uniquement vers ce fournisseur, refuse les autres sites et exige ton jeton de passerelle : ce n'est pas un proxy public.</p>
-        ${fieldHtml(p,{k:'gw',label:'Adresse de ta passerelle',ph:'https://djo-passerelle.ton-compte.workers.dev'},c,locked)}
+        ${fieldHtml(p,{k:'gw',label:'Adresse de ta passerelle',ph:'https://oria-passerelle.ton-compte.workers.dev'},c,locked)}
         ${fieldHtml(p,{k:'gwtok',label:'Jeton de ta passerelle',ph:'Jeton secret choisi au déploiement',secret:true},c,locked)}
         ${p.id==='fal'?`<label class="radio"><input type="checkbox" data-f="useGw" ${c.useGw?'checked':''} ${locked?'disabled':''}> Passer par ma passerelle pour fal.ai</label>`:''}
       </details>`:''}
       </div>
-      <div class="acts">${locked?`<button class="mini" data-pa="edit" type="button">✏️ Modifier</button>`:`<button class="btn sm" data-pa="save" type="button">💾 Enregistrer</button>`}
+      <div class="acts">${locked?`<button class="mini" data-pa="edit" type="button">${ic('edit')} Modifier</button>`:`<button class="btn sm" data-pa="save" type="button">${ic('save')} Enregistrer</button>`}
         <button class="mini" data-pa="test" type="button" ${cfg?'':'disabled'}>🔌 Tester la connexion</button>
-        ${cfg?`<button class="mini" data-pa="del" type="button" style="color:var(--err)">🗑️ Supprimer</button>`:''}</div>`}
+        ${cfg?`<button class="mini" data-pa="del" type="button" style="color:var(--err)">${ic('trash')} Supprimer</button>`:''}</div>`}
       <div class="links"><a href="${esc(p.keyUrl)}" target="_blank" rel="noopener">🔑 Créer une clé (site officiel)</a> · <a href="${esc(p.docUrl)}" target="_blank" rel="noopener">📘 Documentation officielle</a></div>
       ${t?`<p class="hint ${t.ok===false?'err':''}">Dernier test : ${esc(t.msg)} (${fmtDate(t.t)})</p>`:''}
       <div class="pinfo"><b>Modèles intégrés</b><ul class="mods">${models}</ul>${live}
@@ -108,13 +124,16 @@ function renderRouteBox(){
   $('#routeExtra').innerHTML=ex;
   const rp=$('#routeProv');if(rp){if(!R.provider&&rp.value)setRoute({provider:rp.value});rp.onchange=e=>setRoute({provider:e.target.value})}
   const rm=$('#routeModel');if(rm){if(!R.model&&rm.value)setRoute({model:rm.value});rm.onchange=e=>setRoute({model:e.target.value})}
-  $('#autoFree').checked=R.autoFreeFallback;
+  $('#autoFree').checked=R.autoFreeFallback;$('#acceptAcct').checked=R.acceptAccount;
   const H={free:'Seuls les modèles dont la gratuité est confirmée sont utilisés. Tout le reste est bloqué.',auto:'Les modèles gratuits d\'abord. Un modèle payant n\'est utilisé qu\'après ta confirmation.',fast:'Les modèles les plus rapides d\'abord (gratuits en priorité). Confirmation avant tout modèle payant.',quality:'Les modèles les plus performants d\'abord (gratuits en priorité). Confirmation avant tout modèle payant.',provider:'Uniquement le fournisseur choisi.',model:'Uniquement le modèle choisi.'};
   const c=candidates('chat')[0];
   $('#routeHint').innerHTML=esc(H[R.mode])+'<br>'+(c?'➡️ Utilisé maintenant : <b>'+esc(routeLabel(c))+'</b> ('+esc(FREE_TXT[c.st])+')':'⚠️ Aucun modèle de conversation disponible avec ce réglage.');
 }
 $('#autoFree').onchange=e=>setRoute({autoFreeFallback:e.target.checked});
-function renderBudget(){const b=Number(store.get('budget',0))||0;$('#budgetIn').value=b||'';$('#budgetInfo').textContent=`Estimé ce mois-ci par Djo AI : ${money(monthSpend())}${b?' sur '+money(b):''}. ⚠️ Indicatif : calculé sur cet appareil à partir des tarifs publics, il ne bloque pas la facturation du fournisseur.`}
+$('#acceptAcct').onchange=async e=>{
+  if(e.target.checked){const ok=await confirmBox('Offres gratuites liées au compte',`<p>Groq, Google Gemini et Cloudflare sont gratuits <b>seulement</b> si ton compte n'a aucun moyen de paiement enregistré (ou reste dans l'offre gratuite).</p><p>ORIA <b>ne peut pas le vérifier</b>. Si une carte, des crédits ou un abonnement sont enregistrés, ces usages peuvent être facturés.</p>`,{yes:'J\'ai compris, activer'});if(!ok){e.target.checked=false;return}}
+  setRoute({acceptAccount:e.target.checked});renderRouteBox();renderImgOpts();renderVoice();if($('#v-home').classList.contains('on'))renderHome()};
+function renderBudget(){const b=Number(store.get('budget',0))||0;$('#budgetIn').value=b||'';$('#budgetInfo').textContent=`Estimé ce mois-ci par ORIA : ${money(monthSpend())}${b?' sur '+money(b):''}. ⚠️ Indicatif : calculé sur cet appareil à partir des tarifs publics, il ne bloque pas la facturation du fournisseur.`}
 $('#budgetSave').onclick=()=>{const v=Math.max(0,Number($('#budgetIn').value)||0);store.set('budget',v);renderBudget();toast(v?'Budget indicatif : '+money(v)+' / mois':'Budget désactivé')};
 function renderProviders(){
   $('.pv')&&document.querySelectorAll('.pv').forEach(e=>e.textContent=PROV_VERIFIED);
@@ -151,7 +170,7 @@ $('#provList').addEventListener('click',async e=>{
     const dup=Object.entries(PCFG).find(([id,x])=>id!==pid&&x&&x.key===c.key);if(dup)return toast('Cette clé est déjà enregistrée pour '+PROV[dup[0]].name+' : chaque fournisseur a sa propre clé.',1);
     c.saved=Date.now();PCFG[pid]=c;await saveProvCfg();provEdit.delete(pid);
     toast(p.name+' enregistré ✓');renderProviders();renderAllAfterKeys();
-    if(p.test.path!=='none'&&reachable(pid)&&await confirmBox('Tester la connexion ?','<p>Le test vérifie ta clé sans lancer de génération (liste des modèles).</p>',{yes:'Tester maintenant',no:'Plus tard'}))doTest(pid);
+    if(p.test.path!=='none'&&reachable(pid)&&await confirmBox('Tester la connexion ?',p.test.path==='chat'?'<p>Ce fournisseur n\'a pas de test sans génération : le test envoie un message très court (« OK ») au modèle gratuit '+esc(p.models.chat[0].label)+'.</p>':'<p>Le test vérifie ta clé sans lancer de génération (liste des modèles ou état de la clé).</p>',{yes:'Tester maintenant',no:'Plus tard'}))doTest(pid);
     return;
   }
   if(a==='test'){doTest(pid);return}
@@ -183,7 +202,7 @@ function renderDash(){
       <span>Quota restant</span><b>${esc(qs)}</b><span>Coûts connus</span><b class="small">${esc(p.pricing)}</b></div></div>`}).join('');
   const gl=store.get('genlog',[]).slice(0,25);
   $('#provDash').innerHTML=`<div class="card"><div class="dsum"><div><b>${PROVIDERS.filter(p=>hasCreds(p.id)).length}</b><small>configurés</small></div><div><b>${PROVIDERS.filter(p=>!hasCreds(p.id)).length}</b><small>non configurés</small></div><div><b>${money(monthSpend())}</b><small>estimé ce mois</small></div></div>
-    <p class="hint">Les consommations sont des <b>estimations</b> de Djo AI (tarifs publics × usage mesuré sur cet appareil). Les quotas ne s'affichent que si le fournisseur les communique réellement (OpenRouter, en-têtes Groq) ; sinon « Information non disponible ».</p></div>
+    <p class="hint">Les consommations sont des <b>estimations</b> d'ORIA (tarifs publics × usage mesuré sur cet appareil). Les quotas ne s'affichent que si le fournisseur les communique réellement (OpenRouter, en-têtes Groq) ; sinon « Information non disponible ».</p></div>
     ${rows}
     <div class="card"><label class="l">Historique des générations (images, vidéos, voix)</label>${gl.length?`<div class="glog">${gl.map(g=>`<div><span>${fmtDate(g.t)}</span><b>${esc(g.kind)}</b><span>${esc((PROV[g.prov]||{}).name||g.prov)} · ${esc(g.model||'')}</span><span>${esc(g.status||'')}${g.usd?' · ≈ '+money(g.usd):''}${g.ids&&g.ids.length?' · id '+esc(String(g.ids[0]).slice(0,18)):''}${g.err?' · '+esc(g.err):''}</span></div>`).join('')}</div>`:'<p class="hint">Aucune génération pour l\'instant.</p>'}</div>`;
 }
@@ -197,20 +216,20 @@ function renderAllAfterKeys(){renderKeys();renderImgOpts();renderVideoModels();r
 /* ================= ASSISTANT DE PREMIÈRE CONFIGURATION ================= */
 async function wizard(){
   const n=userName();
-  const ok=await sheet({title:'Bienvenue dans Djo AI 3.0 👋',yes:'Commencer',no:'Plus tard',html:`<p>Djo AI fonctionne avec <b>tes propres clés</b> de fournisseurs IA. L'app est livrée sans aucune clé : chaque personne configure les siennes, sur son appareil.</p>
+  const ok=await sheet({title:'Bienvenue dans '+BRAND+' 3.0',yes:'Commencer',no:'Plus tard',html:`<p>ORIA fonctionne avec <b>tes propres clés</b> de fournisseurs IA. L'app est livrée sans aucune clé : chaque personne configure les siennes, sur son appareil.</p>
     <label class="l" for="wzName">Ton prénom (facultatif)</label><input type="text" id="wzName" value="${esc(n)}" maxlength="30" placeholder="Ex : Paul">
     <p class="hint">🟢 Par défaut, l'app est en mode <b>« Gratuit uniquement »</b> : rien de payant ne peut partir sans que tu changes ce réglage.</p>`});
   if(!ok){store.set('wizardDone',true);return}
   const nm=($('#wzName')||{}).value;if(nm!=null){store.set('userName',nm.trim());$('#userName').value=nm.trim()}
   const pick=await sheet({title:'Que veux-tu faire en premier ?',yes:'Continuer',no:'Fermer',html:`<div class="mlist">
-    <label class="radio big"><input type="radio" name="wz" value="groq" checked> 💬 <b>Discuter gratuitement</b> — Groq (très rapide, sans carte bancaire)</label>
-    <label class="radio big"><input type="radio" name="wz" value="gemini"> 💬 <b>Discuter avec Google</b> — Gemini (niveau gratuit)</label>
-    <label class="radio big"><input type="radio" name="wz" value="openrouter"> 💬 <b>Plein de modèles gratuits</b> — OpenRouter (modèles « :free »)</label>
+    <label class="radio big"><input type="radio" name="wz" value="openrouter" checked> 💬 <b>Discuter gratuitement</b> — OpenRouter (modèles « :free » à 0 $, vérifiés par l'API)</label>
+    <label class="radio big"><input type="radio" name="wz" value="groq"> 💬 <b>Très rapide</b> — Groq (gratuit si aucun moyen de paiement : non vérifiable par l'app)</label>
+    <label class="radio big"><input type="radio" name="wz" value="gemini"> 💬 <b>Google</b> — Gemini (niveau gratuit selon ton projet : non vérifiable par l'app)</label>
     <label class="radio big"><input type="radio" name="wz" value="agnes"> 🎨🎬 <b>Images et vidéos</b> — Agnès AI (offres gratuites temporaires)</label></div>
     <p class="hint">Tu pourras ajouter d'autres fournisseurs plus tard, un par un.</p>`});
   store.set('wizardDone',true);
   if(!pick)return renderHome();
-  const v=(document.querySelector('input[name="wz"]:checked')||{}).value||'groq';
+  const v=(document.querySelector('input[name="wz"]:checked')||{}).value||'openrouter';
   provOpen=v;store.set('provOpen',v);provTab='list';go('providers');
   setTimeout(()=>{const c=$(`.pcard[data-pid="${v}"]`);if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},80);
   toast('Suis l\'aide : « Créer une clé », colle-la, puis « Enregistrer ».');
@@ -257,8 +276,8 @@ $('#ttsGo').onclick=async()=>{
     const out=e.pid==='minimax'?await ttsMiniMax(text,e.model,$('#ttsVoice').value):await ttsFal(text,$('#ttsVoice').value);
     track(e.pid,e.model,{usd:cost,kind:'tts'});genLog({kind:'voix',prov:e.pid,model:e.model,usd:cost,status:'ok'});
     const it=await save('audio',out,text.slice(0,200),{prov:e.pid,model:e.model});
-    const src=itemSrc(it);$('#ttsOut').innerHTML=`<div class="res"><audio src="${safeUrl(src)}" controls style="width:100%"></audio><div class="via">${esc(e.label)}</div><div class="acts"><button class="mini" data-a="dl" type="button">⬇️ Télécharger</button><button class="mini" data-a="share" type="button">📤 Partager</button></div></div>`;
-    $('#ttsOut').onclick=ev=>{const x=ev.target.closest('button');if(!x)return;const nm='djo-ai-voix-'+it.id+extOf(it);if(x.dataset.a==='dl')downloadAny(it.blob||src,nm);else shareAny(it.blob||src,nm,'audio/mpeg')};
+    const src=itemSrc(it);$('#ttsOut').innerHTML=`<div class="res"><audio src="${safeUrl(src)}" controls style="width:100%"></audio><div class="via">${esc(e.label)}</div><div class="acts"><button class="mini" data-a="dl" type="button">${ic('download')} Télécharger</button><button class="mini" data-a="share" type="button">${ic('share')} Partager</button></div></div>`;
+    $('#ttsOut').onclick=ev=>{const x=ev.target.closest('button');if(!x)return;const nm='oria-voix-'+it.id+extOf(it);if(x.dataset.a==='dl')downloadAny(it.blob||src,nm);else shareAny(it.blob||src,nm,'audio/mpeg')};
     toast('Audio créé et gardé dans la Galerie 🎙️');
   }catch(err){track(e.pid,e.model,{ok:false,err:err.message,kind:'tts'});genLog({kind:'voix',prov:e.pid,model:e.model,status:'échec',err:String(redact(err.message)).slice(0,120)});toast(err.message,1)}
   finally{ttsBusy=false;b.disabled=false;b.innerHTML=old}
@@ -273,35 +292,8 @@ $('#sttGo').onclick=e=>busy(e.currentTarget,'Transcription…',async()=>{
   if(st==='free'&&sttFile.size>25*1048576)throw new Error('Fichier trop lourd : 25 Mo maximum en offre gratuite Groq');
   if(!isFreeNow(st)&&!await confirmBox('Transcription payante',`<p>Groq Whisper Turbo : 0,04 $ par heure d'audio (compte payant).</p>`,{yes:'Transcrire'}))return;
   const t=await sttGroq(sttFile);track('groq','whisper-large-v3-turbo',{kind:'stt'});
-  $('#sttOut').innerHTML=`<div class="card"><div class="docview">${esc(t)||'<i>(aucun texte détecté)</i>'}</div><div class="via">Groq · whisper-large-v3-turbo</div><div class="acts"><button class="mini" data-a="copy" type="button">📋 Copier</button><button class="mini" data-a="doc" type="button">📄 Envoyer vers Documents</button></div></div>`;
+  $('#sttOut').innerHTML=`<div class="card"><div class="docview">${esc(t)||'<i>(aucun texte détecté)</i>'}</div><div class="via">Groq · whisper-large-v3-turbo</div><div class="acts"><button class="mini" data-a="copy" type="button">${ic('copy')} Copier</button><button class="mini" data-a="doc" type="button">📄 Envoyer vers Documents</button></div></div>`;
   $('#sttOut').onclick=ev=>{const x=ev.target.closest('button');if(!x)return;if(x.dataset.a==='copy')copyText(t);else{$('#docArea').value=t;go('docs')}};
-});
-
-/* ================= DOCUMENTS ================= */
-const DOC_ACTS=[['sum','📝 Résumer'],['keys','📌 Points clés'],['tr','🌍 Traduire'],['fix','✅ Corriger'],['qa','❓ Poser une question'],['simple','🧒 Expliquer simplement']];
-let docAct='sum',docName='';
-chips($('#docAct'),DOC_ACTS,'sum',v=>{docAct=v||'sum';updDocQ()});
-function updDocQ(){const q=$('#docQ');q.hidden=!['tr','qa'].includes(docAct);q.placeholder=docAct==='tr'?'Langue cible (ex : anglais)':'Ta question sur le document'}
-updDocQ();
-$('#docIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>5*1048576)return toast('Fichier trop lourd (5 Mo maximum)',1);
-  if(/pdf|word|officedocument/i.test(f.type))return toast('PDF et Word ne sont pas lus directement : copie-colle leur texte',1);
-  let t=await f.text();if(/html?$/i.test(f.name))t=t.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
-  $('#docArea').value=t;docName=f.name;$('#docTxt').textContent=f.name+' ('+fmtBytes(f.size)+')'};
-$('#docGo').onclick=e=>busy(e.currentTarget,'Traitement…',async()=>{
-  let t=$('#docArea').value.trim();if(!t)throw new Error('Importe un fichier ou colle un texte');
-  const cut=t.length>24000;if(cut)t=t.slice(0,24000);
-  const q=$('#docQ').value.trim();
-  if(['tr','qa'].includes(docAct)&&!q)throw new Error(docAct==='tr'?'Indique la langue cible':'Écris ta question');
-  const P={sum:'Résume ce document en français, de façon claire et structurée (titre, 5 à 10 puces, conclusion).',keys:'Liste les points clés de ce document en français, en puces courtes.',tr:'Traduis intégralement ce document en '+q+'. Garde la mise en forme. Réponds uniquement par la traduction.',fix:'Corrige l\'orthographe, la grammaire et la ponctuation de ce texte, sans changer le sens ni le style. Réponds uniquement par le texte corrigé.',qa:'Réponds à la question en t\'appuyant uniquement sur le document. Si la réponse n\'y est pas, dis-le. Question : '+q,simple:'Explique ce document simplement, comme à un enfant de 12 ans, en français.'};
-  const out=$('#docOut');out.innerHTML='<div class="card"><div class="docview"><div class="typing"><span></span><span></span><span></span></div></div><div class="via"></div></div>';
-  let via='';
-  const r=await smartChat([{role:'system',content:'Tu es un assistant de traitement de documents, précis et fidèle au texte.'},{role:'user',content:P[docAct]+'\n\n--- DOCUMENT ---\n'+t}],{max_tokens:3000,temperature:.3,onRoute:c=>{via=routeLabel(c)+' · '+FREE_TXT[c.st];out.querySelector('.via').textContent=via},onDelta:full=>{out.querySelector('.docview').innerHTML=md(full)}});
-  const title=(DOC_ACTS.find(a=>a[0]===docAct)||[])[1].replace(/^\S+\s/,'')+(docName?' — '+docName:'');
-  out.innerHTML=`<div class="card"><b>${esc(title)}</b>${cut?'<p class="hint" style="color:var(--warn)">⚠️ Document tronqué à 24 000 caractères.</p>':''}<div class="docview">${md(r.text)}</div><div class="via">${esc(via)}${r.usd?' · ≈ '+money(r.usd):''}</div><div class="acts"><button class="mini" data-a="copy" type="button">📋 Copier</button><button class="mini" data-a="md" type="button">⬇️ Exporter (.md)</button><button class="mini" data-a="save" type="button">🗂️ Garder dans la Galerie</button></div></div>`;
-  out.onclick=async ev=>{const x=ev.target.closest('button');if(!x)return;const a=x.dataset.a;
-    if(a==='copy')copyText(r.text);
-    if(a==='md')saveText('# '+title+'\n\n'+r.text,'djo-ai-'+fileSafe(title)+'.md','text/markdown');
-    if(a==='save'){await save('doc',new Blob(['# '+title+'\n\n'+r.text],{type:'text/markdown'}),title,{title,prov:r.route.pid,model:r.route.m.id});toast('Gardé dans la Galerie 📄')}};
 });
 
 /* ================= THÈMES, ANIMATIONS, LANGUE ================= */
@@ -317,40 +309,63 @@ $('#langSel').value=lang();$('#langSel').onchange=e=>{store.set('lang',e.target.
 
 /* ================= COFFRE DE CLÉS (facultatif) ================= */
 function renderVault(){
-  const on=Vault.on(),lk=Vault.locked();
-  $('#vaultBox').innerHTML=`<p class="hint" style="color:var(--txt)">Sans verrou, tes clés sont enregistrées en clair dans le stockage du navigateur de cet appareil. Ce n'est <b>pas un coffre-fort</b> : une autre page du même site (djolivier71-source.github.io), une extension malveillante ou une personne qui utilise ton appareil peut les lire.</p>
-    ${on?(lk?'<p>🔒 Clés verrouillées.</p><button class="btn sm" id="vUnlock" type="button">Déverrouiller</button>':'<p>🔒 Verrou actif : tes clés sont chiffrées (AES-GCM) avec ton code. Elles ne sont déchiffrées qu\'en mémoire, à chaque ouverture.</p><button class="btn ghost sm" id="vOff" type="button">Retirer le verrou</button>')
-      :'<button class="btn sm" id="vOn" type="button">🔐 Verrouiller mes clés avec un code</button><p class="hint">Le code te sera demandé à chaque ouverture. ⚠️ Code oublié = clés à ressaisir (tes créations restent). L\'ancienne version 2.0 ne pourra plus lire les clés verrouillées.</p>'}`;
-  const on1=$('#vOn'),off=$('#vOff'),ul=$('#vUnlock');
-  if(on1)on1.onclick=async()=>{const ok=await sheet({title:'Choisir un code',yes:'Verrouiller',html:'<label class="l" for="vp1">Code (8 caractères minimum)</label><input type="password" id="vp1" autocomplete="new-password"><label class="l" for="vp2">Confirme le code</label><input type="password" id="vp2" autocomplete="new-password">'});if(!ok)return;const a=$('#vp1').value,b=$('#vp2').value;if(a.length<8)return toast('8 caractères minimum',1);if(a!==b)return toast('Les deux codes sont différents',1);await Vault.enable(a);toast('Clés verrouillées 🔒');renderVault()};
-  if(off)off.onclick=async()=>{if(!await confirmBox('Retirer le verrou ?','<p>Tes clés seront de nouveau enregistrées en clair sur cet appareil.</p>',{yes:'Retirer',danger:true}))return;await Vault.disable();toast('Verrou retiré');renderVault()};
-  if(ul)ul.onclick=()=>unlockFlow();
+  const m=Vault.mode(),lk=Vault.locked(),legacy=Vault.legacyPlain();
+  const st=legacy?`<p class="vst warn">${ic('alert')} <b>Clés héritées en clair</b> (Djo AI 1.0 à 3.0). Elles sont lisibles dans le stockage du navigateur.</p>`
+    :m==='pass'?`<p class="vst ok">${ic('lock')} <b>Verrou par code actif</b> : clés chiffrées (AES-GCM 256 bits, code jamais enregistré). ${lk?'Verrouillées en ce moment.':'Déverrouillées en mémoire pour cette session.'}</p>`
+    :m==='device'?`<p class="vst ok">${ic('shield')} <b>Protégées par l'appareil</b> : clés chiffrées avec une clé non exportable du navigateur. Rien n'est enregistré en clair.</p>`
+    :`<p class="vst">${ic('info')} Aucune clé enregistrée. Elles seront chiffrées automatiquement.</p>`;
+  $('#vaultBox').innerHTML=st+`<p class="hint">Ce n'est pas un coffre-fort absolu : une page malveillante publiée à la même adresse (djolivier71-source.github.io) ou une extension de navigateur pourrait utiliser les clés pendant qu'elles sont déverrouillées. Le <b>verrou par code</b> les rend illisibles tant que l'app est verrouillée.</p>
+   <div class="mlist">${legacy?`<button class="btn sm" id="vProtect" type="button">${ic('shield')} Protéger mes clés maintenant</button><p class="hint" style="margin:0">Les anciennes versions (Djo AI 1.0 et 2.0) ne pourront plus lire la clé Agnès protégée.</p>`:''}
+   ${m!=='pass'?`<button class="btn ${legacy?'ghost':''} sm" id="vOn" type="button">${ic('lock')} Verrouiller mes clés avec un code</button>`:''}
+   ${m==='pass'&&lk?`<button class="btn sm" id="vUnlock" type="button">${ic('unlock')} Déverrouiller</button>`:''}
+   ${m==='pass'&&!lk?`<button class="btn sm" id="vLockNow" type="button">${ic('lock')} Verrouiller maintenant</button><label class="l mt" for="vAuto">Verrouillage automatique après</label><select id="vAuto"><option value="0">Jamais (seulement à la fermeture)</option><option value="5">5 minutes en arrière-plan</option><option value="15">15 minutes en arrière-plan</option><option value="60">1 heure en arrière-plan</option></select><button class="btn ghost sm" id="vChange" type="button">${ic('key')} Changer le code</button><button class="btn ghost sm" id="vOff" type="button">Retirer le code</button>`:''}</div>
+   <p class="hint">Code oublié = clés à ressaisir (tes créations restent). Le code n'est jamais enregistré, ni envoyé.</p>`;
+  const b=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+  b('#vProtect',async()=>{if(!await confirmBox('Protéger mes clés ?','<p>Tes clés seront chiffrées sur cet appareil et effacées du stockage en clair.</p><p class="hint">Djo AI 1.0 et 2.0 ne pourront plus lire la clé Agnès. Pour revenir en arrière plus tard, ressaisis-la dans l\'ancienne version.</p>',{yes:'Protéger'}))return;try{await Vault.enableDevice();toast('Clés protégées');}catch(e){toast(e.message,1)}renderVault()});
+  b('#vOn',async()=>{const pass=await askNewPass();if(!pass)return;await Vault.enable(pass);toast('Clés verrouillées par ton code');renderVault()});
+  b('#vUnlock',()=>unlockFlow());
+  b('#vLockNow',()=>{lockNow();toast('Clés verrouillées')});
+  b('#vChange',async()=>{const pass=await askNewPass();if(!pass)return;const s=Vault.secrets();await Vault.enable(pass);Vault.load(s);await Vault.seal();toast('Code changé')});
+  b('#vOff',async()=>{if(!await confirmBox('Retirer le code ?','<p>Les clés resteront chiffrées par l\'appareil, mais ne demanderont plus de code. Une page malveillante de la même adresse pourrait alors les utiliser.</p>',{yes:'Retirer le code',danger:true}))return;await Vault.disable();toast('Code retiré : protection par l\'appareil');renderVault()});
+  const va=$('#vAuto');if(va){va.value=String(store.get('autoLock',15));va.onchange=e=>store.set('autoLock',+e.target.value)}
 }
+async function askNewPass(){
+  const ok=await sheet({title:'Choisir un code',yes:'Valider',html:'<label class="l" for="vp1">Code (8 caractères minimum, une phrase est idéale)</label><input type="password" id="vp1" autocomplete="new-password"><label class="l" for="vp2">Confirme le code</label><input type="password" id="vp2" autocomplete="new-password"><p class="hint">Note-le en lieu sûr : il ne peut pas être récupéré.</p>'});
+  if(!ok)return null;const a=$('#vp1').value,b=$('#vp2').value;$('#vp1').value='';$('#vp2').value='';
+  if(a.length<8){toast('8 caractères minimum',1);return null}if(a!==b){toast('Les deux codes sont différents',1);return null}return a;
+}
+function lockNow(){if(Vault.lock()){renderVault();renderAllAfterKeys()}}
+// Verrouillage automatique après un temps en arrière-plan (verrou par code seulement)
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}const m=Number(store.get('autoLock',15));if(Vault.mode()==='pass'&&!Vault.locked()&&m&&hiddenAt&&Date.now()-hiddenAt>m*60000){lockNow();unlockFlow()}});
 async function unlockFlow(){
+  if(Vault.mode()==='device'){try{await Vault.unlockDevice();renderAllAfterKeys();return true}catch(e){toast(e.message,1);return false}}
   for(let i=0;i<3;i++){
-    const ok=await sheet({title:'🔒 Déverrouiller tes clés',yes:'Déverrouiller',no:'Plus tard',html:'<label class="l" for="vpu">Ton code</label><input type="password" id="vpu" autocomplete="current-password"><p class="hint">Sans le code, l\'app fonctionne hors fournisseurs (galerie, musique locale).</p>'});
+    const ok=await sheet({title:'Déverrouiller tes clés',yes:'Déverrouiller',no:'Plus tard',html:'<label class="l" for="vpu">Ton code</label><input type="password" id="vpu" autocomplete="current-password"><p class="hint">Sans le code, l\'app fonctionne hors fournisseurs (galerie, musique locale).</p>'});
     if(!ok)return false;
-    try{await Vault.unlock($('#vpu').value);toast('Clés déverrouillées ✓');renderVault();renderAllAfterKeys();resumeLive();JOBS.filter(j=>j.status==='nokey').forEach(j=>pollJob(j));return true}catch(e){toast(e.message,1)}
+    const pass=$('#vpu').value;$('#vpu').value='';
+    try{await Vault.unlock(pass);toast('Clés déverrouillées');renderVault();renderAllAfterKeys();resumeLive();JOBS.filter(j=>j.status==='nokey').forEach(j=>pollJob(j));return true}catch(e){toast(e.message,1)}
   }
   return false;
 }
 
 /* ================= EXPORT / IMPORT / RÉINITIALISATION ================= */
 const CFG_KEYS=['userName','theme','anim','lang','homeFavs','route','budget','expert','imgEngine','imgRatio','imgSize','vidModel','vidRatio','ttsEngine','ttsVoice','chatVoice'];
-$('#exportCfg').onclick=()=>{const o={app:'Djo AI',version:APP_VERSION,exported:new Date().toISOString(),settings:{},providers:{}};CFG_KEYS.forEach(k=>{const v=store.get(k,undefined);if(v!==undefined)o.settings[k]=v});
+$('#exportCfg').onclick=()=>{const o={app:BRAND,version:APP_VERSION,exported:new Date().toISOString(),settings:{},providers:{}};CFG_KEYS.forEach(k=>{const v=store.get(k,undefined);if(v!==undefined)o.settings[k]=v});
   for(const [id,c] of Object.entries(PCFG)){const x={};['plan','keytype','account','gw','useGw'].forEach(k=>{if(c[k]!=null&&c[k]!=='')x[k]=c[k]});o.providers[id]=x}
-  saveText(JSON.stringify(o,null,2),'djo-ai-reglages-sans-cles.json','application/json');toast('Réglages exportés (aucune clé incluse)')};
+  saveText(JSON.stringify(o,null,2),'oria-'+EDITION+'-reglages-sans-cles.json','application/json');toast('Réglages exportés (aucune clé incluse)')};
 $('#importCfg').onclick=()=>$('#importIn').click();
-$('#importIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='Djo AI')throw new Error('Fichier non reconnu');
+$('#importIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!['Djo AI','ORIA PRO','ORIA EASY'].includes(o.app))throw new Error('Fichier non reconnu');
   if(!await confirmBox('Importer ces réglages ?','<p>Thème, favoris, sélecteur et réglages non secrets seront remplacés. Aucune clé n\'est importée : chacun saisit les siennes.</p>',{yes:'Importer'}))return;
   Object.entries(o.settings||{}).forEach(([k,v])=>{if(CFG_KEYS.includes(k))store.set(k,v)});
   for(const [id,x] of Object.entries(o.providers||{})){if(!PROV[id])continue;PCFG[id]=Object.assign(PCFG[id]||{},{plan:x.plan,keytype:x.keytype,account:x.account,gw:x.gw,useGw:x.useGw})}
   await saveProvCfg();toast('Réglages importés ✓ Rechargement…');setTimeout(()=>location.reload(),900)}catch(err){toast('Import impossible : '+err.message,1)}};
 $('#resetAll').onclick=async()=>{
-  const ok=await sheet({title:'Réinitialiser Djo AI sur cet appareil ?',danger:true,yes:'Tout réinitialiser',html:`<p>Seront effacés : <b>toutes les clés API</b>, les réglages, les conversations, l'historique et le suivi des vidéos.</p><label class="radio"><input type="checkbox" id="rsGal"> Effacer aussi la galerie (images, vidéos, musiques, voix, documents)</label><p class="hint">Les données d'autres appareils ne sont pas touchées. Pense à exporter ce que tu veux garder.</p><label class="l" for="rsTxt">Tape <b>EFFACER</b> pour confirmer</label><input type="text" id="rsTxt" autocomplete="off">`});
+  const ok=await sheet({title:'Réinitialiser '+BRAND+' sur cet appareil ?',danger:true,yes:'Tout réinitialiser',html:`<p>Seront effacés : <b>toutes les clés API</b>, les réglages, les conversations, l'historique et le suivi des vidéos.</p><label class="radio"><input type="checkbox" id="rsGal"> Effacer aussi la galerie (images, vidéos, musiques, voix, documents)</label><p class="hint">Les données d'autres appareils ne sont pas touchées. Pense à exporter ce que tu veux garder.</p><label class="l" for="rsTxt">Tape <b>EFFACER</b> pour confirmer</label><input type="text" id="rsTxt" autocomplete="off">`});
   if(!ok)return;if($('#rsTxt').value.trim().toUpperCase()!=='EFFACER')return toast('Réinitialisation annulée (mot de confirmation absent)',1);
   const gal=$('#rsGal').checked;
-  try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('vs_'))localStorage.removeItem(k)}}catch(e){}
+  try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith(NS))localStorage.removeItem(k)}}catch(e){}
+  VAULT_KEY=null;Vault.wipeMem();try{indexedDB.deleteDatabase(KS_DB())}catch(e){}
   try{sessionStorage.clear()}catch(e){}
   store.set('userName',''); // pas de prénom hérité après une réinitialisation
   if(gal)await dbClear();
@@ -363,18 +378,30 @@ window.addEventListener('online',updOnline);window.addEventListener('offline',up
 
 /* ================= DÉMARRAGE ================= */
 async function bootV3(){
-  applyTheme();applyAnim();applyLang();
-  $('#appVer').textContent=APP_VERSION;
-  // Migration 2.0 → 3.0 : rien n'est supprimé. Le sélecteur démarre en « Gratuit uniquement ».
+  applyTheme();applyAnim();applyLang();paintIcons();
+  $('#appVer').textContent=BRAND+' '+APP_VERSION;
+  if(EDITION==='easy')setExpert(false);
+  // Migration Djo AI → ORIA : rien n'est supprimé ni renommé. Le sélecteur démarre en « Gratuit uniquement ».
   if(!store.get('route',null))setRoute({mode:'free'});
+  // Clés protégées par l'appareil : déchiffrement automatique avant tout affichage
+  if(Vault.mode()==='device'){try{await Vault.unlockDevice()}catch(e){log('Clés',e.message)}}
   renderKeys();renderImgOpts();renderVideoModels();renderVideoOpts();renderVoice();renderChat();renderVault();
   document.body.dataset.mod='home';renderHome();updOnline();
-  if(Vault.on()&&!VAULT_KEY)await unlockFlow();
+  if(Vault.mode()==='pass'&&!VAULT_KEY)await unlockFlow();
   renderAllAfterKeys();
   restoreJobs();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeLive()});
-  if(!store.get('wizardDone',false)&&!PROVIDERS.some(p=>hasCreds(p.id))&&!Vault.on())setTimeout(wizard,500);
-  else if(!store.get('wizardDone',false))store.set('wizardDone',true);
-  log('Djo AI '+APP_VERSION+' Color Edition prêt');
+  const qv=new URLSearchParams(location.search).get('v');if(qv&&$('#v-'+qv))go(qv);
+  if(typeof editionBoot==='function'){await editionBoot();}
+  else if(!store.get('wizardDone',false)&&!PROVIDERS.some(p=>hasCreds(p.id))&&!Vault.on())setTimeout(wizard,500);
+  else{if(!store.get('wizardDone',false))store.set('wizardDone',true);if(Vault.legacyPlain()&&!store.get('protectAsked',false))setTimeout(askProtect,600)}
+  log(BRAND+' '+APP_VERSION+' prêt');
 }
-bootV3();
+// Mise à jour depuis Djo AI : proposer (sans l'imposer) de chiffrer les clés héritées en clair
+async function askProtect(){
+  store.set('protectAsked',true);
+  const ok=await sheet({title:'Protéger tes clés ?',yes:'Protéger maintenant',no:'Plus tard',html:`<p>${esc(BRAND)} a trouvé des clés enregistrées <b>en clair</b> par Djo AI.</p><p>Recommandé : les chiffrer sur cet appareil. Rien d'autre n'est modifié.</p><p class="hint">Les anciennes versions (Djo AI 1.0 et 2.0) ne pourront plus lire la clé Agnès protégée. Tu peux aussi le faire plus tard dans Réglages → Sécurité des clés.</p>`});
+  if(!ok)return;try{await Vault.enableDevice();toast('Clés protégées');renderVault()}catch(e){toast(e.message,1)}
+}
+// Démarrage après le chargement de tous les scripts (docs.js, et easy.js pour ORIA EASY)
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootV3);else bootV3();

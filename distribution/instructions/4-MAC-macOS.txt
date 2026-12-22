@@ -1,7 +1,10 @@
-DJO AI - MAC (macOS)
+ORIA PRO et ORIA EASY - MAC (macOS)
 
 1. Ouvre Safari ou Google Chrome.
 2. Va sur : https://djolivier71-source.github.io/djo-ai-test/
 3. Safari : menu Fichier -> "Ajouter au Dock".
    Chrome : icône d'installation dans la barre d'adresse.
-4. Assistant de démarrage (ou 🔌 Mes fournisseurs IA, en haut à droite) -> choisis un fournisseur -> « Créer une clé » -> colle TA clé -> Enregistrer -> Tester la connexion.
+4. Assistant de démarrage (ou Mes fournisseurs IA) -> choisis un fournisseur -> « Créer une clé » -> colle TA clé -> Enregistrer -> Tester la connexion.
+
+ORIA EASY (version simplifiée pour les proches) : même procédure avec
+https://djolivier71-source.github.io/djo-ai-test/easy/  (les deux applications s’installent côte à côte).

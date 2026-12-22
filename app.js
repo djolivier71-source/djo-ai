@@ -1,9 +1,9 @@
-/* Djo AI 2.0 — application web installable (PWA), 100 % côté navigateur.
+/* ORIA PRO / ORIA EASY 3.0 — moteur commun (PWA 100 % côté navigateur). Ancien nom : Djo AI.
    Aucune clé API n'est écrite dans ce fichier : l'utilisateur saisit la sienne dans Réglages.
    Sources des modèles : documentation officielle wiki.agnes-ai.com (llms-full.txt, vérifiée le 21/12/2026) :
    Agnes 3.0 Flash, Agnes Image 2.5 Flash, Agnes Video 2.5 / 2.5 Flash / 3.0 Preview, page Tarifs. */
 "use strict";
-const APP_VERSION='3.0.0';
+const APP_VERSION='3.0.1';
 
 /* ================= CONFIG ================= */
 const API='https://apihub.agnes-ai.com/v1';
@@ -84,8 +84,14 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 // URL sûre pour un attribut src (http(s), data:image|video|audio, blob:)
 const safeUrl=u=>{u=String(u||'');return /^(https?:|blob:|data:(image|video|audio)\/)/i.test(u)?esc(u):''};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-// Préfixe « vs_ » conservé : les données des versions précédentes restent lisibles.
-const store={get(k,d){try{const v=localStorage.getItem('vs_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('vs_'+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem('vs_'+k)}catch(e){}}};
+// Édition : <html data-edition="easy"> pour ORIA EASY, sinon ORIA PRO.
+const EDITION=document.documentElement.dataset.edition==='easy'?'easy':'pro';
+const BRAND=EDITION==='easy'?'ORIA EASY':'ORIA PRO';
+// Espaces de stockage : PRO garde le préfixe « vs_ » et la base « voanh-studio » (données Djo AI 1.0 à 3.0 conservées, rien n'est renommé) ;
+// EASY a ses propres espaces, indépendants (même origine : ce n'est pas une barrière de sécurité, voir le rapport).
+const NS=EDITION==='easy'?'oe_':'vs_';
+const DBNAME=EDITION==='easy'?'oria-easy':'voanh-studio';
+const store={get(k,d){try{const v=localStorage.getItem(NS+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(NS+k)}catch(e){}}};
 const money=v=>v<=0?'0 $':v<0.001?'< 0,001 $':v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:3})+' $';
 const fmtBytes=b=>b<1024?b+' o':b<1048576?(b/1024).toFixed(0)+' Ko':b<1073741824?(b/1048576).toFixed(1).replace('.',',')+' Mo':(b/1073741824).toFixed(2).replace('.',',')+' Go';
 const fmtDate=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
@@ -189,7 +195,7 @@ function parseJSON(t){t=String(t).replace(/```json|```/g,'').trim();const a=t.in
 
 /* ================= FICHIERS / GALERIE (IndexedDB d'origine « voanh-studio ») ================= */
 let DB=null;
-function db(){return new Promise((res,rej)=>{if(DB)return res(DB);try{const r=indexedDB.open('voanh-studio',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('items'))r.result.createObjectStore('items',{keyPath:'id'})};r.onsuccess=()=>{DB=r.result;res(DB)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+function db(){return new Promise((res,rej)=>{if(DB)return res(DB);try{const r=indexedDB.open(DBNAME,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('items'))r.result.createObjectStore('items',{keyPath:'id'})};r.onsuccess=()=>{DB=r.result;res(DB)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function dbPut(it){const d=await db();await new Promise((r,j)=>{const t=d.transaction('items','readwrite');t.objectStore('items').put(it);t.oncomplete=r;t.onerror=()=>j(t.error);t.onabort=()=>j(t.error)})}
 async function dbAll(){try{const d=await db();return await new Promise((r,j)=>{const q=d.transaction('items').objectStore('items').getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>j(q.error)})}catch(e){log('Galerie',e.message);return []}}
 async function dbDel(id){try{const d=await db();await new Promise(r=>{const t=d.transaction('items','readwrite');t.objectStore('items').delete(id);t.oncomplete=r;t.onerror=r})}catch(e){}}
@@ -211,7 +217,7 @@ function freeURLs(){liveURLs.forEach(u=>URL.revokeObjectURL(u));liveURLs.clear()
 function extOf(it){if(it.type==='music')return '.wav';if(it.type==='audio')return (it.blob&&/wav/.test(it.blob.type))?'.wav':'.mp3';if(it.type==='doc')return '.md';const t=(it.blob&&it.blob.type)||'';if(it.type==='video')return t.includes('webm')?'.webm':'.mp4';return t.includes('png')?'.png':t.includes('webp')?'.webp':'.jpg'}
 function download(src,name){const a=document.createElement('a');a.href=src;a.download=name;a.rel='noopener';a.target='_blank';document.body.appendChild(a);a.click();a.remove()}
 async function downloadAny(u,name){const b=u instanceof Blob?u:await toBlob(u);if(b){const x=URL.createObjectURL(b);download(x,name);setTimeout(()=>URL.revokeObjectURL(x),30000)}else download(u,name)}
-async function shareAny(u,name,type){try{const b=u instanceof Blob?u:await toBlob(u);if(b){const f=new File([b],name,{type:b.type||type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Djo AI'});return}}}catch(e){if(e&&e.name==='AbortError')return}downloadAny(u,name)}
+async function shareAny(u,name,type){try{const b=u instanceof Blob?u:await toBlob(u);if(b){const f=new File([b],name,{type:b.type||type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:BRAND});return}}}catch(e){if(e&&e.name==='AbortError')return}downloadAny(u,name)}
 
 /* ================= CLÉS ================= */
 function renderKeys(){
@@ -308,8 +314,8 @@ function renderImgEngine(){
 }
 function resCard(kind,src,prompt,item,via){
   const d=document.createElement('div');d.className='res';
-  d.innerHTML=(kind==='image'?`<img src="${safeUrl(src)}" alt="">`:`<video src="${safeUrl(src)}" controls playsinline loop></video>`)+(via?`<div class="via">${esc(via)}</div>`:'')+`<div class="acts"><button class="mini" data-a="dl" type="button">⬇️ Garder</button><button class="mini" data-a="share" type="button" aria-label="Partager">📤</button>${kind==='image'?'<button class="mini" data-a="anim" type="button">🎬 Animer</button><button class="mini" data-a="var" type="button" aria-label="Variante">🔁</button>':''}</div>`;
-  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;const name='djo-ai-'+Date.now()+(item?extOf(item):(kind==='image'?'.jpg':'.mp4'));
+  d.innerHTML=(kind==='image'?`<img src="${safeUrl(src)}" alt="">`:`<video src="${safeUrl(src)}" controls playsinline loop></video>`)+(via?`<div class="via">${esc(via)}</div>`:'')+`<div class="acts"><button class="mini" data-a="dl" type="button">${ic('download')} Garder</button><button class="mini" data-a="share" type="button" aria-label="Partager">${ic('share')}</button>${kind==='image'?'<button class="mini" data-a="anim" type="button">'+ic('film')+' Animer</button><button class="mini" data-a="var" type="button" aria-label="Variante">'+ic('refresh')+'</button>':''}</div>`;
+  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;const name='oria-'+Date.now()+(item?extOf(item):(kind==='image'?'.jpg':'.mp4'));
     if(a==='dl')downloadAny(item&&item.blob||src,name);
     if(a==='share')shareAny(item&&item.blob||src,name,kind==='image'?'image/png':'video/mp4');
     if(a==='anim')useAsFrame(item&&item.blob||src,item&&item.srcUrl);
@@ -370,7 +376,7 @@ function renderVideoOpts(){
   // Image de départ : seulement si le modèle sait animer une image
   $('#vidDrop').style.opacity=m.i2v?'':'.45';$('#vidImgIn').disabled=!m.i2v;$('#vidMakeFrame').disabled=!m.i2v;
   if(vidProv(m)!=='agnes')$('#vidImgNote').textContent=m.i2v?(m.kind==='mm'?'Photo de l\'appareil acceptée par MiniMax (format documenté). Le format de la vidéo suit alors celui de la photo.':'Photo envoyée à fal.ai en data URI : accepté en pratique, non garanti par la page du modèle.'):'';
-  else $('#vidImgNote').textContent=m.i2v?'Conforme à la documentation : une image créée dans Djo AI (Images ou « Créer l\'image de départ »), puis « Animer ». Une photo du téléphone est un essai non garanti : Agnès ne documente pas cet envoi.':'⚠️ Ce modèle ne fait que texte → vidéo : l\'image de départ sera ignorée.';
+  else $('#vidImgNote').textContent=m.i2v?'Conforme à la documentation : une image créée dans ORIA (Images ou « Créer l\'image de départ »), puis « Animer ». Une photo du téléphone est un essai non garanti : Agnès ne documente pas cet envoi.':'⚠️ Ce modèle ne fait que texte → vidéo : l\'image de départ sera ignorée.';
   $('#vidLastWrap').classList.toggle('na',!m.last);
   $('#vidModelInfo').textContent=m.priceNote||'Payant : tarif public de la documentation Agnès.';
   $('#vidRes').closest('.vres')&&($('#vidRes').closest('.vres').style.display=m.resList.length>1||isExpert()?'':'none');
@@ -473,7 +479,7 @@ $('#vidGo').onclick=async()=>{
       `<p><b>${esc(m.name)}</b> <span class="badge">${esc(m.model||model)}</span> <span class="badge">${esc(PROV[pv].name)}</span></p>
        <p>${o.dur} s · ${esc(o.res)} · format ${esc(o.ratio)} · ${frame?'image → vidéo':'texte → vidéo'}${o.last?' + image de fin':''}</p>
        <div class="costbar${cc.state==='trial'?' free':''}"><span>💰 ${esc(cc.txt)}</span><span class="v"${cc.state==='unknown'?' style="color:var(--warn)"':''}>${esc(cc.v)}</span></div>
-       ${localImg?(pv==='fal'?'<p class="hint" style="color:var(--warn)">⚠️ <b>Essai non garanti</b> : la photo est envoyée en data URI, non documenté sur la page du modèle fal.ai.</p>':'<p class="hint" style="color:var(--warn)">⚠️ <b>Essai non garanti</b> : une photo de ton appareil n\'est pas un envoi documenté par Agnès (la documentation demande une adresse publique). Elle peut être refusée ou mal interprétée. Méthode conforme : crée l\'image dans Djo AI puis « Animer ».</p>'):''}
+       ${localImg?(pv==='fal'?'<p class="hint" style="color:var(--warn)">⚠️ <b>Essai non garanti</b> : la photo est envoyée en data URI, non documenté sur la page du modèle fal.ai.</p>':'<p class="hint" style="color:var(--warn)">⚠️ <b>Essai non garanti</b> : une photo de ton appareil n\'est pas un envoi documenté par Agnès (la documentation demande une adresse publique). Elle peut être refusée ou mal interprétée. Méthode conforme : crée l\'image dans ORIA puis « Animer ».</p>'):''}
        ${m.legacy?'<p class="hint" style="color:var(--warn)">⚠️ Modèle retiré de la documentation actuelle.</p>':''}
        <p class="hint">${esc(PROV[pv].name)} peut facturer la vidéo dès l'envoi. Elle ne sera <b>jamais relancée automatiquement</b>. Le suivi de progression, lui, est gratuit.</p>
        ${live?`<p class="hint" style="color:var(--warn)">⚠️ ${live} vidéo(s) déjà en cours : ta formule limite le nombre de vidéos par minute.</p>`:''}`,
@@ -576,11 +582,11 @@ function renderJob(job,item){
     if(JOB_LIVE.includes(job.status))acts=`<button class="mini" data-a="stop" type="button">⏸ Arrêter le suivi</button>`;
   }else if(job.status==='saved'){
     body=`<div class="res mt" data-slot></div>${job.linkOnly?'<div class="hint" style="color:var(--warn)">⚠️ Lien temporaire fourni par Agnès : télécharge la vidéo pour la garder.</div>':''}`;
-    acts=`<button class="mini" data-a="dl" type="button">⬇️ Télécharger</button><button class="mini" data-a="share" type="button">📤 Partager</button><button class="mini" data-a="gal" type="button">🗂️ Galerie</button><button class="mini" data-a="hide" type="button">✕ Retirer de la liste</button>`;
+    acts=`<button class="mini" data-a="dl" type="button">${ic('download')} Télécharger</button><button class="mini" data-a="share" type="button">${ic('share')} Partager</button><button class="mini" data-a="gal" type="button">${ic('gallery')} Galerie</button><button class="mini" data-a="hide" type="button">✕ Retirer de la liste</button>`;
   }else{
     body=`<div class="st">⚠️ <b>${esc(ST_TXT[job.status]||job.status)}</b></div><div class="hint" style="color:var(--txt)">${esc(job.error||'')}</div>`;
     const canResume=job.ids&&job.ids.length&&['paused','timeout','nokey'].includes(job.status);
-    acts=(canResume?`<button class="mini" data-a="resume" type="button">▶ Reprendre le suivi (gratuit)</button>`:'')+(job.status==='failed'||job.status==='unknown'?`<button class="mini" data-a="edit" type="button">✏️ Reprendre les réglages</button>`:'')+`<button class="mini" data-a="hide" type="button">✕ Retirer</button>`;
+    acts=(canResume?`<button class="mini" data-a="resume" type="button">▶ Reprendre le suivi (gratuit)</button>`:'')+(job.status==='failed'||job.status==='unknown'?`<button class="mini" data-a="edit" type="button">${ic('edit')} Reprendre les réglages</button>`:'')+`<button class="mini" data-a="hide" type="button">✕ Retirer</button>`;
   }
   el.innerHTML=head+body+(acts?`<div class="acts">${acts}</div>`:'');
   if(job.status==='saved'){
@@ -592,7 +598,7 @@ function renderJob(job,item){
     if(a==='resume')pollJob(job);
     if(a==='hide'){JOBS=JOBS.filter(j=>j.id!==job.id);saveJobs();el.remove()}
     if(a==='edit'){vidModel=VIDEO_MODELS[job.model]?job.model:vidModel;store.set('vidModel',vidModel);vidRatio=job.ratio;vidDur=job.dur;vidRes=job.res;$('#vidPrompt').value=job.prompt||'';renderVideoModels();renderVideoOpts();window.scrollTo(0,0);toast(job.hasImage?'Réglages repris : remets l\'image de départ, vérifie, puis « Créer la vidéo ».':'Réglages repris : vérifie puis appuie sur « Créer la vidéo ».')}
-    const it=el._item;const name='djo-ai-'+job.id+'.mp4';
+    const it=el._item;const name='oria-'+job.id+'.mp4';
     if(a==='dl')downloadAny(it&&it.blob||job.url,name);
     if(a==='share')shareAny(it&&it.blob||job.url,name,'video/mp4');
     if(a==='gal'){galF='video';go('gallery')}
@@ -722,7 +728,7 @@ function drawWave(cv,buf){
 
 function musicCard(it,buf){
   const src=itemSrc(it);const box=document.createElement('div');box.className='card';
-  box.innerHTML=`${it.cover?`<img src="${safeUrl(it.cover)}" alt="" style="width:100%;border-radius:12px;margin-bottom:10px">`:''}<div class="ttl">🎵 ${esc(it.title||'Morceau')}</div><div class="hint">${esc(it.info||'')}</div><canvas class="wave mt"></canvas><div class="player"><button class="play" type="button" aria-label="Lecture">▶</button><audio src="${safeUrl(src)}" preload="auto" style="display:none"></audio><div style="flex:1"><div class="prog"><b></b></div><div class="hint tm">0:00</div></div></div><div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="mini" data-a="dl" type="button">⬇️ Télécharger (.wav)</button><button class="mini" data-a="share" type="button">📤 Partager</button><button class="mini" data-a="again" type="button">🔁 Autre version</button></div>`;
+  box.innerHTML=`${it.cover?`<img src="${safeUrl(it.cover)}" alt="" style="width:100%;border-radius:12px;margin-bottom:10px">`:''}<div class="ttl">🎵 ${esc(it.title||'Morceau')}</div><div class="hint">${esc(it.info||'')}</div><canvas class="wave mt"></canvas><div class="player"><button class="play" type="button" aria-label="Lecture">▶</button><audio src="${safeUrl(src)}" preload="auto" style="display:none"></audio><div style="flex:1"><div class="prog"><b></b></div><div class="hint tm">0:00</div></div></div><div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="mini" data-a="dl" type="button">${ic('download')} Télécharger (.wav)</button><button class="mini" data-a="share" type="button">${ic('share')} Partager</button><button class="mini" data-a="again" type="button">${ic('refresh')} Autre version</button></div>`;
   const au=box.querySelector('audio'),pl=box.querySelector('.play'),pb=box.querySelector('.prog b'),tm=box.querySelector('.tm');
   const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
   pl.onclick=()=>{if(au.paused){document.querySelectorAll('audio').forEach(a=>{if(a!==au)a.pause()});au.play().catch(e=>toast('Lecture impossible : '+e.message,1))}else au.pause()};
@@ -787,9 +793,9 @@ async function renderGallery(){
     else if(it.type==='audio'){d.classList.add('mus');d.innerHTML=`<div>🎙️<br>${esc((it.prompt||'Voix').slice(0,40))}</div>`}
     else if(it.type==='doc'){d.classList.add('mus','doc');d.innerHTML=`<div>📄<br>${esc((it.title||'Document').slice(0,40))}</div>`}
     else{d.classList.add('mus');d.innerHTML=it.cover?`<img src="${safeUrl(it.cover)}" alt=""><span class="bad">🎵</span>`:`<div>🎵<br>${esc(it.title||'Musique')}</div>`}
-    d.insertAdjacentHTML('beforeend','<button class="dlb" type="button" aria-label="Télécharger">⬇️</button><button class="favb'+(it.fav?' on':'')+'" type="button" aria-label="Favori" aria-pressed="'+(!!it.fav)+'">'+(it.fav?'★':'☆')+'</button>');
+    d.insertAdjacentHTML('beforeend','<button class="dlb" type="button" aria-label="Télécharger">'+ic('download')+'</button><button class="favb'+(it.fav?' on':'')+'" type="button" aria-label="Favori" aria-pressed="'+(!!it.fav)+'">'+(it.fav?'★':'☆')+'</button>');
     d.classList.add('gi');
-    d.onclick=async e=>{if(e.target.closest('.dlb')){e.stopPropagation();downloadAny(it.blob||src,'djo-ai-'+it.id+extOf(it));return}
+    d.onclick=async e=>{if(e.target.closest('.dlb')){e.stopPropagation();downloadAny(it.blob||src,'oria-'+it.id+extOf(it));return}
       if(e.target.closest('.favb')){e.stopPropagation();it.fav=!it.fav;await dbPut(it);renderGallery();return}openItem(it,src)};
     g.appendChild(d)});
 }
@@ -803,10 +809,10 @@ function openItem(it,src){
   else{const c=musicCard(it);c.style.width='100%';mb.appendChild(c)}
   $('#mPrompt').textContent=(it.prompt||'')+(it.created?' — '+fmtDate(it.created):'')+(it.prov&&PROV[it.prov]?' — '+PROV[it.prov].name+(it.model?' · '+it.model:''):'')+(it.type==='video'&&!it.blob?' — ⚠️ lien temporaire':'');
   const ext=extOf(it);
-  $('#mActs').innerHTML=`<button class="mini" data-a="dl" type="button">⬇️ Télécharger</button><button class="mini" data-a="share" type="button">📤 Partager</button>${it.type==='image'?'<button class="mini" data-a="anim" type="button">🎬 Animer</button>':''}<button class="mini" data-a="fav" type="button">${it.fav?'★ Retirer des favoris':'☆ Favori'}</button>${['image','video','music'].includes(it.type)?'<button class="mini" data-a="reuse" type="button">✏️ Réutiliser le texte</button>':''}<button class="mini" data-a="del" type="button" style="color:var(--err)">🗑️ Supprimer</button>`;
+  $('#mActs').innerHTML=`<button class="mini" data-a="dl" type="button">${ic('download')} Télécharger</button><button class="mini" data-a="share" type="button">${ic('share')} Partager</button>${it.type==='image'?'<button class="mini" data-a="anim" type="button">'+ic('film')+' Animer</button>':''}<button class="mini" data-a="fav" type="button">${it.fav?'★ Retirer des favoris':'☆ Favori'}</button>${['image','video','music'].includes(it.type)?'<button class="mini" data-a="reuse" type="button">'+ic('edit')+' Réutiliser le texte</button>':''}<button class="mini" data-a="del" type="button" style="color:var(--err)">${ic('trash')} Supprimer</button>`;
   $('#mActs').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;const s=it.blob||src;
-    if(a==='dl')downloadAny(s,'djo-ai-'+it.id+ext);
-    if(a==='share')shareAny(s,'djo-ai-'+it.id+ext,it.blob&&it.blob.type);
+    if(a==='dl')downloadAny(s,'oria-'+it.id+ext);
+    if(a==='share')shareAny(s,'oria-'+it.id+ext,it.blob&&it.blob.type);
     if(a==='anim'){closeM();useAsFrame(s,it.srcUrl)}
     if(a==='fav'){it.fav=!it.fav;await dbPut(it);b.textContent=it.fav?'★ Retirer des favoris':'☆ Favori';renderGallery()}
     if(a==='reuse'){closeM();const v=it.type==='image'?'image':it.type==='video'?'video':'music';$({image:'#imgPrompt',video:'#vidPrompt',music:'#musPrompt'}[v]).value=it.prompt||'';go(v)}
@@ -826,7 +832,7 @@ async function renderStorage(){
   let ls=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls+=(k.length+(localStorage.getItem(k)||'').length)*2}}catch(e){}
   let est=null;try{if(navigator.storage&&navigator.storage.estimate)est=await navigator.storage.estimate()}catch(e){}
   let persisted=null;try{if(navigator.storage&&navigator.storage.persisted)persisted=await navigator.storage.persisted()}catch(e){}
-  el.innerHTML=`<div class="r"><span>🎨 Images (${items.filter(i=>i.type==='image').length})</span><span>${fmtBytes(by.image)}</span></div>
+  el.innerHTML=`<div class="r"><span>${ic('image')} Images (${items.filter(i=>i.type==='image').length})</span><span>${fmtBytes(by.image)}</span></div>
   <div class="r"><span>🎬 Vidéos (${items.filter(i=>i.type==='video').length})</span><span>${fmtBytes(by.video)}</span></div>
   <div class="r"><span>🎵 Musiques (${items.filter(i=>i.type==='music').length})</span><span>${fmtBytes(by.music)}</span></div>
   <div class="r"><span>💬 Conversations et réglages</span><span>${fmtBytes(ls)}</span></div>
@@ -836,7 +842,7 @@ async function renderStorage(){
 $('#cacheClear').onclick=async()=>{
   if(!await confirmBox('Nettoyer le cache ?','<p>Supprime les fichiers temporaires de l\'application, le journal technique et les vidéos terminées de la liste de suivi.</p><p><b>Conservés :</b> galerie, conversations, prénom et clés API.</p>',{yes:'Nettoyer'}))return;
   let n=0;
-  try{if('caches' in window){for(const k of await caches.keys()){if(k.startsWith('djo-ai')){await caches.delete(k);n++}}}}catch(e){}
+  try{if('caches' in window){for(const k of await caches.keys()){if((k.startsWith('djo-ai')||k.startsWith('oria-'+EDITION))){await caches.delete(k);n++}}}}catch(e){}
   try{sessionStorage.clear()}catch(e){}
   JOBS=JOBS.filter(j=>j.status!=='saved'&&j.status!=='failed');saveJobs();
   document.querySelectorAll('#vidJobs [data-job]').forEach(el=>{if(!jobById(el.dataset.job))el.remove()});
@@ -879,19 +885,19 @@ document.addEventListener('click',e=>{
 });
 
 /* ================= CHAT ================= */
-const CHAT_SYS_BASE="Tu es Djo AI, __WHO__ Tu tutoies l'utilisateur. Tu réponds en français (sauf si on te parle dans une autre langue). RÈGLE ESSENTIELLE : ne pose JAMAIS de questions pour clarifier une demande, ne demande pas de précisions, de plateforme, de style ou de détails. Fais immédiatement ce qu'on te demande, en choisissant toi-même les options les plus pertinentes et créatives. Si on te demande un prompt (image, vidéo, musique), donne directement le prompt prêt à copier, sans explication autour, éventuellement suivi d'une variante courte. Réponses courtes et utiles, va droit au but. Utilise des listes et du **gras** seulement si ça aide la lecture.";
+const CHAT_SYS_BASE="Tu es ORIA, __WHO__ Tu tutoies l'utilisateur. Tu réponds en français (sauf si on te parle dans une autre langue). RÈGLE ESSENTIELLE : ne pose JAMAIS de questions pour clarifier une demande, ne demande pas de précisions, de plateforme, de style ou de détails. Fais immédiatement ce qu'on te demande, en choisissant toi-même les options les plus pertinentes et créatives. Si on te demande un prompt (image, vidéo, musique), donne directement le prompt prêt à copier, sans explication autour, éventuellement suivi d'une variante courte. Réponses courtes et utiles, va droit au but. Utilise des listes et du **gras** seulement si ça aide la lecture.";
 const IMG_PROMPT_SYS="Tu transformes la demande de l'utilisateur en UN prompt riche pour un générateur d'images : sujet, décor, action, lumière, cadrage, ambiance, style, détails. 70 mots maximum, une seule phrase fluide, sans guillemets, sans explication. Si un style est demandé, respecte-le. Réponds uniquement par le prompt.";
 const IMG_INTENT=/\b(cr[ée]e[sr]?|g[ée]n[èe]re[rs]?|fai[st]|faire|dessine[rs]?|montre[sr]?|imagine[sr]?|produi[st]|r[ée]alise[sr]?|draw|make|create|generate)\b[^.?!]{0,40}\b(image|images|photo|photos|dessin|illustration|logo|affiche|poster|portrait|picture|wallpaper|fond d'[ée]cran)\b/i;
 const PROMPT_ONLY=/\bprompt\b/i;
 // Prénom : les utilisateurs déjà installés (clé ou conversations existantes) gardent « Olivier »
-if(store.get('userName',null)===null){store.set('userName',(KEYS.length||store.get('chats',[]).length)?'Olivier':'')}
+if(store.get('userName',null)===null){store.set('userName',(EDITION==='pro'&&(KEYS.length||store.get('chats',[]).length))?'Olivier':'')}
 function userName(){return String(store.get('userName','')||'').trim()}
 function chatSys(){const n=userName();return CHAT_SYS_BASE.replace('__WHO__',n?("l'assistant IA personnel "+(/^[aeiouyhàâäéèêëîïôöûü]/i.test(n)?"d'":"de ")+n+"."):"un assistant IA personnel.")}
 let CHATS=store.get('chats',[]),CUR=store.get('chatCur',null),chatImg=null,chatAbort=null;
 if(!Array.isArray(CHATS))CHATS=[];
-function saveChats(){try{localStorage.setItem('vs_chats',JSON.stringify(CHATS));store.set('chatCur',CUR)}catch(e){
+function saveChats(){try{localStorage.setItem(NS+'chats',JSON.stringify(CHATS));store.set('chatCur',CUR)}catch(e){
   // stockage plein : on retire les photos des anciens messages (le texte est conservé)
-  CHATS.forEach(c=>c.msgs.forEach(m=>{delete m.img}));try{localStorage.setItem('vs_chats',JSON.stringify(CHATS));toast('Stockage presque plein : les photos des anciennes conversations ont été retirées (le texte est gardé).',1)}catch(e2){log('Stockage chat plein');toast('Stockage plein : supprime d\'anciennes conversations.',1)}}}
+  CHATS.forEach(c=>c.msgs.forEach(m=>{delete m.img}));try{localStorage.setItem(NS+'chats',JSON.stringify(CHATS));toast('Stockage presque plein : les photos des anciennes conversations ont été retirées (le texte est gardé).',1)}catch(e2){log('Stockage chat plein');toast('Stockage plein : supprime d\'anciennes conversations.',1)}}}
 function newChatObj(){return {id:Date.now()+'',title:'Nouvelle conversation',msgs:[],created:Date.now()}}
 function curChat(){let c=CHATS.find(x=>x.id===CUR);if(!c){c=CHATS[0];if(!c){c=newChatObj();CHATS.unshift(c)}CUR=c.id;saveChats()}return c}
 function renderSel(){$('#chatSel').innerHTML=CHATS.map(c=>`<option value="${esc(c.id)}" ${c.id===CUR?'selected':''}>${esc(c.title)}</option>`).join('')}
@@ -924,13 +930,13 @@ async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Cop
 function msgEl(m){
   const d=document.createElement('div');d.className='msg '+(m.role==='user'?'u':'a');
   if(m.role==='user'){d.innerHTML=(m.img?`<img class="att" src="${safeUrl(m.img)}" alt="">`:'')+esc(m.content)}
-  else if(m.genImg){d.innerHTML=`<img class="att" src="${safeUrl(m.genImg)}" alt="" style="max-width:100%;width:280px;cursor:pointer"><div class="body">${md(m.content)}</div>${m.via?`<div class="via">${esc(m.via)}</div>`:''}<div class="macts"><button data-a="anim" type="button">🎬 Animer</button><button data-a="dl" type="button">⬇️ Télécharger</button><button data-a="again" type="button">🔁 Une autre</button></div>`;
+  else if(m.genImg){d.innerHTML=`<img class="att" src="${safeUrl(m.genImg)}" alt="" style="max-width:100%;width:280px;cursor:pointer"><div class="body">${md(m.content)}</div>${m.via?`<div class="via">${esc(m.via)}</div>`:''}<div class="macts"><button data-a="anim" type="button">${ic('film')} Animer</button><button data-a="dl" type="button">${ic('download')} Télécharger</button><button data-a="again" type="button">${ic('refresh')} Une autre</button></div>`;
     d.querySelector('img').onclick=()=>{$('#mTitle').textContent='Image';$('#mBody').innerHTML=`<img src="${safeUrl(m.genImg)}" alt="">`;$('#mPrompt').textContent=m.prompt||'';$('#mActs').innerHTML='';$('#modal').classList.add('on')};
     d.querySelector('.macts').onclick=e=>{const b=e.target.closest('button');if(!b)return;
       if(b.dataset.a==='anim')useAsFrame(m.genImg,m.url);
-      if(b.dataset.a==='dl')downloadAny(m.genImg,'djo-ai-'+Date.now()+'.jpg');
+      if(b.dataset.a==='dl')downloadAny(m.genImg,'oria-'+Date.now()+'.jpg');
       if(b.dataset.a==='again'){$('#chatIn').value=m.ask||('Crée une autre image : '+(m.prompt||''));sendChat()}}}
-  else{d.innerHTML=`<div class="body">${md(m.content)}</div>${m.via?`<div class="via">${esc(m.via)}</div>`:''}<div class="macts"><button data-a="copy" type="button">📋 Copier</button><button data-a="read" type="button">🔊 Lire</button><button data-a="img" type="button">🎨 En image</button></div>`;
+  else{d.innerHTML=`<div class="body">${md(m.content)}</div>${m.via?`<div class="via">${esc(m.via)}</div>`:''}<div class="macts"><button data-a="copy" type="button">${ic('copy')} Copier</button><button data-a="read" type="button">${ic('volume')} Lire</button><button data-a="img" type="button">${ic('image')} En image</button></div>`;
     d.querySelector('.macts').onclick=e=>{const b=e.target.closest('button');if(!b)return;
       if(b.dataset.a==='copy')copyText(m.content);
       if(b.dataset.a==='read')speak(m.content,b);
@@ -997,29 +1003,29 @@ async function sendChat(){
     if($('#chatVoice').checked)speak(got);
   }catch(e){
     if(e.name==='AbortError'&&got){c.msgs.push({role:'assistant',content:got+' …',via});saveChats()}
-    else if(e.name!=='AbortError'){bubble.innerHTML='⚠️ '+esc(e.message)+(/fournisseur|Mode/.test(e.message)?' <button class="mini" data-go="providers" type="button">Mes fournisseurs IA</button>':'');chatAbort=null;send.textContent='➤';send.title='Envoyer';return}
+    else if(e.name!=='AbortError'){bubble.innerHTML='⚠️ '+esc(e.message)+(/fournisseur|Mode/.test(e.message)?' <button class="mini" data-go="providers" type="button">Mes fournisseurs IA</button>':'');chatAbort=null;send.innerHTML=ic('send');send.title='Envoyer';return}
   }
-  chatAbort=null;send.textContent='➤';send.title='Envoyer';renderChat();
+  chatAbort=null;send.innerHTML=ic('send');send.title='Envoyer';renderChat();
 }
 // Export et copie
 function chatToMarkdown(c){
-  const lines=['# '+c.title,'',`_Exporté depuis Djo AI le ${new Date().toLocaleString('fr-FR')}_`,''];
-  c.msgs.forEach(m=>{lines.push(m.role==='user'?'**'+(userName()||'Moi')+' :**':'**Djo AI :**');lines.push('');lines.push(m.content||'');if(m.genImg)lines.push('','_(image créée — prompt : '+(m.prompt||'')+')_');lines.push('')});
+  const lines=['# '+c.title,'',`_Exporté depuis '+BRAND+' le ${new Date().toLocaleString('fr-FR')}_`,''];
+  c.msgs.forEach(m=>{lines.push(m.role==='user'?'**'+(userName()||'Moi')+' :**':'**ORIA :**');lines.push('');lines.push(m.content||'');if(m.genImg)lines.push('','_(image créée — prompt : '+(m.prompt||'')+')_');lines.push('')});
   return lines.join('\n');
 }
-function chatToText(c){return c.msgs.map(m=>(m.role==='user'?(userName()||'Moi'):'Djo AI')+' : '+(m.content||'')).join('\n\n')}
+function chatToText(c){return c.msgs.map(m=>(m.role==='user'?(userName()||'Moi'):'ORIA')+' : '+(m.content||'')).join('\n\n')}
 function saveText(text,name,type){const b=new Blob([text],{type});downloadAny(b,name)}
 const fileSafe=s=>String(s||'conversation').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'document';
 $('#chatCopyAll').onclick=()=>{const c=curChat();if(!c.msgs.length)return toast('Conversation vide');copyText(chatToText(c))};
 $('#chatExport').onclick=async()=>{
   const c=curChat();
-  const ok=await sheet({title:'Exporter',html:`<p>Exporter « ${esc(c.title)} » :</p><div class="mlist"><button class="btn ghost" data-x="md" type="button">📝 Cette conversation (.md, lisible partout)</button><button class="btn ghost" data-x="txt" type="button">📄 Cette conversation (.txt)</button><button class="btn ghost" data-x="all" type="button">💾 Toutes les conversations (.json, sauvegarde)</button></div>`,yes:'Fermer',yesOnly:true});
+  const ok=await sheet({title:'Exporter',html:`<p>Exporter « ${esc(c.title)} » :</p><div class="mlist"><button class="btn ghost" data-x="md" type="button">📝 Cette conversation (.md, lisible partout)</button><button class="btn ghost" data-x="txt" type="button">📄 Cette conversation (.txt)</button><button class="btn ghost" data-x="all" type="button">${ic('save')} Toutes les conversations (.json, sauvegarde)</button></div>`,yes:'Fermer',yesOnly:true});
   void ok;
 };
 $('#sBody').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const c=curChat();
-  if(b.dataset.x==='md')saveText(chatToMarkdown(c),'djo-ai-'+fileSafe(c.title)+'.md','text/markdown');
-  if(b.dataset.x==='txt')saveText(chatToText(c),'djo-ai-'+fileSafe(c.title)+'.txt','text/plain');
-  if(b.dataset.x==='all')saveText(JSON.stringify({app:'Djo AI',version:APP_VERSION,exported:new Date().toISOString(),conversations:CHATS},null,1),'djo-ai-conversations.json','application/json');
+  if(b.dataset.x==='md')saveText(chatToMarkdown(c),'oria-'+fileSafe(c.title)+'.md','text/markdown');
+  if(b.dataset.x==='txt')saveText(chatToText(c),'oria-'+fileSafe(c.title)+'.txt','text/plain');
+  if(b.dataset.x==='all')saveText(JSON.stringify({app:BRAND,version:APP_VERSION,exported:new Date().toISOString(),conversations:CHATS},null,1),'oria-conversations.json','application/json');
   closeSheet(true);toast('Export prêt ⬇️')});
 async function deleteChat(id){
   const c=CHATS.find(x=>x.id===id);if(!c)return false;
@@ -1027,7 +1033,7 @@ async function deleteChat(id){
   CHATS=CHATS.filter(x=>x.id!==id);if(CUR===id)CUR=CHATS[0]?CHATS[0].id:null;saveChats();renderChat();toast('Conversation supprimée');return true;
 }
 $('#chatDel').onclick=()=>deleteChat(curChat().id);
-function listHtml(){return CHATS.length?`<div class="clist">${CHATS.map(c=>`<div class="citem ${c.id===CUR?'on':''}" data-id="${esc(c.id)}"><div class="ct" data-o="1"><b>${esc(c.title)}</b><small>${c.msgs.length} message${c.msgs.length>1?'s':''}${c.updated||c.created?' · '+fmtDate(c.updated||c.created):''}</small></div><button class="mini" data-d="1" type="button" aria-label="Supprimer" style="color:var(--err)">🗑️</button></div>`).join('')}</div>`:'<p class="hint">Aucune conversation.</p>'}
+function listHtml(){return CHATS.length?`<div class="clist">${CHATS.map(c=>`<div class="citem ${c.id===CUR?'on':''}" data-id="${esc(c.id)}"><div class="ct" data-o="1"><b>${esc(c.title)}</b><small>${c.msgs.length} message${c.msgs.length>1?'s':''}${c.updated||c.created?' · '+fmtDate(c.updated||c.created):''}</small></div><button class="mini" data-d="1" type="button" aria-label="Supprimer" style="color:var(--err)">${ic('trash')}</button></div>`).join('')}</div>`:'<p class="hint">Aucune conversation.</p>'}
 $('#chatList').onclick=()=>{sheet({title:'Conversations',html:listHtml(),yes:'Fermer',yesOnly:true})};
 $('#sBody').addEventListener('click',async e=>{const it=e.target.closest('.citem');if(!it)return;const id=it.dataset.id;
   if(e.target.closest('[data-d]')){closeSheet(false);await deleteChat(id);if(CHATS.length)$('#chatList').click();return}

@@ -1,10 +1,13 @@
-DJO AI - ANDROID (téléphone, tablette, Samsung Galaxy Fold)
+ORIA PRO et ORIA EASY - ANDROID (téléphone, tablette, Samsung Galaxy Fold)
 
 1. Ouvre Chrome ou Samsung Internet.
 2. Va sur : https://djolivier71-source.github.io/djo-ai-test/
    (ou scanne le QR code QR-version-test.png)
 3. Menu ⋮ (trois points) -> "Installer l'application" ou "Ajouter à l'écran d'accueil".
-4. Ouvre Djo AI depuis l'écran d'accueil.
-5. Assistant de démarrage (ou 🔌 Mes fournisseurs IA, en haut à droite) -> choisis un fournisseur -> « Créer une clé » -> colle TA clé -> Enregistrer -> Tester la connexion.
+4. Ouvre ORIA depuis l'écran d'accueil.
+5. Assistant de démarrage (ou Mes fournisseurs IA) -> choisis un fournisseur -> « Créer une clé » -> colle TA clé -> Enregistrer -> Tester la connexion.
 
 Aucun fichier APK n'est nécessaire : l'application s'installe directement depuis Chrome.
+
+ORIA EASY (version simplifiée pour les proches) : même procédure avec
+https://djolivier71-source.github.io/djo-ai-test/easy/  (les deux applications s’installent côte à côte).

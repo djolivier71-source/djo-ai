@@ -1,10 +1,13 @@
-DJO AI - WINDOWS
+ORIA PRO et ORIA EASY - WINDOWS
 
 1. Ouvre Microsoft Edge ou Google Chrome.
 2. Va sur : https://djolivier71-source.github.io/djo-ai-test/
 3. Clique sur l'icône d'installation à droite de la barre d'adresse
-   (ou menu ... -> Applications -> Installer Djo AI).
-4. Djo AI s'ouvre dans sa fenêtre et apparaît dans le menu Démarrer.
-5. Assistant de démarrage (ou 🔌 Mes fournisseurs IA, en haut à droite) -> choisis un fournisseur -> « Créer une clé » -> colle TA clé -> Enregistrer -> Tester la connexion.
+   (ou menu ... -> Applications -> Installer ORIA).
+4. ORIA s'ouvre dans sa fenêtre et apparaît dans le menu Démarrer.
+5. Assistant de démarrage (ou Mes fournisseurs IA) -> choisis un fournisseur -> « Créer une clé » -> colle TA clé -> Enregistrer -> Tester la connexion.
 
-Astuce : ouvre GUIDE-FAMILLE.html (double-clic) pour le guide illustré.
+Astuce : ouvre guide/easy.html (double-clic) pour le guide illustré.
+
+ORIA EASY (version simplifiée pour les proches) : même procédure avec
+https://djolivier71-source.github.io/djo-ai-test/easy/  (les deux applications s’installent côte à côte).

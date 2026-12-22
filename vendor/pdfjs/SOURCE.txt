@@ -1,0 +1,5 @@
+pdf.js (pdfjs-dist 6.5.438, build « legacy »), Mozilla, licence Apache 2.0.
+Source : https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz
+Fichiers copiés sans modification (extension .mjs renommée en .js pour un type MIME sûr sur tous les hébergeurs).
+522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42  vendor/pdfjs/pdf.min.js
+b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31  vendor/pdfjs/pdf.worker.min.js

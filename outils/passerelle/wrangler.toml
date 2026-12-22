@@ -1,0 +1,24 @@
+# ORIA — passerelle personnelle. Déploiement : voir distribution/GUIDE-PASSERELLE-CLOUDFLARE.md
+# Offre gratuite Workers : aucun abonnement n'est nécessaire pour ce Worker.
+name = "oria-passerelle"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Pas de journalisation des requêtes (laisser désactivé pour ne garder aucune trace)
+[observability]
+enabled = false
+
+[vars]
+ALLOWED_ORIGINS = "https://djolivier71-source.github.io"
+RATE_PER_MIN = "30"
+
+# Facultatif : limite de débit gérée par Cloudflare (si disponible sur ton offre). Décommente pour l'activer.
+# [[ratelimits]]
+# name = "RATE_LIMITER"
+# namespace_id = "1001"
+#   [ratelimits.simple]
+#   limit = 30
+#   period = 60
+
+# Le secret USER_TOKENS ne s'écrit JAMAIS ici : commande « npx wrangler secret put USER_TOKENS ».

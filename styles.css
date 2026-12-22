@@ -1,4 +1,5 @@
-/* Djo AI — styles (design sombre d'origine conservé) */
+/* ORIA 3.0 — styles communs PRO et EASY (base sombre d origine + Color Edition) */
+[hidden]{display:none!important}
 :root{
   --bg:#0b0b12;--card:#15151f;--card2:#1d1d2a;--line:#2a2a3a;--txt:#f2f2f7;--mut:#9a9ab0;
   --acc:#ff5c8a;--acc2:#7c5cff;--ok:#3ddc97;--warn:#ffb547;--err:#ff5c5c;
@@ -215,7 +216,7 @@ body.expert .row.expert-only,body.expert .chips.expert-only,body.expert .seg.exp
 .row.tight .mini{white-space:nowrap;padding:8px 6px;font-size:13.5px;min-width:0}
 
 /* =====================================================================
-   DJO AI 3.0 — COLOR EDITION
+   ORIA 3.0 — COLOR EDITION (héritée de Djo AI 3.0)
    Trois thèmes (Flashy par défaut, Clair, Sombre), une couleur par module,
    dégradés, verre dépoli léger, animations discrètes désactivables.
    ===================================================================== */
@@ -381,3 +382,40 @@ html.noanim *,html.noanim *::before,html.noanim *::after{animation:none!importan
 /* Cibles tactiles confortables (≥ 40 px) */
 .msg .macts button{min-height:40px;padding:8px 12px;font-size:13px}
 .favb{width:40px;height:40px}
+
+/* ================= ORIA 3.0 : identité, icônes, accueil ================= */
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;flex:none}
+i.icw{font-style:normal;display:inline-flex;align-items:center}
+header .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:none;border:0;color:var(--txt);font:inherit;cursor:pointer;padding:0;text-align:left}
+header .brand img{width:52px;height:52px;flex:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
+header .bname{font-size:20px;letter-spacing:.02em;white-space:nowrap}
+header .bname b{font-weight:800}
+header .bname .ed{font-size:11px;font-weight:800;margin-left:4px;padding:3px 8px;border-radius:999px;color:#fff;background:linear-gradient(90deg,#2563EB,#9333EA,#DB2777,#EA580C);vertical-align:middle;letter-spacing:.03em}
+html[data-edition="easy"] header .bname .ed{background:linear-gradient(90deg,#059669,#0EA5E9,#F59E0B)}
+header .hbtn{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);display:grid;place-items:center;cursor:pointer;font-size:20px}
+header .hbtn:hover{background:var(--card2)}
+@media (max-width:420px){header .brand img{width:44px;height:44px}header .bname{font-size:17px}header .keydot span{display:none}}
+h2{display:flex;align-items:center;gap:10px}
+h2 i.icw{width:38px;height:38px;border-radius:12px;justify-content:center;background:var(--grad);color:#fff;font-size:20px;flex:none}
+body{line-height:1.5}
+.hint{line-height:1.5}
+nav button span .ic{width:24px;height:24px}
+.tile .ti .ic{width:32px;height:32px;stroke-width:1.8}
+.tiles.small .tile .ti .ic{width:24px;height:24px}
+.tile .star{opacity:.75}.tile .star.on{opacity:1;color:#FDE047}.tile .star.on .ic{fill:currentColor}
+.drop>i.icw{font-size:22px}
+.pill .ic{width:15px;height:15px}
+.hsec{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 8px}
+.hsec b{font-size:16px}
+.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.recent .rc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden;cursor:pointer;color:var(--txt);font:inherit;display:flex;flex-direction:column;text-align:left}
+.recent .rc img,.recent .rc video,.recent .rci{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.recent .rci{display:grid;place-items:center;font-size:34px;color:#fff;background:var(--grad)}
+.recent .rc small{padding:6px 8px;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vst{padding:10px 12px;border-radius:12px;background:var(--card2);margin:0 0 10px}
+.vst.ok{border-left:4px solid var(--ok)}.vst.warn{border-left:4px solid var(--warn)}
+.f-account{background:#CA8A04}.f-credit{background:#EA580C}
+.ftag.f-account{color:#EAB308}.ftag.f-credit{color:#F97316}
+pre.raw{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:14px;margin:0;max-height:50vh;overflow:auto}
+html[data-edition="pro"] .easy-only,html[data-edition="easy"] .pro-only{display:none!important}

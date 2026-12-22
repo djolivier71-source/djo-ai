@@ -1,4 +1,4 @@
-/* Djo AI 3.0 Color Edition : fournisseurs IA.
+/* ORIA 3.0 (PRO et EASY) : fournisseurs IA.
    Ce fichier ne contient AUCUNE clé. Chaque utilisateur saisit ses propres clés, stockées sur son appareil.
    Toutes les informations (adresses, modèles, tarifs, limites, CORS) ont été vérifiées le 22/12/2026
    dans la documentation officielle de chaque fournisseur, et le CORS par des requêtes OPTIONS réelles.
@@ -9,10 +9,14 @@ const PROV_VERIFIED='22/12/2026';
 /* free :
    'free'    gratuit confirmé par la doc, quel que soit le compte
    'trial'   gratuit temporairement (offre limitée dans le temps, doc officielle)
-   'tier'    gratuit seulement si TON compte est en offre gratuite (sans moyen de paiement) : l'app te le demande
+   'tier'    gratuit seulement si TON compte est en offre gratuite (sans moyen de paiement).
+             Après déclaration de l'utilisateur, le statut devient 'account' : « gratuit selon ton compte,
+             non garanti ». L'app ne peut pas vérifier le type de compte : ces modèles ne sont acceptés en mode
+             « Gratuit uniquement » que si l'utilisateur l'autorise explicitement (réglage désactivé par défaut).
+   'credit'  crédit d'essai (souvent avec carte), puis payant : jamais en mode gratuit
    'paid'    payant
-   'unknown' tarif non confirmé : traité comme payant possible */
-const FREE_TXT={free:'Gratuit',trial:'Gratuit temporairement',tier:'Gratuit si ton compte est gratuit',paid:'Payant',unknown:'Tarif non confirmé'};
+   'unknown' tarif non confirmé : bloqué en mode gratuit */
+const FREE_TXT={free:'Gratuit sous quota',trial:'Gratuit temporairement',tier:'Selon ton compte',account:'Gratuit selon ton compte (non garanti)',credit:'Crédit d\'essai, puis payant',paid:'Payant',unknown:'Tarif non confirmé'};
 const PLAN_Q={
   q:'Ton compte chez ce fournisseur est-il gratuit ?',
   o:[['free','Gratuit : je n\'ai ajouté aucune carte ni moyen de paiement'],['paid','Payant : j\'ai ajouté une carte, des crédits ou un abonnement']]
@@ -25,7 +29,7 @@ const PROVIDERS=[
   cors:'ok',base:'https://apihub.agnes-ai.com/v1',multiKey:true,
   caps:['chat','vision','image','video'],
   extraBody:{chat_template_kwargs:{enable_thinking:false}},
-  help:'Fournisseur d\'origine de Djo AI (chat, images, vidéos). Crée ta clé dans le tableau de bord développeur Agnès : elle commence par « sk- ». Tu peux en ajouter plusieurs.',
+  help:'Fournisseur d\'origine de l\'application (chat, images, vidéos). Crée ta clé dans le tableau de bord développeur Agnès : elle commence par « sk- ». Tu peux en ajouter plusieurs.',
   limits:'Limites selon ta formule Agnès (nombre de vidéos par minute, etc.). Information non disponible via l\'API.',
   pricing:'Agnes 3.0 Flash et les images : gratuits temporairement. Vidéo 2.5 Flash : 0 $ (essai limité). Vidéo 2.5 : 0,025 à 0,055 $/s. Vidéo 3.0 : 0,08 $/s.',
   test:{path:'chat'},
@@ -78,7 +82,7 @@ const PROVIDERS=[
   caps:['chat','vision'],dynamicFree:true,
   help:'Un seul compte pour des centaines de modèles. Les modèles dont le nom finit par « :free » sont gratuits. L\'app récupère la liste à jour des modèles gratuits.',
   limits:'Modèles « :free » : 20 requêtes/min, 50 requêtes/jour (1 000/jour si tu as acheté au moins 10 crédits). Un solde négatif peut bloquer aussi les modèles gratuits.',
-  pricing:'Modèles « :free » : 0 $. Les autres modèles sont payants (prix affiché par modèle sur openrouter.ai). Djo AI n\'utilise que les modèles « :free ».',
+  pricing:'Modèles « :free » : 0 $. Les autres modèles sont payants (prix affiché par modèle sur openrouter.ai). ORIA n\'utilise que les modèles « :free ».',
   test:{path:'/key'},quota:'openrouter',
   models:{chat:[
     {id:'google/gemma-4-31b-it:free',label:'Gemma 4 31B (gratuit, vision)',free:'free',speed:2,quality:2,vision:true},
@@ -169,7 +173,7 @@ const PROVIDERS=[
   limits:'Limites par minute, heure et jour selon le niveau (Free Trial ou Pay as You Go), visibles dans la console.',
   pricing:'Payant après les crédits d\'essai. Tarifs par modèle sur le site Cerebras (non repris ici : page non lisible le 22/12/2026).',
   test:{path:'/models'},
-  models:{chat:[{id:'gpt-oss-120b',label:'GPT-OSS 120B',free:'paid',speed:3,quality:3},{id:'qwen-3.8-27b',label:'Qwen 3.8 27B',free:'paid',speed:3,quality:3}]}
+  models:{chat:[{id:'gpt-oss-120b',label:'GPT-OSS 120B',free:'credit',speed:3,quality:3},{id:'qwen-3.8-27b',label:'Qwen 3.8 27B',free:'credit',speed:3,quality:3}]}
 },
 {
   id:'fal',name:'fal.ai',short:'fal',color:'#a855f7',
@@ -177,7 +181,7 @@ const PROVIDERS=[
   cors:'ok',queue:'https://queue.fal.run',
   fields:[{k:'key',label:'Clé API fal',ph:'Clé',secret:true}],
   caps:['image','video','tts'],authScheme:'Key',
-  help:'Images, vidéos et voix de nombreux modèles. ⚠️ fal recommande de ne jamais mettre une clé dans une application web : utilise une clé dédiée à Djo AI, avec un plafond de dépenses bas, ou ta passerelle personnelle.',
+  help:'Images, vidéos et voix de nombreux modèles. ⚠️ fal recommande de ne jamais mettre une clé dans une application web : utilise une clé dédiée à ORIA, avec un plafond de dépenses bas, ou ta passerelle personnelle.',
   limits:'Information non disponible via l\'API.',
   pricing:'Payant (crédits prépayés). FLUX.1 schnell : 0,003 $ par mégapixel. Kling 3 Pro : 0,112 $/s sans son. MiniMax Speech 02 HD : 0,10 $ / 1 000 caractères. Pas de frais en cas d\'erreur serveur.',
   test:{path:'none'},
@@ -207,28 +211,53 @@ const PROV=Object.fromEntries(PROVIDERS.map(p=>[p.id,p]));
 const MM_VOICES=[['French_FemaleAnchor','Présentatrice'],['French_MaleNarrator','Narrateur'],['French_Female_News Anchor','Présentatrice patiente'],['French_Male_Speech_New','Homme posé'],['French_CasualMan','Homme décontracté'],['French_MovieLeadFemale','Héroïne de film']];
 
 /* ================= CONFIGURATION ET CLÉS =================
-   ⚠️ localStorage n'est PAS un coffre-fort : toute page servie depuis la même origine
-   (djolivier71-source.github.io) peut le lire. Option proposée : verrouiller les clés par un code
-   (chiffrement AES-GCM, clé dérivée PBKDF2), déchiffrées seulement en mémoire pendant la session. */
+   Les clés ne sont JAMAIS écrites en clair par ORIA (sauf données héritées que l'utilisateur
+   choisit de garder telles quelles). Deux protections « au repos » :
+   - « device » (par défaut) : clé AES-GCM 256 bits NON EXPORTABLE, générée par le navigateur et rangée
+     dans IndexedDB. Les clés API chiffrées sont dans localStorage. Protège contre la lecture directe du
+     stockage, les sauvegardes et exports, mais PAS contre un script malveillant exécuté sur la même
+     origine (il pourrait demander au navigateur de déchiffrer).
+   - « pass » (verrou par code) : clé dérivée du code (PBKDF2-SHA-256, 600 000 itérations) ; le code n'est
+     jamais enregistré. Clés illisibles tant que l'app est verrouillée, même pour un script de la même origine.
+   localStorage n'est pas un coffre-fort : voir RAPPORT-ORIA-3.0.md. */
 let PCFG={}; // chargé par app.js juste après la définition de « store »
 const SECRET_KEYS=['key','gwtok'];
 let VAULT_KEY=null; // CryptoKey en mémoire uniquement
+const KS_DB=()=>EDITION==='easy'?'oria-keystore-easy':'oria-keystore';
+function ksIdb(mode,fn){return new Promise((res,rej)=>{let r;try{r=indexedDB.open(KS_DB(),1)}catch(e){return rej(e)}r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>rej(r.error);r.onsuccess=()=>{const t=r.result.transaction('k',mode);const q=fn(t.objectStore('k'));t.oncomplete=()=>{r.result.close();res(q&&q.result)};t.onerror=()=>{r.result.close();rej(t.error)}}})}
 const Vault={
-  on(){return !!store.get('vault',null)},
+  ITER:600000,
+  rec(){return store.get('vault',null)},
+  on(){return !!this.rec()},
+  mode(){const v=this.rec();return v?(v.mode||'pass'):null},
   locked(){return this.on()&&!VAULT_KEY},
-  async derive(pass,salt){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])},
   b64(u8){let s='';u8.forEach(c=>s+=String.fromCharCode(c));return btoa(s)},
   unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))},
+  async derive(pass,salt,it){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it||this.ITER,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])},
+  async deviceKey(create){let k=null;try{k=await ksIdb('readonly',s=>s.get('device'))}catch(e){}if(k||!create)return k;k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await ksIdb('readwrite',s=>s.put(k,'device'));return k},
+  async available(){try{return !!(window.crypto&&crypto.subtle&&window.indexedDB&&await this.deviceKey(true))}catch(e){return false}},
   secrets(){const o={agnes:KEYS.slice(),prov:{}};for(const [id,c] of Object.entries(PCFG)){o.prov[id]={};SECRET_KEYS.forEach(k=>{if(c[k])o.prov[id][k]=c[k]})}return o},
-  async seal(){if(!VAULT_KEY)return;const v=store.get('vault');const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},VAULT_KEY,new TextEncoder().encode(JSON.stringify(this.secrets()))));store.set('vault',{salt:v.salt,iv:this.b64(iv),ct:this.b64(ct),v:1})},
-  async enable(pass){const salt=crypto.getRandomValues(new Uint8Array(16));VAULT_KEY=await this.derive(pass,salt);store.set('vault',{salt:this.b64(salt),iv:'',ct:''});await this.seal();writePublic();store.del('keys')},
-  async unlock(pass){const v=store.get('vault');const k=await this.derive(pass,this.unb64(v.salt));let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:this.unb64(v.iv)},k,this.unb64(v.ct))}catch(e){throw new Error('Code incorrect')}VAULT_KEY=k;const o=JSON.parse(new TextDecoder().decode(pt));KEYS.length=0;(o.agnes||[]).forEach(x=>KEYS.push(x));for(const [id,s] of Object.entries(o.prov||{})){PCFG[id]=Object.assign(PCFG[id]||{},s)}},
-  async disable(){const s=this.secrets();store.del('vault');VAULT_KEY=null;store.set('keys',s.agnes);writePublic(true)}
+  async seal(){if(!VAULT_KEY)return;const v=this.rec()||{};const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},VAULT_KEY,new TextEncoder().encode(JSON.stringify(this.secrets()))));store.set('vault',{mode:v.mode||'pass',salt:v.salt||'',it:v.it,iv:this.b64(iv),ct:this.b64(ct),v:2})},
+  load(o){KEYS.length=0;(o.agnes||[]).forEach(x=>KEYS.push(x));for(const [id,s] of Object.entries(o.prov||{})){PCFG[id]=Object.assign(PCFG[id]||{},s)}},
+  wipeMem(){KEYS.length=0;for(const c of Object.values(PCFG))SECRET_KEYS.forEach(k=>{if(c)delete c[k]})},
+  async open(k){const v=this.rec();if(!v.ct){VAULT_KEY=k;return}let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:this.unb64(v.iv)},k,this.unb64(v.ct))}catch(e){throw new Error(v.mode==='device'?'Clés illisibles sur ce navigateur (clé de l\'appareil absente).':'Code incorrect')}VAULT_KEY=k;this.load(JSON.parse(new TextDecoder().decode(pt)))},
+  // Protection par l'appareil (par défaut). Efface les copies en clair.
+  async enableDevice(){const k=await this.deviceKey(true);if(!k)throw new Error('Stockage sécurisé indisponible sur ce navigateur');VAULT_KEY=k;store.set('vault',{mode:'device',iv:'',ct:''});await this.seal();writePublic();store.del('keys')},
+  async enable(pass){const salt=crypto.getRandomValues(new Uint8Array(16));VAULT_KEY=await this.derive(pass,salt);store.set('vault',{mode:'pass',salt:this.b64(salt),it:this.ITER,iv:'',ct:''});await this.seal();writePublic();store.del('keys')},
+  async unlockDevice(){const k=await this.deviceKey(false);if(!k)throw new Error('Clé de l\'appareil introuvable : les clés chiffrées ne peuvent pas être relues ici. Ressaisis-les dans Mes fournisseurs IA.');await this.open(k)},
+  async unlock(pass){const v=this.rec();if(v.mode==='device')return this.unlockDevice();await this.open(await this.derive(pass,this.unb64(v.salt),v.it||310000));if((v.it||310000)<this.ITER){const s=this.secrets();await this.enable(pass);this.load(s)}},
+  lock(){if(this.mode()!=='pass')return false;VAULT_KEY=null;this.wipeMem();return true},
+  // Retire le code : on repasse en protection par l'appareil (jamais en clair, sauf si indisponible).
+  async disable(){const s=this.secrets();VAULT_KEY=null;store.del('vault');this.load(s);if(await this.available()){await this.enableDevice()}else{store.set('keys',s.agnes);writePublic(true)}},
+  // Secrets hérités écrits en clair par Djo AI 1.0 à 3.0 (avant protection)
+  legacyPlain(){const raw=store.get('prov',{})||{};return (!this.on()&&(store.get('keys',[]).length>0||Object.values(raw).some(c=>c&&SECRET_KEYS.some(k=>c[k]))))}
 };
-// Écrit la configuration : sans les secrets si le coffre est actif.
+// Écrit la configuration publique (sans secrets si une protection est active).
 function writePublic(withSecrets){const out={};for(const [id,c] of Object.entries(PCFG)){out[id]={...c};if(Vault.on()&&!withSecrets)SECRET_KEYS.forEach(k=>delete out[id][k])}store.set('prov',out)}
-async function saveProvCfg(){writePublic();if(Vault.on())await Vault.seal()}
-async function saveKeys(){if(Vault.on()){await Vault.seal()}else store.set('keys',KEYS)}
+// Première clé enregistrée sans protection : on active la protection par l'appareil si possible.
+async function ensureProtected(){if(Vault.on()||Vault.legacyPlain())return;if(await Vault.available())await Vault.enableDevice()}
+async function saveProvCfg(){if(!Vault.on())await ensureProtected();writePublic();if(Vault.on())await Vault.seal()}
+async function saveKeys(){if(!Vault.on())await ensureProtected();if(Vault.on()){await Vault.seal()}else store.set('keys',KEYS)}
 const pcfg=id=>PCFG[id]||{};
 function hasCreds(id){const p=PROV[id];if(!p)return false;if(p.multiKey)return KEYS.length>0;const c=pcfg(id);return !!c.key&&(p.fields||[]).every(f=>f.type==='select'||!!c[f.k])}
 function reachable(id){const p=PROV[id];if(p.cors==='gateway')return !!(pcfg(id).gw&&pcfg(id).gwtok);return true}
@@ -238,14 +267,15 @@ function allSecrets(){const s=[...KEYS];for(const c of Object.values(PCFG))SECRE
 /* ================= GRATUITÉ EFFECTIVE ================= */
 function effFree(pid,m){
   if(!m)return 'unknown';
-  if(m.free==='tier'){const pl=pcfg(pid).plan;return pl==='free'?'free':pl==='paid'?'paid':'unknown'}
+  if(m.free==='tier'){const pl=pcfg(pid).plan;return pl==='free'?'account':pl==='paid'?'paid':'unknown'}
   return m.free||'unknown';
 }
-const isFreeNow=s=>s==='free'||s==='trial';
+// « account » n'est compté comme gratuit que si l'utilisateur l'a explicitement accepté.
+const isFreeNow=s=>s==='free'||s==='trial'||(s==='account'&&routeCfg().acceptAccount===true);
 
 /* ================= SÉLECTEUR INTELLIGENT ================= */
 const ROUTE_MODES=[['free','🟢 Gratuit uniquement'],['auto','✨ Automatique'],['fast','⚡ Rapide'],['quality','🏆 Meilleure qualité'],['provider','🏷️ Fournisseur choisi'],['model','🎯 Modèle choisi']];
-function routeCfg(){const r=store.get('route',null)||{};return {mode:r.mode||'free',provider:r.provider||'',model:r.model||'',order:Array.isArray(r.order)&&r.order.length?r.order.filter(i=>PROV[i]).concat(PROVIDERS.map(p=>p.id).filter(i=>!(r.order||[]).includes(i))):PROVIDERS.map(p=>p.id),autoFreeFallback:r.autoFreeFallback!==false}}
+function routeCfg(){const r=store.get('route',null)||{};return {mode:r.mode||'free',provider:r.provider||'',model:r.model||'',order:Array.isArray(r.order)&&r.order.length?r.order.filter(i=>PROV[i]).concat(PROVIDERS.map(p=>p.id).filter(i=>!(r.order||[]).includes(i))):PROVIDERS.map(p=>p.id),autoFreeFallback:r.autoFreeFallback!==false,acceptAccount:r.acceptAccount===true}}
 function setRoute(patch){store.set('route',Object.assign(routeCfg(),patch))}
 // Liste ordonnée des couples {pid, m, st} utilisables pour une capacité.
 function candidates(cap,{vision=false}={}){
@@ -281,7 +311,7 @@ function genLog(entry){const l=store.get('genlog',[]);l.unshift(Object.assign({t
 async function budgetGate(usd,what){
   const b=Number(store.get('budget',0))||0;if(!b||!(usd>0))return true;
   const spent=monthSpend();if(spent+usd<=b)return true;
-  return sheet({title:'Budget indicatif dépassé',danger:true,yes:'Continuer quand même',html:`<p>Ce mois-ci, Djo AI a estimé <b>${money(spent)}</b> de dépenses. ${esc(what)} ajouterait environ <b>${money(usd)}</b>, au-delà de ton budget indicatif de <b>${money(b)}</b>.</p><p class="hint">⚠️ Ce budget est calculé par Djo AI sur cet appareil : il ne bloque pas la facturation chez le fournisseur. Pour une vraie limite, règle un plafond de dépenses dans la console du fournisseur.</p>`});
+  return sheet({title:'Budget indicatif dépassé',danger:true,yes:'Continuer quand même',html:`<p>Ce mois-ci, ORIA a estimé <b>${money(spent)}</b> de dépenses. ${esc(what)} ajouterait environ <b>${money(usd)}</b>, au-delà de ton budget indicatif de <b>${money(b)}</b>.</p><p class="hint">⚠️ Ce budget est calculé par Djo AI sur cet appareil : il ne bloque pas la facturation chez le fournisseur. Pour une vraie limite, règle un plafond de dépenses dans la console du fournisseur.</p>`});
 }
 
 /* ================= APPELS HTTP ================= */
@@ -299,7 +329,7 @@ function provUrl(p,url,{forceDirect=false}={}){
   if(!forceDirect&&c.gw&&(p.cors==='gateway'||c.useGw)){const u=new URL(url);return c.gw.replace(/\/+$/,'')+'/'+p.id+u.pathname+u.search}
   return url;
 }
-function provHeaders(p,key,extra={}){const h=Object.assign({},extra);if(key)h.Authorization=provAuth(p,key);const c=pcfg(p.id);if(c.gw&&c.gwtok&&(p.cors==='gateway'||c.useGw))h['X-Djo-Gateway']=c.gwtok;return h}
+function provHeaders(p,key,extra={}){const h=Object.assign({},extra);if(key)h.Authorization=provAuth(p,key);const c=pcfg(p.id);if(c.gw&&c.gwtok&&(p.cors==='gateway'||c.useGw))h['X-Oria-Gateway']=c.gwtok;return h}
 async function fetchT(url,opts={},ms=90000){
   const ac=new AbortController();const t=setTimeout(()=>ac.abort('timeout'),ms);
   const outer=opts.signal;if(outer){if(outer.aborted)ac.abort();else outer.addEventListener('abort',()=>ac.abort(),{once:true})}
@@ -353,7 +383,7 @@ const paidOk=new Set(); // modèles payants confirmés pendant cette session
 async function confirmPaidChat(c){
   const k=c.pid+'|'+c.m.id;if(isFreeNow(c.st)||paidOk.has(k))return true;
   const price=c.m.in!=null?`${money(c.m.in)} entrée / ${money(c.m.out)} sortie par million de jetons (≈ ${money((800*c.m.in+600*c.m.out)/1e6)} pour un message moyen)`:'prix non confirmé';
-  const ok=await sheet({title:c.st==='unknown'?'Tarif non confirmé':'Modèle payant',yes:'Utiliser pour cette session',html:`<p><b>${esc(routeLabel(c))}</b></p><p>${c.st==='unknown'?'⚠️ La gratuité de ce modèle n\'est pas confirmée : il peut être facturé.':'Ce modèle est facturé au jeton.'}</p><p class="hint">Tarif : ${esc(price)}.</p><p class="hint">Djo AI ne passera jamais seul d'un modèle gratuit à un modèle payant.</p>`});
+  const ok=await sheet({title:c.st==='unknown'?'Tarif non confirmé':c.st==='account'?'Gratuit selon ton compte (non garanti)':c.st==='credit'?'Crédit d\'essai':'Modèle payant',yes:'Utiliser pour cette session',html:`<p><b>${esc(routeLabel(c))}</b></p><p>${c.st==='unknown'?'⚠️ La gratuité de ce modèle n\'est pas confirmée : il peut être facturé.':c.st==='account'?'Gratuit seulement si ton compte '+esc(c.p.name)+' n\'a aucun moyen de paiement enregistré. ORIA ne peut pas le vérifier : sinon, cet usage est facturé.':c.st==='credit'?'Consomme ton crédit d\'essai, puis est facturé.':'Ce modèle est facturé au jeton.'}</p><p class="hint">Tarif : ${esc(price)}.</p><p class="hint">ORIA ne passera jamais seul d'un modèle gratuit à un modèle payant.</p>`});
   if(ok)paidOk.add(k);return ok;
 }
 // Conversation avec le sélecteur intelligent. onRoute(c) affiche le fournisseur réellement utilisé.

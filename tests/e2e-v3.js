@@ -119,7 +119,12 @@ async function confirmSheet(page, yes = true) {
   await page.goto(BASE + 'index.html');
   await page.waitForTimeout(800);
   ok('Clés existantes conservées (Agnès, 2 clés)', /1 fournisseur/.test(await page.textContent('#keydot span')) && (await page.evaluate(() => JSON.parse(localStorage.getItem('vs_keys')).length)) === 2, await page.textContent('#keydot span'));
-  ok('3.0 : l\'accueil s\'ouvre par défaut, sans assistant pour un utilisateur existant', await page.isVisible('#v-home.on') && !(await page.isVisible('#sheet.on')));
+  ok('3.0 : l\'accueil s\'ouvre par défaut, sans assistant pour un utilisateur existant', await page.isVisible('#v-home.on') && !(await page.isVisible('#sTitle >> text=Bienvenue')));
+  // ORIA : clés héritées en clair → proposition (non imposée) de les protéger. Ici « Plus tard » : rien ne change.
+  await page.waitForSelector('#sheet.on', { timeout: 5000 });
+  ok('ORIA · Migration : protection des clés héritées proposée avec confirmation', /Protéger/.test(await page.textContent('#sTitle')) && /en clair/.test(await page.textContent('#sBody')));
+  await page.click('#sNo'); await page.waitForTimeout(300);
+  ok('ORIA · « Plus tard » : clés héritées laissées intactes (aucune suppression sans confirmation)', (await page.evaluate(() => JSON.parse(localStorage.getItem('vs_keys')).length)) === 2);
   ok('3.0 : mode « Gratuit uniquement » appliqué par défaut après la mise à jour', (await page.evaluate(() => routeCfg().mode)) === 'free');
   const sel = await page.$$eval('#chatSel option', o => o.map(x => x.textContent));
   ok('Conversations existantes conservées', sel.includes('Idées de vidéos') && sel.includes('Recette'), sel.join(' | '));
@@ -275,14 +280,14 @@ async function confirmSheet(page, yes = true) {
   ok('Galerie : suppression confirmée', (await page.$$('#gal .gi')).length === nGal - 1);
 
   // ===== 12. Entretien =====
-  await page.click('nav [data-v=settings]'); await page.waitForTimeout(400);
+  await page.click('#hdrSettings'); await page.waitForTimeout(400);
   ok('Affichage de l\'espace de stockage', /Images/.test(await page.textContent('#storInfo')));
   await page.click('#cacheClear'); await confirmSheet(page, true); await page.waitForTimeout(300);
   const after = await page.evaluate(() => ({ k: JSON.parse(localStorage.getItem('vs_keys')).length, c: JSON.parse(localStorage.getItem('vs_chats')).length }));
   await page.click('nav [data-v=gallery]'); await page.waitForTimeout(300);
   ok('Nettoyage du cache : clés, conversations et créations conservées', after.k === 2 && after.c === 2 && (await page.$$('#gal .gi')).length === nGal - 1, JSON.stringify(after));
   // mode expert
-  await page.click('nav [data-v=settings]');
+  await page.click('#hdrSettings');
   await page.click('label.sw:has(#expertTgl)');
   ok('Mode expert : journal technique visible', await page.isVisible('#log'));
   const logTxt = await page.textContent('#log');
@@ -335,8 +340,8 @@ async function confirmSheet(page, yes = true) {
   await p3.reload(); await p3.waitForTimeout(500);
   await c2.setOffline(true);
   await p3.reload(); await p3.waitForTimeout(800);
-  ok('Ouverture hors connexion', /Djo AI/.test(await p3.textContent('h1')));
-  ok('Cache v3 : version djo-ai-v3.0.0 et fichiers providers.js/ui3.js en cache', await p3.evaluate(async () => (await caches.keys()).includes('djo-ai-v3.0.0') && !!(await caches.match('providers.js')) && !!(await caches.match('ui3.js'))));
+  ok('Ouverture hors connexion', /ORIA PRO/.test(await p3.textContent('h1')));
+  ok('Cache ORIA PRO : nom limité à sa portée et fichiers du moteur en cache', await p3.evaluate(async () => { const k = await caches.keys(); return k.some(x => x.startsWith('oria-pro-3.0.1@') && x.endsWith(location.origin + '/')) && !!(await caches.match('providers.js')) && !!(await caches.match('ui3.js')) && !!(await caches.match('docs.js')); }));
 
   await b2r.close().catch(() => {});
   await require('./e2e-v3-fournisseurs.js')({ chromium, BASE, ok, PNG, OUT });

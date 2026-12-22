@@ -1,10 +1,13 @@
-DJO AI - IPHONE ET IPAD
+ORIA PRO et ORIA EASY - IPHONE ET IPAD
 
 1. Ouvre Safari (obligatoire pour l'installation).
 2. Va sur : https://djolivier71-source.github.io/djo-ai-test/
    (ou scanne le QR code avec l'appareil photo)
 3. Bouton Partager (carré avec une flèche) -> "Sur l'écran d'accueil" -> Ajouter.
-4. Ouvre Djo AI depuis l'écran d'accueil.
-5. Assistant de démarrage (ou 🔌 Mes fournisseurs IA, en haut à droite) -> choisis un fournisseur -> « Créer une clé » -> colle TA clé -> Enregistrer -> Tester la connexion.
+4. Ouvre ORIA depuis l'écran d'accueil.
+5. Assistant de démarrage (ou Mes fournisseurs IA) -> choisis un fournisseur -> « Créer une clé » -> colle TA clé -> Enregistrer -> Tester la connexion.
 
 Remarque : sur iPhone/iPad, chaque application installée a ses propres données.
+
+ORIA EASY (version simplifiée pour les proches) : même procédure avec
+https://djolivier71-source.github.io/djo-ai-test/easy/  (les deux applications s’installent côte à côte).

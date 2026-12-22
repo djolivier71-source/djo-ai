@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr" data-edition="easy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#140a2e">
+<meta name="color-scheme" content="dark light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ORIA EASY">
+<meta name="description" content="ORIA EASY 3.0 : l'intelligence artificielle facile. Poser une question, créer une image, une vidéo ou une musique.">
+<title>ORIA EASY</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../easy.css">
+</head>
+<body>
+<header>
+  <button class="brand" type="button" data-go="home" aria-label="ORIA EASY, accueil"><img src="logo-160.webp" alt="" width="52" height="52"><span class="bname"><b>ORIA</b> <span class="ed">EASY</span></span></button>
+  <h1 class="sr">ORIA EASY</h1>
+  <span class="offline" id="offBadge" hidden>Hors ligne</span>
+  <button class="keydot" id="keydot" type="button" style="background:none;border:0;font:inherit;cursor:pointer;min-height:40px" aria-label="Mes fournisseurs IA"><i></i><span>Fournisseurs</span></button>
+  <button class="hbtn" id="hdrSettings" type="button" data-go="settings" aria-label="Mes réglages" title="Mes réglages"><i data-ic="settings"></i></button>
+</header>
+
+<main>
+<!-- ================= ACCUEIL ================= -->
+<section class="view on" id="v-home">
+  <div class="hero">
+    <div class="hello" id="homeHello">Bonjour !</div>
+    <p class="sub">Que veux-tu faire ?</p>
+    <div class="status" id="homeStatus"></div>
+  </div>
+  <div class="ebig">
+    <button type="button" class="eb c-chat" data-emod="chat"><span class="ei"><i data-ic="question"></i></span><b>Poser une question</b><small>Écris ou parle, l'IA répond</small></button>
+    <button type="button" class="eb c-image" data-emod="image"><span class="ei"><i data-ic="image"></i></span><b>Créer une image</b><small>Décris, l'IA dessine</small></button>
+    <button type="button" class="eb c-video" data-emod="video"><span class="ei"><i data-ic="video"></i></span><b>Créer une vidéo</b><small>Une scène ou une photo animée</small></button>
+    <button type="button" class="eb c-music" data-emod="music"><span class="ei"><i data-ic="music"></i></span><b>Créer une musique</b><small>Choisis une ambiance</small></button>
+    <button type="button" class="eb c-gallery wide" data-emod="gallery"><span class="ei"><i data-ic="gallery"></i></span><b>Mes créations</b><small>Tout ce que tu as créé</small></button>
+  </div>
+  <div class="hsec"><b>Autres outils</b></div>
+  <div class="esec">
+    <button type="button" data-emod="retouch"><i data-ic="wand"></i><span>Retoucher une photo</span></button>
+    <button type="button" data-emod="animate"><i data-ic="film"></i><span>Animer une photo</span></button>
+    <button type="button" data-emod="voice"><i data-ic="mic"></i><span>Voix</span></button>
+    <button type="button" data-emod="docs"><i data-ic="doc"></i><span>Documents</span></button>
+  </div>
+  <div class="hsec" id="homeRecentHead" hidden><b>Mes dernières créations</b><button class="mini" type="button" data-go="gallery">Tout voir</button></div>
+  <div class="recent" id="homeRecent"></div>
+  <div class="card mt" id="homeJobs" hidden></div>
+  <div hidden><div id="homeFav"></div><div id="homeAll"></div><button id="homeEdit" type="button"></button></div>
+</section>
+
+<!-- ================= CHAT ================= -->
+<section class="view" id="v-chat">
+  <div class="chathead">
+    <select id="chatSel" aria-label="Conversation en cours"></select>
+    <button class="mini" id="chatNew" style="flex:none" type="button" title="Nouvelle conversation"><i data-ic="plus"></i> Nouvelle</button>
+    <button class="mini" id="chatList" style="flex:none" type="button" title="Toutes les conversations"><i data-ic="list"></i></button>
+  </div>
+  <div class="row tight" style="gap:8px;margin-bottom:10px">
+    <button class="mini" id="chatCopyAll" type="button" style="flex:1"><i data-ic="copy"></i> Copier</button>
+    <button class="mini" id="chatExport" type="button" style="flex:1"><i data-ic="download"></i> Exporter</button>
+    <button class="mini" id="chatDel" type="button" style="flex:1;color:var(--err)"><i data-ic="trash"></i> Supprimer</button>
+  </div>
+  <div class="toggle" style="margin-bottom:10px"><span style="font-size:13px;color:var(--mut)"><i data-ic="volume"></i> Mode vocal : lire les réponses à voix haute</span><label class="sw"><input type="checkbox" id="chatVoice"><i></i></label></div>
+  <div class="chatlog" id="chatLog"></div>
+  <div class="composer">
+    <div class="thumbs" id="chatThumb"></div>
+    <div class="in">
+      <label class="cbtn" title="Ajouter une photo"><i data-ic="camera"></i><input type="file" id="chatImg" accept="image/*"></label>
+      <textarea id="chatIn" rows="1" placeholder="Écris ou demande une image…" aria-label="Message"></textarea>
+      <button class="cbtn mic" data-mic="#chatIn" data-compact="1" title="Dicter" type="button"><i data-ic="mic"></i></button>
+      <button class="cbtn send" id="chatSend" title="Envoyer" type="button"><i data-ic="send"></i></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IMAGES ================= -->
+<section class="view" id="v-image">
+  <h2><i data-ic="image"></i>Images</h2>
+  <p class="sub">Décris ton image, choisis un style et un format, l'IA la crée.</p>
+  <div class="card" id="imgRetouch" hidden>
+    <b><i data-ic="wand"></i> Retouche photo</b>
+    <p class="hint" style="margin:4px 0 0">Ajoute ta photo comme « image de référence » plus bas, puis décris la modification (ex : « même personne, fond de plage au coucher du soleil »). La retouche utilise la génération d'image d'Agnès avec ta photo comme référence : le résultat est une nouvelle image, pas une modification pixel par pixel.</p>
+  </div>
+  <div class="card">
+    <label class="l" for="imgPrompt">Ta description</label>
+    <textarea id="imgPrompt" placeholder="Ex : un moine shaolin sur une falaise au lever du soleil, brume, lumière dorée"></textarea>
+    <div class="row mt" style="gap:8px;flex-wrap:wrap">
+      <button class="mini mic" data-mic="#imgPrompt" type="button"><i data-ic="mic"></i> Dicter</button>
+      <button class="mini" id="imgEnhance" type="button"><i data-ic="sparkles"></i> Améliorer avec l'IA</button>
+      <button class="mini" id="imgIdea" type="button"><i data-ic="zap"></i> Idée au hasard</button>
+    </div>
+  </div>
+  <div class="card">
+    <label class="l">Style</label>
+    <div class="chips" id="imgStyles"></div>
+    <label class="l mt">Format</label>
+    <div class="seg" id="imgRatio"></div>
+    <div class="chips expert-only mt" id="imgRatioX"></div>
+    <div class="pro-only"><label class="l mt">Nombre d'images : <b id="imgNLab">1</b></label>
+    <input type="range" id="imgN" min="1" max="4" value="1" aria-label="Nombre d'images"></div>
+    <div id="imgAgnesOpts">
+      <div class="pro-only"><label class="l mt">Résolution</label>
+      <div class="seg" id="imgSize"></div></div>
+      <label class="l mt">Images de référence (optionnel, max 4)</label>
+      <div class="drop"><i data-ic="image"></i><span>Ajouter une photo (visage, objet, style…)</span><input type="file" id="imgRefIn" accept="image/*" multiple aria-label="Ajouter une image de référence"></div>
+      <div class="thumbs" id="imgRefs"></div>
+      <div class="expert-only mt">
+        <label class="l" for="imgModel">Modèle d'image Agnès</label>
+        <select id="imgModel"></select>
+      </div>
+    </div>
+    <div class="expert-only mt">
+      <label class="l" for="imgEngine">Moteur d'image (fournisseur)</label>
+      <select id="imgEngine"></select>
+    </div>
+    <p class="hint" id="imgEngineNow"></p>
+  </div>
+  <div class="costbar" id="imgCost"></div>
+  <button class="btn" id="imgGo" type="button">Créer l'image</button>
+  <div class="grid mt" id="imgOut"></div>
+</section>
+
+<!-- ================= VIDÉO ================= -->
+<section class="view" id="v-video">
+  <h2><i data-ic="video"></i>Vidéo</h2>
+  <p class="sub">Une scène décrite en texte, ou une image que l'IA anime.</p>
+  <div class="card pro-only" id="vidModelCard">
+    <label class="l">Modèle vidéo</label>
+    <div class="models" id="vidModels"></div>
+    <p class="hint" id="vidModelInfo"></p>
+  </div>
+  <div class="card">
+    <label class="l" for="vidPrompt">Que se passe-t-il dans la vidéo ?</label>
+    <textarea id="vidPrompt" placeholder="Ex : la caméra avance lentement vers le moine qui ouvre les yeux, le vent soulève sa robe"></textarea>
+    <div class="row mt" style="gap:8px;flex-wrap:wrap">
+      <button class="mini mic" data-mic="#vidPrompt" type="button"><i data-ic="mic"></i> Dicter</button>
+      <button class="mini" id="vidEnhance" type="button"><i data-ic="sparkles"></i> Écrire le plan comme un réalisateur</button>
+    </div>
+  </div>
+  <div class="card" id="vidImgCard">
+    <label class="l">Image de départ (image → vidéo)</label>
+    <div class="drop" id="vidDrop"><span style="font-size:22px"><i data-ic="camera"></i></span><span id="vidDropTxt">Choisir une photo, ou « Animer » depuis Images / Galerie</span><input type="file" id="vidImgIn" accept="image/*" aria-label="Choisir l'image de départ"></div>
+    <div class="thumbs" id="vidThumb"></div>
+    <div class="row mt" style="gap:8px">
+      <button class="mini" id="vidMakeFrame" type="button"><i data-ic="image"></i> Créer l'image de départ avec l'IA</button>
+    </div>
+    <div class="expert-only mt" id="vidLastWrap">
+      <label class="l">Image de fin (optionnel, modèles 2.5)</label>
+      <div class="drop"><span style="font-size:22px"><i data-ic="target"></i></span><span id="vidLastTxt">Choisir l'image de fin</span><input type="file" id="vidLastIn" accept="image/*" aria-label="Choisir l'image de fin"></div>
+      <div class="thumbs" id="vidLastThumb"></div>
+    </div>
+    <p class="hint" id="vidImgNote"></p>
+  </div>
+  <div class="card">
+    <label class="l">Format</label>
+    <div class="seg" id="vidRatio"></div>
+    <label class="l mt">Durée</label>
+    <div class="chips" id="vidDur"></div>
+    <div class="pro-only"><label class="l mt">Résolution</label>
+    <div class="chips" id="vidRes"></div>
+    <label class="l mt">Mouvement de caméra</label>
+    <div class="chips" id="vidCam"></div></div>
+    <p class="hint easy-only" id="vidEasyInfo"></p>
+  </div>
+  <div class="costbar" id="vidCost"></div>
+  <button class="btn" id="vidGo" type="button">Créer la vidéo</button>
+  <p class="hint" style="text-align:center">Une confirmation avec le coût estimé est toujours demandée avant l'envoi.</p>
+  <div id="vidJobs" class="mt"></div>
+</section>
+
+<!-- ================= MUSIQUE ================= -->
+<section class="view" id="v-music">
+  <h2><i data-ic="music"></i>Musique</h2>
+  <p class="sub">L'IA compose (tempo, accords, mélodie, batterie), ton appareil joue et enregistre le morceau.</p>
+  <div class="card">
+    <label class="l" for="musPrompt">Quel morceau veux-tu ?</label>
+    <textarea id="musPrompt" placeholder="Ex : musique de générique de film d'action, tendue et épique"></textarea>
+    <div class="row mt" style="gap:8px"><button class="mini mic" data-mic="#musPrompt" style="flex:none" type="button"><i data-ic="mic"></i> Dicter</button></div>
+    <label class="l mt">Ambiance</label>
+    <div class="chips" id="musMood"></div>
+    <label class="l mt">Durée : <b id="musDurLab">60 s</b></label>
+    <input type="range" id="musDur" min="20" max="150" step="10" value="60" aria-label="Durée du morceau">
+    <div class="toggle mt"><span style="font-size:14px">Créer aussi une pochette (image IA)</span><label class="sw"><input type="checkbox" id="musCover"><i></i></label></div>
+    <p class="hint">La composition utilise ton fournisseur de conversation (sélecteur intelligent, mode gratuit respecté). Sans fournisseur ou si l'IA ne répond pas, le compositeur intégré prend le relais, sans connexion. Le son est synthétisé sur ton appareil (gratuit).</p>
+  </div>
+  <button class="btn" id="musGo" type="button">Composer la musique</button>
+  <div id="musOut" class="mt"></div>
+</section>
+
+<!-- ================= GALERIE ================= -->
+<section class="view" id="v-gallery">
+  <h2><i data-ic="gallery"></i>Mes créations</h2>
+  <p class="sub">Tout ce que tu as créé, gardé sur cet appareil.</p>
+  <input type="search" id="galSearch" placeholder="🔎 Rechercher (texte, fournisseur…)" aria-label="Rechercher dans la galerie" style="margin-bottom:8px">
+  <div class="seg scroll" id="galFilter" style="margin-bottom:8px"></div>
+  <p class="hint" id="galInfo" style="margin:0 0 10px"></p>
+  <div class="gal" id="gal"></div>
+</section>
+
+<!-- ================= MES FOURNISSEURS IA ================= -->
+<section class="view" id="v-providers">
+  <h2><i data-ic="plug"></i>Configuration avancée</h2>
+  <p class="sub">Ajoute tes propres clés, fournisseur par fournisseur. Un ou deux suffisent pour commencer. Informations vérifiées le <span class="pv"></span>.</p>
+  <div class="card">
+    <label class="l">Sélecteur intelligent (conversation, documents, prompts)</label>
+    <div class="chips" id="routeMode"></div>
+    <div id="routeExtra" class="mt"></div>
+    <div class="toggle mt"><span style="font-size:13.5px">Basculer seul vers un autre fournisseur <b>gratuit</b> si le premier est indisponible</span><label class="sw"><input type="checkbox" id="autoFree"><i></i></label></div>
+    <div class="toggle mt"><span style="font-size:13.5px">Compter comme gratuites les offres <b>liées à mon compte</b> (Groq, Gemini, Cloudflare) — <i>non garanti</i></span><label class="sw"><input type="checkbox" id="acceptAcct"><i></i></label></div>
+    <p class="hint" id="acceptAcctHint">Désactivé par défaut. ORIA ne peut pas vérifier si ton compte a un moyen de paiement enregistré : si c'est le cas, ces modèles sont facturés.</p>
+    <p class="hint" id="routeHint"></p>
+  </div>
+  <div class="card">
+    <label class="l">Budget local indicatif (par mois, en $)</label>
+    <div class="row" style="gap:8px"><input type="number" id="budgetIn" min="0" step="1" placeholder="Ex : 5" inputmode="decimal"><button class="btn sm" id="budgetSave" style="flex:none" type="button">Enregistrer</button></div>
+    <p class="hint" id="budgetInfo"></p>
+  </div>
+  <div class="tabs seg" id="provTabs"></div>
+  <div id="provList"></div>
+  <div id="provDash" hidden></div>
+  <div class="card" id="provOrderCard" hidden>
+    <label class="l">Ordre de priorité des fournisseurs</label>
+    <div id="provOrder"></div>
+    <p class="hint">Le sélecteur essaie les fournisseurs dans cet ordre (les modèles gratuits passent toujours avant les payants).</p>
+  </div>
+  <div class="card" id="agnesKeys">
+      <label class="l">Clés API Agnès AI</label>
+    <div id="keyList"></div>
+    <div class="row" style="gap:8px">
+      <input type="password" id="keyIn" placeholder="Colle une clé ici" autocomplete="off" aria-label="Clé API">
+      <button class="btn sm" id="keyAdd" style="flex:none" type="button">Ajouter</button>
+    </div>
+    <p class="hint">Tu peux ajouter ta clé gratuite et une clé entreprise : elles ont chacune leur limite, l'app les utilise à tour de rôle. Une vidéo est toujours suivie avec la clé qui l'a créée.</p>
+    <p class="hint">Les clés sont enregistrées uniquement dans ce navigateur. Elles ne sont jamais écrites dans le code de l'application ni envoyées ailleurs qu'à Agnès.</p>
+    <button class="btn ghost mt" id="keyTest" type="button">Tester la connexion (gratuit, texte)</button>
+  </div>
+</section>
+
+<!-- ================= VOIX ET AUDIO ================= -->
+<section class="view" id="v-voice">
+  <h2><i data-ic="mic"></i>Voix et audio</h2>
+  <p class="sub">Lire un texte à voix haute, ou transformer un enregistrement en texte.</p>
+  <div class="card">
+    <label class="l" for="ttsText">Texte à lire</label>
+    <textarea id="ttsText" placeholder="Ex : Bienvenue dans ma vidéo !"></textarea>
+    <label class="l mt" for="ttsEngine">Voix</label>
+    <select id="ttsEngine"></select>
+    <div id="ttsVoiceWrap" class="mt"><label class="l" for="ttsVoice">Timbre</label><select id="ttsVoice"></select></div>
+    <div class="costbar mt" id="ttsCost"></div>
+    <button class="btn" id="ttsGo" type="button"><i data-ic="volume"></i> Créer l'audio</button>
+    <div id="ttsOut" class="mt"></div>
+  </div>
+  <div class="card">
+    <label class="l">Transcrire un fichier audio en texte</label>
+    <div class="drop"><span style="font-size:22px"><i data-ic="headphones"></i></span><span id="sttTxt">Choisir un fichier audio (mp3, m4a, wav, webm…)</span><input type="file" id="sttIn" accept="audio/*,video/mp4,video/webm" aria-label="Choisir un fichier audio"></div>
+    <p class="hint" id="sttHint"></p>
+    <button class="btn ghost" id="sttGo" type="button"><i data-ic="doc"></i> Transcrire</button>
+    <div id="sttOut" class="mt"></div>
+  </div>
+</section>
+
+<!-- ================= DOCUMENTS ================= -->
+<section class="view" id="v-docs">
+  <h2><i data-ic="doc"></i>Documents</h2>
+  <p class="sub">Importe un document : ORIA en extrait le texte <b>sur ton appareil</b>, puis l'IA le résume, répond à tes questions, le traduit ou le reformule.</p>
+  <div class="card">
+    <div class="drop"><i data-ic="folder"></i><span id="docTxt">Choisir un document</span><input type="file" id="docIn" accept=".pdf,.docx,.odt,.txt,.md,.markdown,.csv,.tsv,.json,.html,.htm,.xml,.srt,.vtt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,text/*,image/*" aria-label="Choisir un document"></div>
+    <p class="hint" id="docInfo">Formats lus : PDF (25 Mo), Word DOCX et ODT (15 Mo), TXT, Markdown, CSV, JSON, SRT, HTML (5 Mo). PDF scanné ou photo : lecture par l'IA possible, avec ton accord.</p>
+    <label class="l mt" for="docArea">Texte du document (modifiable)</label>
+    <textarea id="docArea" placeholder="Le texte extrait apparaît ici. Tu peux aussi coller un texte." style="min-height:120px"></textarea>
+    <button class="mini mt" id="docExtract" type="button"><i data-ic="doc"></i> Voir et enregistrer le texte extrait</button>
+    <label class="l mt">Action avec l'IA</label>
+    <div class="chips" id="docAct"></div>
+    <input type="text" id="docQ" placeholder="Ta question ou la langue cible" class="mt">
+    <p class="hint" id="docDest"></p>
+    <button class="btn mt" id="docGo" type="button">Lancer</button>
+  </div>
+  <div id="docOut"></div>
+</section>
+
+<!-- ================= RÉGLAGES ================= -->
+<section class="view" id="v-settings">
+  <h2><i data-ic="settings"></i>Mes réglages</h2>
+  <div class="card" id="easyServices"></div>
+  <p class="sub">Apparence, sécurité, stockage et installation. Les clés API se gèrent dans <button class="mini" data-go="providers" type="button"><i data-ic="plug"></i> Mes fournisseurs IA</button></p>
+  <div class="card">
+    <label class="l" for="userName">Ton prénom</label>
+    <input type="text" id="userName" placeholder="Ex : Paul" autocomplete="given-name" maxlength="30">
+    <p class="hint">L'app et l'IA du Chat t'appelleront par ce prénom.</p>
+  </div>
+  <div class="card pro-only">
+    <div class="toggle"><div><b>Mode expert</b><div class="hint" style="margin:2px 0 0">Choix des modèles, formats supplémentaires, image de fin, journal technique.</div></div><label class="sw"><input type="checkbox" id="expertTgl"><i></i></label></div>
+  </div>
+  <div class="card">
+    <label class="l" data-i18n="look">Apparence</label>
+    <div class="seg" id="themeSeg"></div>
+    <div class="toggle mt"><span>Animations</span><label class="sw"><input type="checkbox" id="animTgl"><i></i></label></div>
+    <label class="l mt" for="langSel">Langue / Language</label>
+    <select id="langSel"><option value="fr">Français</option><option value="en">English (interface principale)</option></select>
+    <p class="hint">L'anglais couvre la navigation, l'accueil et les titres principaux. Le reste de l'app est en français.</p>
+  </div>
+  <div class="card">
+    <label class="l"><i data-ic="lock"></i> Sécurité des clés</label>
+    <div id="vaultBox"></div>
+  </div>
+  <div class="card">
+    <label class="l">Stockage et entretien</label>
+    <div class="stor" id="storInfo"><div class="hint">Calcul…</div></div>
+    <div class="mlist mt">
+      <button class="btn ghost" id="cacheClear" type="button"><i data-ic="refresh"></i> Nettoyer le cache</button>
+      <p class="hint" style="margin:0">Supprime les fichiers temporaires et le journal. Tes créations, conversations et clés API sont conservées.</p>
+      <button class="btn ghost" id="histClear" type="button"><i data-ic="chat"></i> Supprimer l'historique des conversations</button>
+      <button class="btn ghost" id="galClear" type="button" style="color:var(--err)"><i data-ic="trash"></i> Vider toute la galerie</button>
+      <button class="btn ghost" id="exportCfg" type="button"><i data-ic="download"></i> Exporter mes réglages (sans clés)</button>
+      <button class="btn ghost" id="importCfg" type="button"><i data-ic="upload"></i> Importer des réglages</button><input type="file" id="importIn" accept="application/json,.json" hidden>
+      <button class="btn ghost" id="wizardBtn" type="button"><i data-ic="help"></i> Relancer l'assistant de configuration</button>
+      <button class="btn ghost" id="resetAll" type="button" style="color:var(--err)"><i data-ic="refresh"></i> Réinitialiser l'application sur cet appareil</button>
+      <p class="hint" style="margin:0">La réinitialisation efface clés, réglages, conversations et (si tu le choisis) la galerie de cet appareil seulement, après confirmation.</p>
+    </div>
+  </div>
+  <div class="card">
+    <label class="l">Installer sur l'écran d'accueil</label>
+    <button class="btn ghost" id="installBtn" type="button" hidden><i data-ic="download"></i> Installer ORIA EASY</button>
+    <p class="hint" style="margin:0">iPhone / iPad : Safari → Partager → « Sur l'écran d'accueil ».<br>Android / Galaxy Fold : Chrome ou Samsung Internet → menu ⋮ → « Installer l'application » ou « Ajouter à l'écran d'accueil ».<br>Windows / macOS : Chrome ou Edge → icône d'installation dans la barre d'adresse.</p>
+  </div>
+  <div class="card expert-only">
+    <label class="l">Journal technique</label>
+    <div class="log" id="log"></div>
+    <p class="hint">Version <span id="appVer"></span>. Le journal ne contient jamais tes clés.</p>
+  </div>
+</section>
+</main>
+
+<nav id="nav" aria-label="Navigation principale">
+  <button data-v="home" class="on" type="button"><span><i data-ic="home"></i></span><em>Accueil</em></button>
+  <button data-v="chat" type="button"><span><i data-ic="question"></i></span><em>Question</em></button>
+  <button data-v="image" type="button"><span><i data-ic="image"></i></span><em>Image</em></button>
+  <button data-v="video" type="button"><span><i data-ic="video"></i></span><em>Vidéo</em></button>
+  <button data-v="music" type="button"><span><i data-ic="music"></i></span><em>Musique</em></button>
+  <button data-v="gallery" type="button"><span><i data-ic="gallery"></i></span><em>Créations</em></button>
+</nav>
+
+<!-- Visionneuse -->
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="row" style="flex:none"><div class="ttl" id="mTitle" style="flex:1"></div><button class="mini" id="mClose" style="flex:none" type="button"><i data-ic="x"></i> Fermer</button></div>
+  <div class="mb" id="mBody"></div>
+  <div class="mp" id="mPrompt"></div>
+  <div class="row" id="mActs" style="flex:none;gap:8px;flex-wrap:wrap"></div>
+</div>
+
+<!-- Feuille de confirmation / listes -->
+<div class="modal sheetm" id="sheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="ttl" id="sTitle"></div>
+    <div class="sb" id="sBody"></div>
+    <label class="toggle mt" id="sRemember" hidden><span style="font-size:13.5px;color:var(--mut)" id="sRememberTxt"></span><span class="sw"><input type="checkbox" id="sRememberIn"><i></i></span></label>
+    <div class="bt" id="sBtns"><button class="btn ghost" id="sNo" type="button">Annuler</button><button class="btn" id="sYes" type="button">Confirmer</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../icons.js"></script>
+<script src="../providers.js"></script>
+<script src="../app.js"></script>
+<script src="../ui3.js"></script>
+<script src="../docs.js"></script>
+<script src="../easy.js"></script>
+</body>
+</html>

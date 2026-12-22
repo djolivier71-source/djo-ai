@@ -1,47 +1,28 @@
-# Revenir à une version précédente de Djo AI
+# Procédure de restauration (retour en arrière)
 
-## Les versions sauvegardées
-| Version | Où la trouver | Commit |
+Rien n'a été supprimé. La version publique stable n'a pas été modifiée.
+
+## Ce qui existe
+| Version | Où | État |
 |---|---|---|
-| 1.0 (publiée, stable) | branche `main` : https://djolivier71-source.github.io/djo-ai/ | `53c6be7` |
-| 2.0 | branche `claude/djo-ai-v2` (et tag local `sauvegarde-v2-avant-v3`) | `c6dc4f7` |
-| 3.0 Color Edition (test) | branche `claude/djo-ai-v3-color`, en ligne sur `djo-ai-test` | voir le rapport |
+| Djo AI 1.0 (stable, publique) | branche `main` du dépôt `djo-ai` (commit 53c6be7) → https://djolivier71-source.github.io/djo-ai/ | **Inchangée** |
+| Djo AI 2.0 | branche `claude/djo-ai-v2` (c6dc4f7), étiquette locale `sauvegarde-v2-avant-v3` | Conservée |
+| Djo AI 3.0 Color Edition | branche `claude/djo-ai-v3-color` (6ff477d), étiquette `sauvegarde-djo-ai-v3-color` | Conservée |
+| ORIA PRO / EASY 3.0 | branche `claude/happy-goldberg-ugi5dd` du dépôt `djo-ai` | Nouvelle |
+| Site de test | dépôt `djo-ai-test`, branche `main`. Le commit de Djo AI 3.0 Color (f1ae569) est conservé dans l'historique | Contient ORIA |
 
-La version publique `main` n'a **pas** été modifiée. La 3.0 n'est en ligne qu'à l'adresse de test.
+## Revenir à Djo AI 3.0 Color sur le site de test
+Sur GitHub, dans le dépôt `djo-ai-test` : **Code → History**, ouvre le commit « Djo AI 3.0 Color Edition » (f1ae569), puis **Revert** sur les commits ORIA. Ou demande-moi : « Remets Djo AI 3.0 Color sur djo-ai-test ». Je peux le faire sans rien supprimer.
 
-## Ce qui protège tes données
-- La 3.0 garde **les mêmes emplacements de stockage** que la 1.0 et la 2.0 (préfixe `vs_`, base `voanh-studio`). Elle n'efface et ne renomme rien.
-- Elle **ajoute** seulement des réglages : `vs_prov` (autres fournisseurs), `vs_route`, `vs_usage`, `vs_genlog`, `vs_budget`, `vs_theme`…
-- Les anciennes versions les ignorent.
-- Les clés Agnès restent dans `vs_keys`, lu par toutes les versions.
-- **Testé automatiquement :**
-  - la 2.0 relit la clé Agnès, les conversations et toute la galerie créée par la 3.0, y compris les voix et documents ;
-  - la 1.0 relit conversations, clés et créations.
-- ⚠️ **Exception :** si tu actives « Verrouiller mes clés avec un code », les clés sont chiffrées et la clé Agnès n'est plus lisible par la 1.0 ou la 2.0. Avant de revenir en arrière, retire le verrou (Réglages → Sécurité des clés → Retirer le verrou).
-- Les clés des nouveaux fournisseurs (Groq, Gemini…) ne sont utilisées que par la 3.0.
+## Tes données lors d'un retour en arrière
+- **Conversations, créations, réglages :** ORIA PRO garde les mêmes emplacements que Djo AI (`vs_…`, base `voanh-studio`). Djo AI 2.0 et 3.0 les relisent sans erreur (testé).
+- **Clés API :** si tu as accepté **« Protéger mes clés »**, elles sont chiffrées. Djo AI 1.0 et 2.0 ne peuvent pas les lire : il faudra **ressaisir ta clé Agnès** dans l'ancienne version. Tant que tu réponds « Plus tard », les clés restent lisibles par les anciennes versions.
+- **ORIA EASY** a ses propres données (`oe_…`, base `oria-easy`). Un retour en arrière ne les efface pas.
 
-## Pendant la phase de test
-Rien à faire : rouvre l'adresse habituelle https://djolivier71-source.github.io/djo-ai/ (version 1.0). Sur Android et ordinateur, les deux adresses partagent les mêmes données dans le même navigateur.
+## Effacer ORIA d'un appareil
+**Réglages → Réinitialiser l'application sur cet appareil** (confirmation par le mot EFFACER). Seule l'édition en cours est effacée : réinitialiser EASY ne touche pas PRO, et inversement. Ta galerie n'est effacée que si tu coches l'option.
 
-## Si la 3.0 est un jour publiée sur `main` et qu'il faut l'annuler
-**Sur GitHub (le plus simple) :**
-1. Ouvre la demande de fusion qui a publié la 3.0.
-2. Clique sur **Revert** puis fusionne la demande créée.
-3. GitHub Pages republie l'ancienne version en quelques minutes.
-
-**En ligne de commande :**
-```bash
-git checkout main
-git revert -m 1 <identifiant-du-commit-de-fusion>
-git push origin main
-```
-
-**Sans Git (secours) :** le pack ZIP contient `version-precedente-v2/` et `version-precedente-v1/`. Remplace les fichiers du site par l'un de ces dossiers.
-
-## Revenir sur la version de test `djo-ai-test`
-Le dépôt `djo-ai-test` contenait la 2.0 au commit `c507827`. Pour la remettre :
-```bash
-git -C djo-ai-test revert --no-edit HEAD
-git -C djo-ai-test push origin main
-```
-Tu peux aussi demander à Claude de le faire.
+## Sauvegarder avant toute manipulation
+- Galerie → télécharge les créations importantes.
+- Réglages → **Exporter mes réglages** (sans clés).
+- Garde tes clés API dans ton gestionnaire de mots de passe : elles restent toujours visibles dans la console de chaque fournisseur.

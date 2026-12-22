@@ -1,42 +1,53 @@
-# Djo AI 3.0 Color Edition — Installation sur chaque appareil
+# Installer ORIA PRO et ORIA EASY — guide par appareil
 
-**Adresse de la version de test :** https://djolivier71-source.github.io/djo-ai-test/
+Deux applications distinctes, qui s'installent **côte à côte** :
 
-Djo AI est une application web installable (PWA). Il n'y a ni Play Store ni App Store : on l'ajoute depuis le navigateur. L'interface s'ouvre même hors connexion. En revanche, **tout ce qui utilise l'IA (chat, images, vidéos, voix, documents) a besoin d'Internet**. La musique se compose et se joue sur l'appareil.
+| Édition | Pour qui | Adresse de test |
+|---|---|---|
+| **ORIA PRO 3.0** | Toi : toutes les fonctions, choix des modèles, coûts, réglages avancés | https://djolivier71-source.github.io/djo-ai-test/ |
+| **ORIA EASY 3.0** | Tes proches débutants : 5 grands boutons, assistant de démarrage | https://djolivier71-source.github.io/djo-ai-test/easy/ |
 
-## Android (téléphone, tablette, Galaxy Fold fermé ou ouvert)
-1. Ouvre l'adresse dans **Chrome** (ou Samsung Internet, ou Edge).
-2. Menu **⋮** → **Installer l'application** (ou « Ajouter à l'écran d'accueil »).
-3. Ouvre Djo AI depuis l'icône. L'assistant de démarrage t'aide à ajouter un premier fournisseur.
-- Galaxy Fold : l'app s'adapte à l'écran fermé (≈ 344 px) et ouvert (grille élargie). Testé en simulation, pas sur un vrai Fold.
+- Installer EASY **n'écrase pas** PRO. Les deux ont leur propre icône, leur propre configuration et leurs propres créations.
+- ORIA PRO **remplace Djo AI 3.0 sur place**, à la même adresse : tes clés, conversations et créations sont conservées.
+- La version publique stable (https://djolivier71-source.github.io/djo-ai/) n'est **pas modifiée** tant que tu ne l'as pas validé.
 
-## Windows 11 (ASUS, Galaxy Book…)
-1. Ouvre l'adresse dans **Edge** ou **Chrome**.
-2. Icône **Installer** à droite de la barre d'adresse (ou menu → Applications → Installer ce site en tant qu'application).
-3. Djo AI apparaît dans le menu Démarrer et peut être épinglé à la barre des tâches.
+> Ce qui a été réellement testé : Chromium automatisé (Chrome, Edge, Samsung Internet et Chromebook utilisent le même moteur), formats téléphone, Galaxy Fold plié et déplié, tablette, Chromebook, ordinateur. **Non testé : Safari (iPhone, iPad, Mac) et Firefox**, ni aucun appareil Apple réel. Ces moteurs n'étaient pas disponibles dans l'environnement de test. Les consignes Apple ci-dessous suivent la documentation d'Apple : merci de les vérifier sur ton iPhone.
 
-## Chromebook
-1. Ouvre l'adresse dans **Chrome**.
-2. Icône **Installer** dans la barre d'adresse → **Installer**.
+## Android, Galaxy Fold, tablette Android
+1. Ouvre l'adresse dans **Chrome** ou **Samsung Internet**.
+2. Menu **⋮** → **Installer l'application** (ou **Ajouter à l'écran d'accueil**).
+3. Pour installer les deux éditions, fais-le une fois sur chaque adresse.
+4. Galaxy Fold : l'interface s'adapte plié (2 colonnes) et déplié (grille plus large), sans recharger.
+5. Photos : « Ajouter une photo » ouvre la Galerie ou l'appareil photo. Micro : Android demande l'autorisation au premier appui sur le micro.
 
-## iPhone et iPad
-1. Ouvre l'adresse dans **Safari** (obligatoire pour installer).
+## iPhone et iPad (Safari) — non testé sur appareil réel
+1. Ouvre l'adresse dans **Safari** (obligatoire pour l'installation sur iPhone).
 2. Bouton **Partager** → **Sur l'écran d'accueil** → **Ajouter**.
-3. Sur iPhone/iPad, l'app installée a **ses propres données**, séparées de Safari : ajoute tes clés dans l'app installée.
-- ⚠️ Non vérifié sur un vrai iPhone/iPad pendant cette mission (tests faits dans Chromium). Le stockage d'iOS est plus limité : télécharge régulièrement tes créations importantes. Safari peut effacer les données d'un site **non installé** et pas ouvert depuis quelques jours. L'installation sur l'écran d'accueil réduit ce risque.
+3. L'icône ORIA (cercle complet sur fond sombre) apparaît. Recommence avec l'autre adresse pour l'autre édition.
+4. Photos et fichiers : « Ajouter une photo » propose **Photothèque**, **Prendre une photo** ou **Choisir un fichier** (app Fichiers).
+5. Téléchargements : les images, vidéos et textes vont dans **Fichiers → Téléchargements**, ou passent par **Partager → Enregistrer l'image**.
+6. Micro : iOS demande l'autorisation. Si tu l'as refusée : **Réglages → Safari → Micro**.
+7. Les marges de l'encoche et de la barre d'accueil sont prises en compte (zones de sécurité Apple).
 
-## macOS
-- **Safari (macOS 14 ou plus) :** menu Fichier → **Ajouter au Dock**.
-- **Chrome / Edge :** icône Installer dans la barre d'adresse.
-- ⚠️ Non vérifié sur un vrai Mac pendant cette mission.
+## Windows et Chromebook (Chrome ou Edge)
+1. Ouvre l'adresse dans Chrome ou Edge.
+2. Clique sur l'icône **Installer** dans la barre d'adresse (écran avec une flèche), ou menu → **Installer ORIA PRO**.
+3. ORIA s'ouvre dans sa propre fenêtre et apparaît dans le menu Démarrer ou le lanceur.
+
+## Mac
+- **Chrome ou Edge :** comme sous Windows.
+- **Safari 17 ou plus :** menu **Fichier → Ajouter au Dock** (non testé).
 
 ## Firefox
-Firefox ouvre l'app normalement mais, sur ordinateur, ne propose pas l'installation. Sur Android, Firefox propose « Ajouter à l'écran d'accueil ».
+Firefox pour ordinateur n'installe pas les applications web. Utilise-le comme un site normal : tout fonctionne, sans icône (non testé). Firefox Android propose **Installer** dans son menu.
 
 ## Mises à jour
-L'app vérifie les nouveautés à chaque ouverture avec Internet. Une mise à jour **ne supprime jamais** tes clés, réglages, conversations ni créations. Si l'ancienne version reste affichée, ferme complètement l'app puis rouvre-la.
+- Elles arrivent toutes seules à l'ouverture suivante, en ligne. Tes données restent sur l'appareil.
+- En cas d'affichage bizarre : **Réglages → Nettoyer le cache**. Tes créations, conversations et clés sont gardées.
 
-## Importer, télécharger, partager
-- **Importer :** photos (références, image de départ d'une vidéo), fichiers audio (transcription), textes (Documents), réglages (Réglages → Importer).
-- **Télécharger :** chaque création a un bouton ⬇️. Sur iPhone, choisis « Enregistrer dans Fichiers » ou « Enregistrer l'image ».
-- **Partager :** bouton 📤 quand l'appareil le permet (Android, iPhone, Windows récent).
+## Premier lancement
+- **ORIA EASY :** l'assistant de démarrage te guide (prénom, premier service, création de ton code d'accès, test, fonctions disponibles).
+- **ORIA PRO :** si tu viens de Djo AI, tout est déjà là. ORIA te propose une seule fois de **protéger tes clés** (recommandé).
+
+## Hors connexion
+L'application s'ouvre sans Internet. Ta galerie reste consultable. Les fonctions IA ont besoin d'Internet.

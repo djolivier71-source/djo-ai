@@ -29,7 +29,7 @@ module.exports = async function ({ chromium, BASE, ok, PNG, OUT }) {
     if (h === 'localhost') return route.continue();
     const hd = req.headers();
     let body = ''; try { body = req.postData() || ''; } catch (e) { body = '[binaire]'; }
-    const rec = { host: h, path: u.pathname, method: req.method(), auth: hd['authorization'] || '', gw: hd['x-djo-gateway'] || '', body, url: req.url() };
+    const rec = { host: h, path: u.pathname, method: req.method(), auth: hd['authorization'] || '', gw: hd['x-oria-gateway'] || hd['x-djo-gateway'] || '', body, url: req.url() };
     R.reqs.push(rec);
     const forced = R.status[h];
     const isChat = /chat\/completions$/.test(u.pathname);
@@ -137,7 +137,12 @@ module.exports = async function ({ chromium, BASE, ok, PNG, OUT }) {
   }, K);
 
   // ===== B3. Chat en mode gratuit =====
+  // ORIA : « gratuit selon ton compte » (Groq, Gemini) n'est PAS compté gratuit tant que l'utilisateur ne l'a pas accepté.
   let m = await chatSend('Bonjour');
+  ok('ORIA · Mode gratuit strict : offres liées au compte non utilisées par défaut (OpenRouter :free choisi)', /OpenRouter/.test(m) && !/Groq/.test(m) && await page.evaluate(() => candidates('chat').every(c => c.st === 'free' || c.st === 'trial')), m.replace(/\n/g, ' ').slice(0, 120));
+  ok('ORIA · Statut Groq déclaré gratuit = « Gratuit selon ton compte (non garanti) »', await page.evaluate(() => effFree('groq', PROV.groq.models.chat[0]) === 'account' && /non garanti/.test(FREE_TXT.account)));
+  await page.evaluate(() => setRoute({ acceptAccount: true }));
+  m = await chatSend('Bonjour');
   ok('B · Chat en mode gratuit : Groq utilisé, fournisseur et modèle affichés', /Réponse simulée de Groq/.test(m) && /Groq · GPT-OSS 20B/.test(m) && /Gratuit/.test(m), m.replace(/\n/g, ' ').slice(0, 160));
   ok('B · Mode gratuit : aucun modèle payant parmi les candidats', await page.evaluate(() => candidates('chat').every(c => isFreeNow(c.st)) && !candidates('chat').some(c => c.pid === 'mistral' || c.pid === 'nvidia')));
 
@@ -146,9 +151,9 @@ module.exports = async function ({ chromium, BASE, ok, PNG, OUT }) {
   m = await chatSend('Encore');
   ok('B · 429 chez Groq : un seul essai Groq, bascule gratuite vers Gemini signalée', count('api.groq.com', /chat/) === g0 + 1 && count('generativelanguage.googleapis.com', /chat/) === ge0 + 1 && /Gemini/.test(m), m.replace(/\n/g, ' ').slice(0, 200));
   R.status['generativelanguage.googleapis.com'] = 401; R.status['openrouter.ai'] = 402;
-  g0 = count('api.groq.com', /chat/);
+  g0 = count('api.groq.com', /chat/); const or0 = count('openrouter.ai', /chat/);
   m = await chatSend('Test erreurs');
-  ok('B · Tous en échec (429/401/402) : message clair, un seul essai par fournisseur', /Crédit insuffisant chez OpenRouter|refusée|indisponible/.test(m) && count('api.groq.com', /chat/) === g0 + 1 && count('openrouter.ai', /chat/) === 1, m.replace(/\n/g, ' ').slice(0, 200));
+  ok('B · Tous en échec (429/401/402) : message clair, un seul essai par fournisseur', /Crédit insuffisant chez OpenRouter|refusée|indisponible/.test(m) && count('api.groq.com', /chat/) === g0 + 1 && count('openrouter.ai', /chat/) === or0 + 1, m.replace(/\n/g, ' ').slice(0, 200));
   await page.evaluate(() => setRoute({ autoFreeFallback: false }));
   R.status['api.groq.com'] = 500; delete R.status['generativelanguage.googleapis.com']; const geB = count('generativelanguage.googleapis.com', /chat/);
   await chatSend('Avec confirmation', { sheet: true });
@@ -245,6 +250,8 @@ module.exports = async function ({ chromium, BASE, ok, PNG, OUT }) {
   await page.click('#docAct [data-k=sum]');
   await page.evaluate(() => setRoute({ mode: 'free' }));
   await page.click('#docGo');
+  const tDoc = await answer(true);
+  ok('ORIA · Documents : envoi à un service distant annoncé et confirmé avant l\'action IA', /service distant/.test(tDoc) && /Groq/.test(tDoc), tDoc.slice(0, 120));
   await page.waitForSelector('#docOut [data-a=save]', { timeout: 10000 });
   ok('B · Documents : résumé par le sélecteur (gratuit), fournisseur affiché', /Réponse simulée de Groq/.test(await page.textContent('#docOut')) && /Groq/.test(await page.textContent('#docOut .via')));
   await page.click('#docOut [data-a=save]'); await page.waitForTimeout(300);
@@ -327,7 +334,9 @@ module.exports = async function ({ chromium, BASE, ok, PNG, OUT }) {
   await pv2.click('nav [data-v=gallery]'); await pv2.waitForTimeout(500);
   const v2gal = (await pv2.$$('#gal .gi')).length;
   const v3gal = types.length;
-  ok('B · Retour à la 2.0 : clé Agnès, conversations et galerie relues sans erreur', /1 clé/.test(await pv2.textContent('#keydot span')) && v2gal >= v3gal - 0 && !v2err.length && (await pv2.$$('#chatSel option')).length >= 1, `galerie v2=${v2gal} v3=${v3gal} erreurs=${v2err.join(';').slice(0, 120)}`);
+  // ORIA : les clés sont chiffrées par défaut → l'ancienne 2.0 ne les lit plus (à ressaisir, procédure documentée) ; le reste est relu.
+  ok('ORIA · Retour à la 2.0 : clés protégées non lisibles par l\'ancienne version (aucune clé en clair)', !/1 clé/.test(await pv2.textContent('#keydot span')) && !(await pv2.evaluate(() => JSON.stringify(localStorage))).includes('sk-'));
+  ok('B · Retour à la 2.0 : conversations et galerie relues sans erreur', v2gal >= v3gal - 0 && !v2err.length && (await pv2.$$('#chatSel option')).length >= 1, `galerie v2=${v2gal} v3=${v3gal} erreurs=${v2err.join(';').slice(0, 120)}`);
   await pv2.close(); fs.rmSync(v2dir, { recursive: true, force: true });
   await page.evaluate(() => { KEYS.length = 0; saveKeys(); });
 
@@ -342,7 +351,7 @@ module.exports = async function ({ chromium, BASE, ok, PNG, OUT }) {
   await sheetOn(); await page.fill('#vpu', 'motdepasse-test'); await page.click('#sYes'); await page.waitForTimeout(1500);
   ok('B · Bon code : clés déverrouillées en mémoire', await page.evaluate(() => !Vault.locked() && PCFG.groq.key) === K.groq2);
   await go('settings'); await page.click('#vOff'); await answer(true); await page.waitForTimeout(300);
-  ok('B · Verrou retiré : clés de nouveau utilisables après rechargement', await page.reload().then(() => page.waitForTimeout(500)).then(() => page.evaluate(() => hasCreds('groq') && !Vault.on())));
+  ok('ORIA · Code retiré : clés toujours chiffrées par l\'appareil et utilisables après rechargement', await page.reload().then(() => page.waitForTimeout(500)).then(() => page.evaluate(() => hasCreds('groq') && Vault.mode() === 'device')));
 
   // ===== B18. Isolation des clés : chaque clé ne part que vers son fournisseur =====
   const leaks = [];
