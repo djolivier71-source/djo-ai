@@ -9,7 +9,7 @@ Deux onglets en haut : **Filtres fun** et **Caricatures IA**.
 ## 1. Filtres fun (gratuits, sans clé, sans Internet)
 
 1. Touche **Caméra en direct** ou **Importer une photo**.
-2. Choisis une catégorie : Déformations, Animaux, Accessoires, Fêtes, Maquillage, Artistiques, Interactifs.
+2. Choisis une catégorie : Déformations, Fêtes, Maquillage, Artistiques, Animés.
 3. Touche un ou plusieurs filtres : ils se cumulent. Chaque effet actif a son **curseur d'intensité** ; la croix le retire.
 4. Les boutons ronds sur l'image servent à :
    - changer de caméra (avant ou arrière) ;
@@ -24,15 +24,17 @@ Deux onglets en haut : **Filtres fun** et **Caricatures IA**.
 Conseils :
 - Les effets **interactifs** réagissent quand tu **ouvres la bouche** (feu, arc-en-ciel) ou quand tu **souris** (cœurs).
 - **Photos de famille** : jusqu'à 10 visages sur une photo, 4 en direct. Pour les petits visages lointains, une photo nette et bien éclairée aide beaucoup.
-- **Hors connexion** : la première utilisation télécharge les fichiers des filtres (≈ 19 Mo, une seule fois). Le message « Prêt hors connexion » confirme qu'ils marchent ensuite en mode avion.
+- **Hors connexion** : la première utilisation télécharge les fichiers des filtres (≈ 18 Mo, une seule fois). Le message « Prêt hors connexion » confirme qu'ils marchent ensuite en mode avion.
 - La caméra s'arrête toute seule quand tu quittes le studio ou passes à une autre application.
 
 ### Nouveautés 3.4
 
-- **Coiffures** :
-  - dessinées : afro, hérissés, punk rasé, manga, savant fou, perruque disco… ;
-  - sur tes **vrais** cheveux : crâne chauve, cheveux arc-en-ciel, roses ou bleus. Ils sont repérés par ton appareil. Meilleur résultat avec des cheveux courts ou attachés : des cheveux longs sur les épaules restent visibles.
-- **Vieillissement** : rides exagérées, cheveux et sourcils blancs, barbe de grand-père, **papi rigolo**, **bébé tout neuf**. Effets pour rire, pas une vraie prédiction.
+- **Coiffures, âge et animaux réalistes** : ils ne sont plus dans les filtres fun, dont les dessins n'étaient pas convaincants. Touche **Transformations réalistes** (sous la SURPRISE) : tu arrives dans Caricatures IA.
+  1. Choisis ta photo.
+  2. Choisis une transformation : chauve, afro, crête punk, cheveux arc-en-ciel, longs blonds, savant fou, papi ou mamie de 80 ans, dans 20 ans, en bébé, à 15 ans, oreilles de chien, de chat ou de lapin, Père Noël, lutin.
+  3. Choisis l'intensité, puis un moteur IA.
+
+  L'IA retouche ta vraie photo, avec un rendu photo et non un dessin, même s'il y a plusieurs personnes dessus. Il faut une connexion. Le coût s'affiche avant l'envoi : environ 0,04 $ par image avec ta clé, ou gratuit avec Agnès tant que son offre dure.
 - **Animés** :
   - langue de chien (ouvre la bouche) ;
   - yeux manga (ils suivent ton regard) ;
@@ -42,7 +44,6 @@ Conseils :
   - tête de surprise (lève les sourcils et ouvre grand la bouche) ;
   - tête en feu.
 
-  Les oreilles d'animaux bougent toutes seules et suivent les mouvements de ta tête.
 - **Noël** : guirlande clignotante, lutin, bonnet qui se balance, nez du renne qui brille, flocons.
 
 ### Filmer une vidéo

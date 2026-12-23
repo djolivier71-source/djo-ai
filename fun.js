@@ -14,7 +14,7 @@ const view=document.getElementById('v-fun');if(!view)return;
 const me=document.currentScript||[...document.scripts].find(s=>/fun\.js(\?|$)/.test(s.src));
 const ROOT=new URL('.',me?me.src:location.href).href;           // dossier du moteur commun (racine)
 const MP=ROOT+'vendor/mediapipe/';
-const FUN_FILES=['fun.js','fun-assets.js','fun-plus.js','fun-mesh.js','vendor/mediapipe/hair_segmenter.tflite','vendor/mediapipe/vision_bundle.mjs','vendor/mediapipe/vision_wasm_internal.js','vendor/mediapipe/vision_wasm_internal.wasm','vendor/mediapipe/face_landmarker.task'];
+const FUN_FILES=['fun.js','fun-assets.js','fun-plus.js','fun-mesh.js','vendor/mediapipe/vision_bundle.mjs','vendor/mediapipe/vision_wasm_internal.js','vendor/mediapipe/vision_wasm_internal.wasm','vendor/mediapipe/face_landmarker.task'];
 const st=(k,d)=>{try{return typeof store!=='undefined'?store.get(k,d):d}catch(e){return d}};
 const sv=(k,v)=>{try{if(typeof store!=='undefined')store.set(k,v)}catch(e){}};
 const T=(m,bad)=>{if(typeof toast==='function')toast(m,bad)};
@@ -33,8 +33,6 @@ async function tracker(mode){
       try{LM=await v.FaceLandmarker.createFromOptions(fs,o('GPU'));lmDelegate='GPU'}
       catch(e){LM=await v.FaceLandmarker.createFromOptions(fs,o('CPU'));lmDelegate='CPU'}
       lmMode=mode;
-      // le petit modèle des cheveux (0,8 Mo) est mis en cache tout de suite : coiffures et couleurs marcheront aussi hors connexion
-      setTimeout(()=>{fetch(MP+'hair_segmenter.tflite').catch(()=>{})},1500);
     })().catch(e=>{lmLoad=null;throw e});
     await lmLoad;
   }
@@ -479,6 +477,7 @@ view.innerHTML=`
 <div class="funsurp"><button type="button" class="funsurprise" id="funSurprise">${icn('dice')}<span>SURPRISE !</span></button><button type="button" class="mini" id="funUndo" hidden>${icn('reset')} Annuler la surprise</button></div>
 <div class="chips funcats" id="funCats" role="tablist"></div>
 <p class="hint funcatinfo" id="funCatInfo"></p>
+<p class="funreal"><span>Coiffures, vieillissement, animaux <b>réalistes</b> : sur une photo, avec l'IA.</span><button type="button" class="mini" id="funRealBtn">${icn('sparkles')} Transformations réalistes</button></p>
 <div class="fungrid" id="funGrid"></div>
 <div class="card" id="funActive" hidden></div>
 <div class="card" id="funOut" hidden>
@@ -509,7 +508,7 @@ const tmp=document.createElement('canvas'),tx=tmp.getContext('2d');
 const backCv=document.createElement('canvas');
 let src=null,mode='',video=null,stream=null,facing=st('funFacing','user'),faces=[],detecting=false,lastVT=-1;
 let active=new Map((st('funActive',[])||[]).filter(a=>FUN_FILTERS.find(f=>f.id===a[0])));
-let cat=st('funCat','deform'),split=-1,hold=false,raf=0,lastT=performance.now(),needs=true,loopOn=false;
+let cat=st('funCat','deform');if(!FUN_CATS.some(c=>c[0]===cat))cat='deform';let split=-1,hold=false,raf=0,lastT=performance.now(),needs=true,loopOn=false;
 const W0=()=>R?R.W:0,H0=()=>R?R.H:0;
 
 function saveActive(){sv('funActive',[...active])}
@@ -666,6 +665,7 @@ function toggle(id){const F=FUN_FILTERS.find(f=>f.id===id);if(!F)return;
   if(active.has(id))active.delete(id);
   else{if(F.art)for(const k of [...active.keys()]){const G=FUN_FILTERS.find(f=>f.id===k);if(G&&G.art)active.delete(k)}active.set(id,F.def)}
   saveActive();renderGrid();renderActive();updFaces();kick();if(F.hint&&active.has(id))T(F.hint)}
+$f('#funRealBtn').onclick=()=>{go('caric');setTimeout(()=>{if(window.caricPickReal)window.caricPickReal()},60)};
 $f('#funCats').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;sv('funCat',cat);renderCats();renderGrid()};
 $f('#funGrid').onclick=e=>{const b=e.target.closest('[data-f]');if(b)toggle(b.dataset.f)};
 $f('#funActive').oninput=e=>{const p=e.target.closest('[data-pamt]');if(p){const [j,id]=p.dataset.pamt.split(':');if(perFace[+j])perFace[+j].set(id,+p.value/100);kick();return}
@@ -743,7 +743,7 @@ function surprise(){
   if(faces.length>=2){const fp=pool.filter(faceable),seen=new Set();
     faces.forEach((f,j)=>{let c=[];for(let k=0;k<10;k++){c=combo(fp,Math.random()<.6?2:1);if(c.length&&!seen.has(c[0].id))break}if(c[0])seen.add(c[0].id);perFace[j]=new Map(c.map(F=>[F.id,randAmt(F)]))});
     if(Math.random()<.6){const F=pick(pool.filter(F=>F.fx&&!F.acc&&!F.warp&&!F.paint&&!F.hair));if(F)active.set(F.id,randAmt(F))}}
-  else{const main=pick(pool.filter(F=>['deform','animal','hair','age','fete','live'].includes(F.cat)));const used=new Set(slotsOf(main));
+  else{const main=pick(pool.filter(F=>['deform','fete','live'].includes(F.cat)));const used=new Set(slotsOf(main));
     [main,...combo(pool.filter(F=>F!==main),Math.random()<.5?1:2,used)].forEach(F=>active.set(F.id,randAmt(F)));
     if(Math.random()<.15){const F=pick(FUN_FILTERS.filter(F=>F.art));active.set(F.id,randAmt(F))}}
   saveActive();$f('#funUndo').hidden=false;renderGrid();renderActive();updFaces();kick();
@@ -810,7 +810,7 @@ updRecUI();
 function offlineCheck(){
   const el=$f('#funOffline');
   if(!('serviceWorker' in navigator)||!navigator.serviceWorker.controller){el.textContent='Hors connexion : installe ou recharge l\'application pour que les filtres fonctionnent sans Internet.';return}
-  const ch=new MessageChannel();ch.port1.onmessage=e=>{el.innerHTML=e.data&&e.data.ready?icn('check')+' Prêt hors connexion : les filtres fonctionnent sans Internet sur cet appareil.':'Hors connexion : les fichiers des filtres (≈ 19 Mo) se téléchargent à la première utilisation. <button class="mini" type="button" id="funPrep">Préparer maintenant</button>';
+  const ch=new MessageChannel();ch.port1.onmessage=e=>{el.innerHTML=e.data&&e.data.ready?icn('check')+' Prêt hors connexion : les filtres fonctionnent sans Internet sur cet appareil.':'Hors connexion : les fichiers des filtres (≈ 18 Mo) se téléchargent à la première utilisation. <button class="mini" type="button" id="funPrep">Préparer maintenant</button>';
     const b=$f('#funPrep');if(b)b.onclick=()=>{b.disabled=true;b.textContent='Téléchargement…';const c2=new MessageChannel();c2.port1.onmessage=r=>{if(!(r.data&&r.data.ready))T('Téléchargement incomplet : réessaie avec une meilleure connexion.',1);offlineCheck()};
       navigator.serviceWorker.controller.postMessage({t:'oria-fun-cache',files:FUN_FILES.map(f=>ROOT+f)},[c2.port2])}};
   navigator.serviceWorker.controller.postMessage({t:'oria-fun-check',files:FUN_FILES.map(f=>ROOT+f)},[ch.port2]);

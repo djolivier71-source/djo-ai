@@ -47,7 +47,8 @@ async function edition(ed) {
   if (ed) await p.click('[data-emod="fun"]'); else await p.evaluate(() => go('fun'));
   await p.waitForTimeout(500);
   const n = await p.evaluate(async () => { let grid = 0; for (const c of document.querySelectorAll('#v-fun [data-cat]')) { c.click(); await new Promise(r => setTimeout(r, 30)); grid += document.querySelectorAll('#v-fun [data-f]').length; } document.querySelector('#v-fun [data-cat]').click(); return ({ grid, filters: FUN_FILTERS.length, cats: [...new Set(FUN_FILTERS.map(f => f.cat))] }); });
-  ok(`${tag} Fun 3.4 : catégories Coiffures, Vieillissement, Animés ; plus de 90 filtres`, ['hair', 'age', 'live'].every(k => n.cats.includes(k)) && n.filters >= 90, n.filters + ' filtres');
+  ok(`${tag} Fun 3.4 : catégories dessinées peu réalistes retirées (Animaux, Coiffures, Vieillissement, Accessoires), Animés présents`, n.cats.includes('live') && !['animal', 'hair', 'age', 'acc'].some(k => n.cats.includes(k)) && n.filters >= 50, n.cats.join(',') + ' · ' + n.filters + ' filtres');
+  ok(`${tag} Fun 3.4 : lien vers les transformations réalistes par IA`, await p.isVisible('#funRealBtn'));
   ok(`${tag} Fun : au moins 40 filtres proposés`, n.filters >= 40 && n.grid >= 40, n.filters + ' filtres, ' + n.grid + ' affichés, catégories ' + n.cats.join(','));
   let st = await usePhoto(p, FIX);
   ok(`${tag} Fun : photo importée, visage détecté`, st.faces === 1 && st.mode === 'photo', JSON.stringify(st));
@@ -66,7 +67,7 @@ async function edition(ed) {
   });
   ok(`${tag} Fun : chaque filtre modifie réellement l'image (≥ 40)`, res.ok >= 40 && !res.err.length, res.ok + ' / ' + n.filters + (res.same.length ? ' ; sans effet visible sur ce portrait (bouche fermée…) : ' + res.same.join(',') : '') + (res.err.length ? ' ; erreurs ' + res.err.join(',') : ''));
   // Combinaison, intensité, avant/après, réinitialisation
-  await p.evaluate(() => { funToggle('grosyeux'); funToggle('chien'); funToggle('bd'); });
+  await p.evaluate(() => { funToggle('grosyeux'); funToggle('renne'); funToggle('bd'); });
   st = await p.evaluate(() => FUN_STATE());
   ok(`${tag} Fun : effets combinables`, st.active.length === 3, st.active.join(','));
   ok(`${tag} Fun : un curseur d'intensité par effet`, await p.evaluate(() => document.querySelectorAll('#v-fun input[type=range][data-amt]').length) >= 2);
@@ -87,19 +88,13 @@ async function edition(ed) {
     for (const id of ids) funToggle(id); await new Promise(r => setTimeout(r, waitMs)); await wait(); const d = px(); let diff = 0; for (let i = 0; i < d.length; i += 4) diff += Math.abs(d[i] - ref[i]) + Math.abs(d[i + 1] - ref[i + 1]) + Math.abs(d[i + 2] - ref[i + 2]);
     return { diff: diff / (96 * 96), st: FUN_STATE() };
   }, [ids, waitMs]);
-  let h = await diffOf(['arcciel'], 100);
-  await p.waitForFunction(() => FUN_STATE().hair.ready || FUN_STATE().hair.fail, null, { timeout: 60000 });
-  h = await diffOf(['arcciel'], 1500);
-  ok(`${tag} Fun 3.4 : vrais cheveux repérés sur l'appareil et recolorés (arc-en-ciel)`, h.st.hair.ready && h.st.hair.slots >= 1 && h.diff > 1.5, JSON.stringify(h.st.hair) + ' écart ' + h.diff.toFixed(1));
-  h = await diffOf(['chauve'], 1200); ok(`${tag} Fun 3.4 : crâne chauve (cheveux remplacés par la peau)`, h.diff > 1, 'écart ' + h.diff.toFixed(1));
-  h = await diffOf(['vieillard'], 1200); ok(`${tag} Fun 3.4 : papi rigolo (rides, cheveux blancs, traits affaissés)`, h.diff > 3, 'écart ' + h.diff.toFixed(1));
-  h = await diffOf(['bebe2'], 1200); ok(`${tag} Fun 3.4 : bébé tout neuf`, h.diff > 2, 'écart ' + h.diff.toFixed(1));
-  for (const id of ['afronat', 'mangahero', 'mangayeux', 'larmes', 'flammes', 'guirlande']) { h = await diffOf([id], 400); ok(`${tag} Fun 3.4 : ${id} visible`, h.diff > 1.5, 'écart ' + h.diff.toFixed(1)); }
+  let h;
+  for (const id of ['mangayeux', 'larmes', 'flammes', 'guirlande']) { h = await diffOf([id], 400); ok(`${tag} Fun 3.4 : ${id} visible`, h.diff > 1.5, 'écart ' + h.diff.toFixed(1)); }
   await p.locator('#funStage').screenshot({ path: path.join(OUT, `fun-${tag}-guirlande.png`) });
-  const anim = await p.evaluate(async () => { for (const id of [...FUN_STATE().active]) funToggle(id); funToggle('chien'); const cv = document.querySelector('#funStage canvas');
+  const anim = await p.evaluate(async () => { for (const id of [...FUN_STATE().active]) funToggle(id); funToggle('flammes'); const cv = document.querySelector('#funStage canvas');
     const px = () => { const c = document.createElement('canvas'); c.width = 96; c.height = 96; c.getContext('2d').drawImage(cv, 0, 0, 96, 96); return c.getContext('2d').getImageData(0, 0, 96, 96).data; };
-    await new Promise(r => setTimeout(r, 400)); const a = px(); await new Promise(r => setTimeout(r, 700)); const b = px(); let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); funToggle('chien'); return d / (96 * 96); });
-  ok(`${tag} Fun 3.4 : oreilles animées (l'image bouge même sur une photo)`, anim > .3, 'écart entre 2 instants ' + anim.toFixed(2));
+    await new Promise(r => setTimeout(r, 400)); const a = px(); await new Promise(r => setTimeout(r, 700)); const b = px(); let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); funToggle('flammes'); return d / (96 * 96); });
+  ok(`${tag} Fun 3.4 : animation (l'image bouge même sur une photo)`, anim > .3, 'écart entre 2 instants ' + anim.toFixed(2));
   // SURPRISE
   await p.evaluate(() => document.getElementById('funSurprise').click()); let s1 = await p.evaluate(() => FUN_STATE().active);
   ok(`${tag} SURPRISE : gros bouton, filtres compatibles au hasard`, await p.isVisible('#funSurprise') && s1.length >= 1 && s1.length <= 4 && await p.evaluate(() => document.querySelectorAll('#v-fun input[data-amt]').length >= 1), s1.join(','));
@@ -137,7 +132,8 @@ async function edition(ed) {
   // ===== MODULE 2 =====
   await p.evaluate(() => go('caric')); await p.waitForTimeout(300);
   const c = await p.evaluate(() => ({ styles: [...document.querySelectorAll('#caricStyles [data-st]')].map(x => x.dataset.st), eng: [...document.querySelectorAll('#caricEngines [data-eng]')].map(x => x.dataset.eng), fotor: /fotor/i.test(document.getElementById('v-caric').innerHTML) }));
-  ok(`${tag} Caricatures : 10 styles`, c.styles.length === 10 && ['humour', 'montmartre', 'graphite', 'presse', 'aquarelle', 'huile', 'crayons', '3d', 'grossetete', 'famille'].every(s => c.styles.includes(s)), c.styles.join(','));
+  ok(`${tag} Caricatures : 15 transformations réalistes (coiffure, âge, animal, Noël)`, ['t-chauve', 't-afro', 't-punk', 't-papi', 't-bebe', 't-chien', 't-chat', 't-lapin', 't-noel'].every(s => c.styles.includes(s)) && c.styles.filter(s => /^t-/.test(s)).length === 15);
+  ok(`${tag} Caricatures : 10 styles`, c.styles.filter(s => !/^t-/.test(s)).length === 10 && ['humour', 'montmartre', 'graphite', 'presse', 'aquarelle', 'huile', 'crayons', '3d', 'grossetete', 'famille'].every(s => c.styles.includes(s)), c.styles.join(','));
   ok(`${tag} Caricatures : moteurs Replicate, Gemini, fal.ai, Agnès, local`, ['rep-nano', 'rep-lora', 'rep-kontext', 'gemini', 'fal-nano', 'agnes', 'local'].every(e => c.eng.includes(e)), c.eng.join(','));
   ok(`${tag} Caricatures : Fotor n'est plus intégré`, !c.fotor && !(await p.evaluate(() => typeof PROV !== 'undefined' && !!PROV.fotor)));
   await p.evaluate(async u => { const im = new Image(); im.src = u; await im.decode(); const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext('2d').drawImage(im, 0, 0); caricUsePhoto(cv); }, b64(FIX));
@@ -176,6 +172,19 @@ async function edition(ed) {
   await p.getByRole('button', { name: 'Créer', exact: true }).click();
   await p.waitForFunction(() => /Gemini/.test(document.getElementById('caricKind').innerText), null, { timeout: 90000 });
   ok(`${tag} Caricatures : Gemini (appel direct, clé seulement vers Google)`, M.gemini && M.gemini.key && M.gemini.key.startsWith('AIza') && M.gemini.body.contents[0].parts.length === 2);
+  // Transformation réaliste : Kontext retouche la photo (prompt photo, pas caricature)
+  await p.evaluate(() => { document.querySelector('[data-eng="rep-kontext"]').click(); document.querySelector('[data-st="t-afro"]').click(); });
+  ok(`${tag} Transformations : réglage « Intensité de la transformation », sans exagération des traits`, /Intensité de la transformation/.test(await p.textContent('#caricInt')) && !(await p.$('#caricExag')));
+  await p.evaluate(() => document.getElementById('caricGo').click());
+  ok(`${tag} Transformations : coût affiché et confirmation avant envoi`, await p.getByText('Transformer ta photo ?').isVisible());
+  const np = M.posts.length; await p.getByRole('button', { name: 'Créer', exact: true }).click();
+  await p.waitForFunction(() => /Photo transformée/.test(document.getElementById('toast').innerText), null, { timeout: 90000 });
+  ok(`${tag} Transformations : un seul envoi, photo + consigne de retouche photoréaliste`, M.posts.length === np + 1 && /flux-kontext-pro/.test(M.posts.at(-1)) && /^data:image\/jpeg/.test(M.body.input.input_image) && /afro/.test(M.body.input.prompt) && /real, natural, high-quality photograph/.test(M.body.input.prompt) && !/caricature/i.test(M.body.input.prompt), (M.body.input.prompt || '').slice(0, 160));
+  await p.locator('#caricOut').screenshot({ path: path.join(OUT, `transfo-${tag}.png`) });
+  ok(`${tag} Transformations : le moteur « sans IA » et le LoRA ne les proposent pas`, await p.evaluate(() => { document.querySelector('[data-eng="local"]').click(); const off = document.querySelector('[data-st="t-papi"]').classList.contains('off'); document.querySelector('[data-eng="rep-lora"]').click(); return off && document.querySelector('[data-st="t-papi"]').classList.contains('off'); }));
+  // Depuis le studio Fun, le bouton mène directement aux transformations
+  await p.evaluate(() => { go('fun'); }); await p.waitForTimeout(200); await p.evaluate(() => document.getElementById('funRealBtn').click()); await p.waitForTimeout(500);
+  ok(`${tag} Fun → Transformations réalistes : vue Caricatures, transformation et moteur IA choisis`, await p.evaluate(() => document.getElementById('v-caric').classList.contains('on') && /^t-/.test(document.querySelector('#caricStyles .cst.on').dataset.st) && !document.querySelector('#caricStyles .cst.on').classList.contains('off')));
   const keysOut = ext.filter(u => !/gw\.test|replicate\.delivery|generativelanguage\.googleapis\.com/.test(u));
   ok(`${tag} : aucune autre requête externe`, keysOut.length === 0, keysOut.slice(0, 5).join(' | '));
   ok(`${tag} : aucune erreur JavaScript`, errs.length === 0, errs.slice(0, 3).join(' | '));
@@ -194,9 +203,6 @@ async function offline() {
   await p.evaluate(() => go('fun'));
   const st = await usePhoto(p, FIX).catch(e => ({ err: e.message }));
   ok('Hors connexion : détection du visage et filtres sans réseau', st.faces === 1, JSON.stringify(st));
-  await p.evaluate(() => funToggle('blancs'));
-  const hs = await p.waitForFunction(() => FUN_STATE().hair.ready || FUN_STATE().hair.fail, null, { timeout: 60000 }).then(() => p.evaluate(() => FUN_STATE().hair)).catch(e => ({ err: e.message }));
-  ok('Hors connexion : cheveux blancs (modèle de segmentation en cache)', hs.ready && hs.slots >= 1, JSON.stringify(hs));
   await b.close();
 }
 

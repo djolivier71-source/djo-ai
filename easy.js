@@ -144,7 +144,7 @@ function easyFeatures(){
   if(vids.some(id=>priceState(VIDEO_MODELS[id])==='trial'))on.push('Créer une vidéo courte (essai gratuit limité)');else off.push(['Créer une vidéo','active Agnès AI (essai gratuit limité) ; les autres services vidéo sont payants']);
   on.push('Portrait Studio : retouche, lumières, effets et photo d\'identité (sans clé, hors connexion)');
   on.push('Portraits artistiques sur ton appareil (sans clé, hors connexion)');
-  on.push('ORIA FUN STUDIO : 95 filtres fun en direct ou sur photo, vidéos et bouton Surprise (sans clé, hors connexion)');
+  on.push('ORIA FUN STUDIO : 57 filtres fun en direct ou sur photo, vidéos et bouton Surprise (sans clé, hors connexion) ; coiffures, âge et animaux réalistes par IA sur photo');
   if(KEYS.length)on.push('Caricature IA à partir d\'une photo (Agnès, gratuit temporairement)');
   const cpay=['replicate','gemini','fal'].filter(id=>PROV[id]&&hasCreds(id)&&reachable(id)).map(id=>PROV[id].name);
   if(cpay.length)on.push('Caricature artistique IA avec '+cpay.join(', ')+' (payant, coût affiché avant)');else if(!KEYS.length)off.push(['Caricature artistique IA','ajoute une clé Replicate, Gemini, fal.ai ou Agnès (ou crée-la sans IA sur ton appareil)']);

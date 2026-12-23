@@ -21,11 +21,14 @@ Les applications officielles (oria-pro.pages.dev et oria-easy.pages.dev) restent
   En cas de souci : « 4 - RETOUR À LA VERSION ACTUELLE.cmd » republie PRO 3.1 + EASY 4.0 (sauvegarde incluse).
   Les clés, conversations et créations des utilisateurs restent dans leurs appareils : rien n'est effacé.
 
-NOUVEAUTÉS 3.4 (gratuites, sans clé, sur l'appareil, hors connexion)
-  Coiffures (chauve, afro, punk, manga, savant fou, couleurs de cheveux), vieillissement (rides, cheveux blancs,
-  barbe de papi, papi rigolo, bébé), filtres animés (langue de chien, yeux et émotions manga, larmes de rire,
-  cœurs et étoiles, surprise, tête en feu, Noël), vidéo de 5 à 30 s avec ou sans micro, bouton SURPRISE.
-  95 filtres au total : les 70 filtres de la version d'essai précédente sont conservés.
+NOUVEAUTÉS 3.4
+  Filtres fun (gratuits, sans clé, sur l'appareil, hors connexion) : 57 filtres. Déformations, Fêtes (Noël animé),
+  Maquillage, Artistiques et Animés (langue de chien, yeux et émotions manga, larmes de rire, cœurs et étoiles,
+  surprise, tête en feu). Vidéo de 5 à 30 s avec ou sans micro, bouton SURPRISE.
+  Les catégories dessinées Animaux, Coiffures, Vieillissement et Accessoires ont été retirées (pas assez réalistes).
+  TRANSFORMATIONS RÉALISTES (Caricatures IA, sur photo, connexion requise, coût affiché avant l'envoi) :
+  chauve, afro, crête punk, cheveux arc-en-ciel, savant fou, papi ou mamie, en bébé, oreilles d'animaux,
+  Père Noël, lutin… L'IA retouche la vraie photo (≈ 0,04 $ par image, ou gratuit avec Agnès tant que son offre dure).
 
 CARICATURES IA (module 2) - avec TA clé, coût affiché avant chaque création
   Sans clé : choisis le moteur « Sans IA, sur l'appareil » (gratuit, hors connexion).

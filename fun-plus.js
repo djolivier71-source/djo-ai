@@ -1,10 +1,8 @@
-/* ORIA FUN STUDIO — coiffures, vieillissement, effets animés et manga (ORIA PRO 3.4 / EASY 4.3).
-   Tout est calculé sur l'appareil, sans IA générative, sans clé, hors connexion :
-   - coiffures et barbes DESSINÉES (Canvas 2D) et posées sur les points du visage MediaPipe ;
-   - « Crâne chauve » et les couleurs de cheveux modifient tes VRAIS cheveux, repérés localement par le modèle
-     de segmentation des cheveux de MediaPipe (Apache 2.0, vendor/mediapipe/hair_segmenter.tflite) ;
-   - vieillissement : rides et taches peintes sur le maillage du visage, traits affaissés par déformation.
-   Ce sont des effets humoristiques, pas une transformation réaliste par IA.
+/* ORIA FUN STUDIO — effets animés, manga et Noël (ORIA PRO 3.4 / EASY 4.3).
+   Tout est calculé sur l'appareil, sans IA générative, sans clé, hors connexion.
+   Après les essais, les catégories dessinées Animaux, Coiffures, Vieillissement et Accessoires ont été retirées du
+   catalogue (rendu jugé peu réaliste) : les transformations réalistes se font sur photo, par IA, dans Caricatures IA
+   (caricature.js, « Transformations réalistes »). Le code de dessin des coiffures reste ici, inutilisé.
    Chargé après fun-assets.js et avant fun.js : complète les catalogues FUN_SVG, FUN_ACC, FUN_CATS, FUN_FILTERS. */
 'use strict';
 (function(){
@@ -194,7 +192,9 @@ Object.assign(FUN_ACC,{
 for(const k of ['bunnyEars','dogEars','catEars','pigEars','bearEars','pandaEars'])FUN_ACC[k].anim='ears';
 FUN_ACC.dogTongue.anim='wobble';FUN_ACC.santaHat.anim='swing';FUN_ACC.witchHat.anim='swing';FUN_ACC.partyHat.anim='swing';FUN_ACC.redNose.anim='pulse';FUN_ACC.clownNose.anim='pulse';
 
-FUN_CATS.splice(0,FUN_CATS.length,['deform','Déformations'],['animal','Animaux'],['hair','Coiffures'],['age','Vieillissement'],['acc','Accessoires'],['fete','Fêtes'],['makeup','Maquillage'],['art','Artistiques'],['live','Animés']);
+// 3.4 (après essais) : Animaux, Coiffures, Vieillissement et Accessoires dessinés jugés peu réalistes et retirés.
+// Les transformations réalistes (coiffure, âge, animal) se font sur photo avec l'IA, dans Caricatures IA.
+FUN_CATS.splice(0,FUN_CATS.length,['deform','Déformations'],['fete','Fêtes'],['makeup','Maquillage'],['art','Artistiques'],['live','Animés']);
 window.FUN_CAT_INFO={
   hair:'Coiffures dessinées et posées sur ta tête par l\'appareil. « Crâne chauve » et les couleurs modifient tes vrais cheveux, repérés sur l\'appareil (meilleur résultat avec des cheveux courts ou attachés). Effets amusants, pas une IA réaliste.',
   age:'Vieillissement pour rire : rides et taches peintes, traits affaissés, cheveux blanchis sur l\'appareil. Ce n\'est pas une prédiction réaliste de ton visage.',
@@ -235,6 +235,7 @@ FUN_FILTERS.push(
   {id:'guirlande',cat:'fete',name:'Guirlande de Noël',e:'🎄',fx:['lights','snow'],def:1},
   {id:'lutin',cat:'fete',name:'Lutin de Noël',e:'🧝',acc:['elfHat'],fx:'snow',def:1}
 );
+{const keep=new Set(FUN_CATS.map(c=>c[0]));for(let i=FUN_FILTERS.length-1;i>=0;i--)if(!keep.has(FUN_FILTERS[i].cat))FUN_FILTERS.splice(i,1)}
 window.FUN_PROC=PROC;window.FUN_FXP=FXP;window.FUN_PAINTS_PLUS=PAINTS;
 window.FUN_HAIR_COL={pink:[1,.35,.7],blue:[.2,.55,1]};
 })();

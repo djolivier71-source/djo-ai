@@ -17,8 +17,8 @@ def rep(old, new, count=1):
 rep('<html lang="fr" data-edition="pro">', '<html lang="fr" data-edition="easy">')
 rep('<title>ORIA PRO</title>', '<title>ORIA EASY</title>')
 rep('content="ORIA PRO"', 'content="ORIA EASY"')
-rep('content="ORIA PRO 3.4 : ORIA FUN STUDIO (filtres fun hors connexion, coiffures, vieillissement, effets animés, vidéos, bouton Surprise, caricatures artistiques IA), chat, images, vidéos, voix et documents avec tes propres fournisseurs IA"',
-    'content="ORIA EASY 4.3 : Portrait Studio hors connexion, ORIA FUN STUDIO (filtres fun, coiffures, vieillissement, vidéos, Surprise et caricatures IA) et IA facile en option."')
+rep('content="ORIA PRO 3.4 : ORIA FUN STUDIO (filtres fun hors connexion, effets animés, vidéos, bouton Surprise, caricatures et transformations réalistes par IA), chat, images, vidéos, voix et documents avec tes propres fournisseurs IA"',
+    'content="ORIA EASY 4.3 : Portrait Studio hors connexion, ORIA FUN STUDIO (filtres fun, vidéos, Surprise, caricatures et transformations réalistes par IA) et IA facile en option."')
 # Ressources communes : chargées depuis la racine
 for f in ['styles.css', 'icons.js', 'providers.js', 'app.js', 'ui3.js', 'docs.js', 'caricature.js', 'caric-canon.js', 'caric-warp.js', 'fun-mesh.js', 'fun-assets.js', 'fun-plus.js', 'fun.js']:
     s = re.sub(r'(href|src)="' + re.escape(f) + '"', r'\1="../' + f + '"', s)
@@ -38,7 +38,7 @@ s = s[:i] + '''<section class="view on" id="v-home">
     <p class="sub">Que veux-tu faire ?</p>
     <div class="status" id="homeStatus"></div>
   </div>
-  <button type="button" class="estudio efun" data-emod="fun"><span class="ei"><i data-ic="smile"></i></span><span><b>ORIA FUN STUDIO</b><small>Filtres rigolos en direct ou sur photo : coiffures, papi rigolo, manga, Noël… Vidéos et bouton SURPRISE. Plusieurs visages à la fois.</small></span><em class="etag ok">Gratuit · hors connexion</em></button>
+  <button type="button" class="estudio efun" data-emod="fun"><span class="ei"><i data-ic="smile"></i></span><span><b>ORIA FUN STUDIO</b><small>Filtres rigolos en direct ou sur photo : grosses têtes, manga, Noël… Vidéos et bouton SURPRISE. Plusieurs visages à la fois.</small></span><em class="etag ok">Gratuit · hors connexion</em></button>
   <a class="estudio" href="studio/"><span class="ei"><i data-ic="camera"></i></span><span><b>Portrait Studio</b><small>Retouche, lumières, effets, photo d'identité. Fonctionne sans Internet, tes photos restent sur l'appareil.</small></span><em class="etag ok">Hors connexion</em></a>
   <div class="hsec"><b>Avec l'IA en ligne</b> <small class="hint">(facultatif, nécessite Internet et un service activé)</small></div>
   <div class="ebig">

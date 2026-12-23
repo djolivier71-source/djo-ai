@@ -40,6 +40,28 @@ const STYLES=[
   {id:'famille',name:'Couple ou famille',sub:'Plusieurs personnes',bg:'#f4efe2',ink:'#6a4a34',fill:'#f6c9a8',hair:'#c99a3a',multi:true,exag:false,lora:null,local:null,
    p:'colourful caricature of ALL the people from the reference photo(s) together in one picture, side by side like a couple or family portrait, every person keeping his or her own likeness, cream paper background'}
 ];
+/* ---------- Transformations réalistes sur photo (IA) : coiffures, âge, animaux, Noël ----------
+   Remplacent les coiffures, vieillissements, animaux et accessoires dessinés du studio Fun (jugés peu réalistes).
+   L'IA retouche la photo elle-même : même personne, même pose, même décor, rendu photographique. */
+const REAL=[
+  {id:'t-chauve',e:'👨‍🦲',name:'Crâne chauve',sub:'Coiffure',p:'make the person completely bald: a natural smooth bald scalp with realistic skin texture, natural light reflection on the head, no hair on top of the head, eyebrows and facial hair unchanged'},
+  {id:'t-afro',e:'🧑🏾‍🦱',name:'Coupe afro',sub:'Coiffure',p:'give the person a big, voluminous, round natural afro hairstyle with realistic tight curls, in the person\'s own natural hair colour, the hair fits the head naturally'},
+  {id:'t-punk',e:'🤘',name:'Crête punk',sub:'Coiffure',p:'give the person a tall spiky punk mohawk hairstyle dyed bright pink and green, shaved sides, realistic hair strands'},
+  {id:'t-arcenciel',e:'🌈',name:'Cheveux arc-en-ciel',sub:'Coiffure',p:'dye the person\'s own hair in vivid rainbow colours (red, orange, yellow, green, blue, purple) while keeping exactly the same haircut, realistic dyed hair'},
+  {id:'t-longs',e:'👱',name:'Cheveux longs blonds',sub:'Coiffure',p:'give the person long, wavy, shiny blond hair falling over the shoulders, realistic hair'},
+  {id:'t-savant',e:'🧪',name:'Savant fou',sub:'Coiffure',p:'give the person wild, electrified, messy white Einstein-like hair sticking out in every direction, realistic hair'},
+  {id:'t-papi',e:'👴',name:'Papi / mamie (80 ans)',sub:'Vieillissement',age:true,p:'age the person to about 80 years old: realistic deep wrinkles, age spots, sagging skin, white or grey thinning hair, white eyebrows, keep the same identity so friends and family still recognise the person'},
+  {id:'t-60',e:'🧓',name:'Dans 20 ans',sub:'Vieillissement',age:true,p:'age the person by about 20 years: realistic natural wrinkles, greying hair, slightly older skin, keep the same identity'},
+  {id:'t-bebe',e:'👶',name:'En bébé',sub:'Rajeunissement',age:true,p:'turn the person into a cute toddler of about 2 years old with the same recognisable facial traits, eye colour and hair colour, chubby cheeks, baby skin, keep the same clothing colours and background'},
+  {id:'t-ado',e:'🧒',name:'À 15 ans',sub:'Rajeunissement',age:true,p:'make the person look like a teenager of about 15 years old, same recognisable traits, eye colour and hair colour, youthful skin'},
+  {id:'t-chien',e:'🐶',name:'Oreilles et truffe de chien',sub:'Animal',p:'add realistic furry floppy brown dog ears on top of the head and a realistic wet black dog nose on the person\'s nose, real fur, like a high-end photo special effect'},
+  {id:'t-chat',e:'🐱',name:'Oreilles et moustaches de chat',sub:'Animal',p:'add realistic furry pointed cat ears on top of the head and subtle real cat whiskers on the cheeks, real fur, like a high-end photo special effect'},
+  {id:'t-lapin',e:'🐰',name:'Oreilles de lapin',sub:'Animal',p:'add tall realistic furry white rabbit ears with pink inner ears on top of the head, real fur, like a high-end photo special effect'},
+  {id:'t-noel',e:'🎅',name:'Père Noël',sub:'Noël',p:'turn the person into Santa Claus: a real red velvet Santa hat with white fur trim, a full fluffy white beard and moustache, rosy cheeks, red Santa coat, festive warm light'},
+  {id:'t-lutin',e:'🧝',name:'Lutin de Noël',sub:'Noël',p:'turn the person into a Christmas elf: pointy elf ears, a green and red elf hat with a bell, green elf outfit, festive warm light'}
+];
+const RLEV={legere:'Keep the change subtle and natural.',prononcee:'Make the change clear and obvious.',extreme:'Make the change very strong and funny, but still photorealistic.'};
+REAL.forEach(r=>STYLES.push(Object.assign({real:true,exag:false,lora:null,local:null},r)));
 const LEVELS=[
   ['legere','Légère','LIGHT caricature exaggeration: head about 1.3 times normal size, the most distinctive features gently emphasised, charming and flattering.',{exag:'legere',ps:.7,ls:.85}],
   ['prononcee','Prononcée','STRONG caricature exaggeration: big head about twice the normal size, the most distinctive features of this particular face clearly enlarged, broad humorous expression.',{exag:'prononcee',ps:.76,ls:.95}],
@@ -84,10 +106,12 @@ function engReady(e){
 }
 function engCost(e,n){if(e.id==='local')return 0;if(e.pid==='agnes')return (typeof IMG_TRIAL_FREE!=='undefined'&&IMG_TRIAL_FREE)?null:(typeof imgCost==='function'?imgCost(1,'1K',n):null);return e.usd}
 function engState(e){if(e.id==='local')return 'free';if(e.pid==='agnes')return (typeof IMG_TRIAL_FREE!=='undefined'&&IMG_TRIAL_FREE)?'trial':'paid';return 'paid'}
-function styleOk(s,e){if(e.id==='local')return !!s.local;if(s.multi)return e.multi>1;if(e.lora)return !!s.lora;return true}
+function styleOk(s,e){if(s.real)return e.id!=='local'&&!e.lora;if(e.id==='local')return !!s.local;if(s.multi)return e.multi>1;if(e.lora)return !!s.lora;return true}
 
 /* ---------- Prompt ---------- */
 function prompt(s,lv,e,n){
+  if(s.real){const who=n>1?'every person in the photos':'the person (or every person, if there are several people) in this photo';
+    return `Edit this photo: ${s.p.replace(/the person/g,who)}. ${RLEV[lv]||RLEV.prononcee} Keep everything else exactly the same: same face identity and facial features${s.age?' (apart from the age change)':''}, same expression, same pose, same clothing${/Santa|elf/.test(s.p)?' (apart from the costume)':''}, same background, same lighting and same framing. The result must look like a real, natural, high-quality photograph, not a drawing, not a cartoon, not a painting. No text, no watermark.`}
   const L=lvOf(lv)[2];
   if(e.lora){const l=LORA[s.lora];return `${l.trig} portrait of the person in the photo, ${s.p}, ${L} keep the exaggerated face shape and proportions of the reference photo, the person stays instantly recognizable: same eye colour, same hairline, same hair and beard colour, same glasses if any, same skin tone, same apparent age, hand-drawn illustration, not a photograph, no text.`}
   const who=s.multi?(n>1?'the people shown in the '+n+' reference photos':'all the people in the reference photo'):'the person in the reference photo';
@@ -121,13 +145,14 @@ function printInfo(w,h){const land=w>h,[a,b]=land?[h,w]:[w,h];const dpi=(pw,ph)=
 /* ---------- Interface ---------- */
 function renderStyles(){
   const e=engOf(engine);
-  $c('#caricStyles').innerHTML=STYLES.map(s=>{const off=!styleOk(s,e);return `<button type="button" class="cst fst${s.id===style?' on':''}${off?' off':''}" data-st="${s.id}" aria-pressed="${s.id===style}"${off?' aria-disabled="true"':''}>
-    <span class="cth">${styleThumb(s)}</span><b>${esc(s.name)}</b><small>${off?(e.id==='local'?'Nécessite l\'IA':s.multi?'Moteur multi-photos':'Autre moteur'):esc(s.sub)}</small></button>`}).join('');
+  const tile=s=>{const off=!styleOk(s,e);return `<button type="button" class="cst fst${s.real?' creal':''}${s.id===style?' on':''}${off?' off':''}" data-st="${s.id}" aria-pressed="${s.id===style}"${off?' aria-disabled="true"':''}>
+    <span class="cth">${s.real?`<span class="cemo" aria-hidden="true">${s.e}</span>`:styleThumb(s)}</span><b>${esc(s.name)}</b><small>${off?(e.id==='local'||e.lora?'Nécessite Nano Banana, Kontext, Gemini ou Agnès':s.multi?'Moteur multi-photos':'Autre moteur'):esc(s.sub)}</small></button>`};
+  $c('#caricStyles').innerHTML=`<p class="cgrp">Caricatures dessinées ou peintes</p>`+STYLES.filter(s=>!s.real).map(tile).join('')+`<p class="cgrp" id="caricRealHd">${ic('sparkles')} Transformations réalistes de ta photo <small>coiffure, âge, animal, Noël : l'IA retouche ta vraie photo (rendu photo, pas un dessin). Fonctionne aussi avec plusieurs personnes sur la photo.</small></p>`+STYLES.filter(s=>s.real).map(tile).join('');
   const mb=$c('#caricMoreBox');if(mb)mb.hidden=!styleOf(style).multi;
 }
 function renderLevel(){
   const s=styleOf(style),e=engOf(engine);
-  $c('#caricInt').innerHTML=`<label class="l">Niveau d'exagération</label><div class="seg" id="caricLv"></div>
+  $c('#caricInt').innerHTML=`<label class="l">${s.real?'Intensité de la transformation':'Niveau d\'exagération'}</label><div class="seg" id="caricLv"></div>
     ${s.exag&&!s.multi&&e.id!=='local'?`<label class="toggle mt"><span style="font-size:13.5px">Exagérer mes traits sur l'appareil avant l'IA <small class="hint">(méthode DJ.O Studio V4 : plus drôle et plus ressemblant)</small></span><span class="sw"><input type="checkbox" id="caricExag" ${exag?'checked':''}><i></i></span></label>`:''}`;
   seg($c('#caricLv'),LEVELS.map(l=>[l[0],l[1]]),level,v=>{level=v;sv('cLevel',v)});
   const x=$c('#caricExag');if(x)x.onchange=()=>{exag=x.checked;sv('cExag',exag)};
@@ -348,7 +373,7 @@ $c('#caricGo').onclick=async()=>{
     if(routeCfg().mode==='free'&&stt==='paid'){toast('Mode « Gratuit uniquement » : '+e.name+' est payant. Change de mode dans '+(easy?'Mes réglages':'Mes fournisseurs IA')+' (ou choisis « Sans IA, sur l\'appareil »).',1);return}
     if(cost&&typeof budgetGate==='function'&&!await budgetGate(cost,'Cette caricature'))return;
     const pname=e.pid==='agnes'?'Agnès AI':PROV[e.pid].name;
-    const ok=await confirmBox('Créer la caricature ?',`<p><b>${esc(s.name)}</b> · exagération <b>${esc(lvName)}</b> · ${esc(fr[1].toLowerCase())}</p>
+    const ok=await confirmBox(s.real?'Transformer ta photo ?':'Créer la caricature ?',`<p><b>${esc(s.name)}</b> · ${s.real?'intensité':'exagération'} <b>${esc(lvName)}</b> · ${esc(fr[1].toLowerCase())}</p>
       <p>${esc(e.name)} <small class="hint">(${esc(e.model)}${e.lora?' + LoRA '+esc(LORA[s.lora].name):''})</small></p>
       <div class="costbar${stt==='paid'?'':' free'}"><span>💰 Coût estimé : <b>${esc(money(cost))}</b>${cost?' pour 1 image':''}</span></div>
       <p class="hint">${stt==='paid'?`Facturé par ${esc(pname)} sur <b>ton</b> compte, au tarif public constaté le ${PRICES_DATE} (il peut changer). `:''}${imgs.length>1?imgs.length+' photos sont envoyées':'Ta photo est envoyée'} à ${esc(pname)} uniquement${e.pid==='replicate'?' (via ta passerelle personnelle)':''}. <b>Une seule demande</b>, jamais relancée automatiquement.</p>`,{yes:'Créer'});
@@ -368,11 +393,11 @@ $c('#caricGo').onclick=async()=>{
       url=d.images&&d.images[0]&&d.images[0].url;if(!url)throw new ApiError('fal.ai n\'a pas renvoyé d\'image.',0);blob=await fetchResult(url);
     }else if(e.pid==='agnes'){status('Agnès crée ta caricature… (jusqu\'à 2 minutes, ne relance pas)');url=await genImage(P,ratio,imgs,{size:'1K'})}
     track(e.pid,e.model,{usd:cost||0,kind:'image'});if(typeof genLog==='function')genLog({kind:'image',prov:e.pid,model:e.model,usd:cost||0,status:'ok'});
-    const title='Caricature '+s.name+' ('+lvName+')';
-    const it=await save('image',blob||url,'Caricature IA : '+s.name,{title,caric:e.id,style:s.id,info:'Caricature IA · '+e.name+(e.lora?' + LoRA '+LORA[s.lora].name:'')});
+    const title=(s.real?'':'Caricature ')+s.name+' ('+lvName+')';
+    const it=await save('image',blob||url,(s.real?'Transformation IA : ':'Caricature IA : ')+s.name,{title,caric:e.id,style:s.id,info:(s.real?'Transformation réaliste IA · ':'Caricature IA · ')+e.name+(e.lora?' + LoRA '+LORA[s.lora].name:'')});
     if(blob)saveThumb(s.id,blob);
     result={blob:it.blob||blob||null,url:(it.blob||blob)?null:url,kind:'ai',style:s,title,it,eng:e};
-    showResult();toast('Caricature prête, gardée dans tes créations.');
+    showResult();toast((s.real?'Photo transformée':'Caricature prête')+', gardée dans tes créations.');
   }catch(err){
     if(e.pid)track(e.pid,e.model,{ok:false,err:err&&err.message,kind:'image'});
     toast('La caricature n\'a pas pu être créée : '+(err&&err.message||err),1);if(typeof log==='function')log('Caricature',err&&err.message);
@@ -428,5 +453,7 @@ new MutationObserver(()=>{if($c('#v-caric').classList.contains('on')){renderAll(
 
 renderAll();showOrig();showMore();renderResume();
 // Utilisés par les tests (aucune clé exposée)
-window.CARIC={STYLES,ENGINES,LEVELS,prompt,engCost,styleOk,applyLocal,cropTo};window.caricApplyLocal=applyLocal;window.caricCropTo=cropTo;
+window.caricPickReal=()=>{const e=engOf(engine);if(!styleOk(STYLES.find(s=>s.real),e)){const ok=ENGINES.find(x=>x.id!=='local'&&!x.lora&&engReady(x).ok)||ENGINES[0];engine=ok.id;sv('cEngine',engine)}
+  if(!styleOf(style).real){style=STYLES.find(s=>s.real).id;sv('cStyle',style)}renderAll();const h=$c('#caricRealHd');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})};
+window.CARIC={STYLES,REAL,ENGINES,LEVELS,prompt,engCost,styleOk,applyLocal,cropTo};window.caricApplyLocal=applyLocal;window.caricCropTo=cropTo;
 })();

@@ -3,7 +3,7 @@
    Sources des modèles : documentation officielle wiki.agnes-ai.com (llms-full.txt, vérifiée le 21/12/2026) :
    Agnes 3.0 Flash, Agnes Image 2.5 Flash, Agnes Video 2.5 / 2.5 Flash / 3.0 Preview, page Tarifs. */
 "use strict";
-const APP_VERSION='3.4.0';
+const APP_VERSION='3.4.1';
 
 /* ================= CONFIG ================= */
 const API='https://apihub.agnes-ai.com/v1';

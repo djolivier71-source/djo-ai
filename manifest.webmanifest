@@ -2,7 +2,7 @@
   "id": "./",
   "name": "ORIA PRO",
   "short_name": "ORIA PRO",
-  "description": "ORIA PRO 3.4 : ORIA FUN STUDIO (filtres fun hors connexion, coiffures, vieillissement, effets animés, vidéos, bouton Surprise, caricatures artistiques IA), chat, images, vidéos, voix et documents avec tes propres fournisseurs IA",
+  "description": "ORIA PRO 3.4 : ORIA FUN STUDIO (filtres fun hors connexion, effets animés, vidéos, bouton Surprise, caricatures et transformations réalistes par IA), chat, images, vidéos, voix et documents avec tes propres fournisseurs IA",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

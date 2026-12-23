@@ -500,3 +500,12 @@ html[data-edition="pro"] .easy-only,html[data-edition="easy"] .pro-only{display:
 .funstage.rec{box-shadow:0 0 0 4px #ff3048,0 10px 40px rgba(255,48,72,.35)}
 .funrecbadge{position:absolute;top:12px;left:12px;background:rgba(209,16,44,.92);color:#fff;font-weight:700;font-size:14px;padding:5px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
 .funcatinfo{margin:-4px 0 10px;font-size:13px}.funcatinfo:empty{display:none}
+/* 3.4 : transformations réalistes (Caricatures IA) et lien depuis le studio Fun */
+.cgrp{grid-column:1/-1;margin:6px 0 0;font-weight:700;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.cgrp small{flex-basis:100%;font-weight:400;font-size:12.5px;color:var(--mut)}
+.cgrp .ic{width:18px;height:18px}
+.creal .cth{background:linear-gradient(135deg,color-mix(in srgb,var(--m,#7c5cff) 28%,var(--card)),var(--card))}
+.cemo{font-size:42px;line-height:1}
+.funreal{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:10px 12px;border:1px dashed var(--line);border-radius:14px;font-size:13px;color:var(--mut)}
+.funreal b{color:var(--txt)}
+.cgrp{scroll-margin-top:84px}

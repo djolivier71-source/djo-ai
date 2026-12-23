@@ -63,7 +63,7 @@ async function answer(p, yes) { await p.waitForSelector('#sheet.on', { timeout: 
     ok('Manifeste ' + f + ' : plus de raccourci Musique, icônes présentes', !JSON.stringify(m).includes('music') && m.icons.every(i => fs.existsSync(path.join(REPO, path.dirname(f), i.src))) && m.id === './' && m.scope === './');
   }
   const sw = fs.readFileSync(path.join(REPO, 'sw.js'), 'utf8'), esw = fs.readFileSync(path.join(REPO, 'easy/sw.js'), 'utf8');
-  ok('Service workers : PRO 3.4.0, EASY 4.3.0, caricature.js mis en cache (hors connexion)', /BUILD='3\.4\.0'/.test(sw) && /BUILD='4\.3\.0'/.test(esw) && sw.includes("'caricature.js'") && esw.includes("'../caricature.js'"));
+  ok('Service workers : PRO 3.4.1, EASY 4.3.1, caricature.js mis en cache (hors connexion)', /BUILD='3\.4\.1'/.test(sw) && /BUILD='4\.3\.1'/.test(esw) && sw.includes("'caricature.js'") && esw.includes("'../caricature.js'"));
 
   // ===== 2. Détection d'intention (fonction réelle extraite d'app.js) =====
   const a = app.indexOf('const IMG_NOUN='), b = app.indexOf('const IMG_INTENT={');
@@ -113,10 +113,10 @@ async function answer(p, yes) { await p.waitForSelector('#sheet.on', { timeout: 
     await page.click(ed === 'EASY' ? '.eb[data-emod=caric]' : 'nav [data-v=caric]'); await page.waitForTimeout(300);
     // ORIA FUN STUDIO (3.3 / 4.2) : 10 styles, choix du moteur, Fotor retiré
     ok(`${ed} : 3.3 — Caricatures IA : 10 styles, moteur Replicate proposé par défaut, sans clé : bouton désactivé`,
-      (await page.$$('#caricStyles .cst')).length === 10 && (await page.getAttribute('[data-eng="rep-nano"]', 'aria-pressed')) === 'true' && await page.$eval('#caricGo', b => b.disabled));
+      (await page.$$('#caricStyles .cst:not(.creal)')).length === 10 && (await page.$$('#caricStyles .cst.creal')).length === 15 && (await page.getAttribute('[data-eng="rep-nano"]', 'aria-pressed')) === 'true' && await page.$eval('#caricGo', b => b.disabled));
     await page.click('[data-eng=local]'); await page.waitForTimeout(200);
     ok(`${ed} : moteur « Sans IA, sur l'appareil » : 8 styles, Caricature 3D et Couple/famille marqués « nécessite l'IA »`,
-      JSON.stringify(await page.$$eval('#caricStyles .cst.off', x => x.map(e => e.dataset.st))) === '["3d","famille"]' && !(await page.$eval('#caricGo', b => b.disabled)));
+      JSON.stringify(await page.$$eval('#caricStyles .cst.off:not(.creal)', x => x.map(e => e.dataset.st))) === '["3d","famille"]' && (await page.$$('#caricStyles .cst.creal.off')).length === 15 && !(await page.$eval('#caricGo', b => b.disabled)));
     ok(`${ed} : exagération en 3 niveaux (Légère, Prononcée, Extrême)`, (await page.$$eval('#caricLv button', x => x.map(e => e.textContent).join())) === 'Légère,Prononcée,Extrême');
     ok(`${ed} : import et prise de photo (caméra) proposés`, !!(await page.$('#caricFile[accept="image/*"]')) && !!(await page.$('#caricCam[capture]')));
     await page.setInputFiles('#caricFile', PHOTO); await page.waitForTimeout(1500);
