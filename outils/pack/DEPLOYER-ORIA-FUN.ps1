@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  ORIA FUN STUDIO - déploie ORIA PRO 3.3 et ORIA EASY 4.2 sur tes projets Cloudflare Pages EXISTANTS (oria-pro, oria-easy).
+  ORIA FUN STUDIO - déploie ORIA PRO 3.4 et ORIA EASY 4.3 sur tes projets Cloudflare Pages EXISTANTS (oria-pro, oria-easy).
 
 .DESCRIPTION
   - Compatible Windows 11 (Windows PowerShell 5.1 et PowerShell 7). Utilise npx.cmd (Node.js 22 LTS ou plus récent).
@@ -35,8 +35,8 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $Racine = Split-Path -Parent $PSScriptRoot  # le script est dans « outils » ; les dossiers du pack sont au-dessus
 $Wrangler = 'wrangler@4'
 $Apps = [ordered]@{
-  PRO  = @{ Nom = 'ORIA PRO';  Projet = 'oria-pro';  Url = 'https://oria-pro.pages.dev/';  Site = @('01 - ORIA PRO 3.3', 'site');  Sauvegarde = @('08 - Sources et sauvegardes', 'sauvegarde-PRO-3.1-EASY-4.0', 'oria-pro');  Page = '';      Marque = 'data-edition="pro"';  Version = 'PRO 3.3' }
-  EASY = @{ Nom = 'ORIA EASY'; Projet = 'oria-easy'; Url = 'https://oria-easy.pages.dev/'; Site = @('02 - ORIA EASY 4.2', 'site'); Sauvegarde = @('08 - Sources et sauvegardes', 'sauvegarde-PRO-3.1-EASY-4.0', 'oria-easy'); Page = 'easy/'; Marque = 'data-edition="easy"'; Version = 'EASY 4.2' }
+  PRO  = @{ Nom = 'ORIA PRO';  Projet = 'oria-pro';  Url = 'https://oria-pro.pages.dev/';  Site = @('01 - ORIA PRO 3.4', 'site');  Sauvegarde = @('08 - Sources et sauvegardes', 'sauvegarde-PRO-3.1-EASY-4.0', 'oria-pro');  Page = '';      Marque = 'data-edition="pro"';  Version = 'PRO 3.4' }
+  EASY = @{ Nom = 'ORIA EASY'; Projet = 'oria-easy'; Url = 'https://oria-easy.pages.dev/'; Site = @('02 - ORIA EASY 4.3', 'site'); Sauvegarde = @('08 - Sources et sauvegardes', 'sauvegarde-PRO-3.1-EASY-4.0', 'oria-easy'); Page = 'easy/'; Marque = 'data-edition="easy"'; Version = 'EASY 4.3' }
 }
 
 # Chemin sous la racine du pack, quel que soit le séparateur du système
@@ -89,7 +89,7 @@ if ($Raccourcis) {
   exit 0
 }
 
-$quoi = 'ORIA PRO 3.3 + ORIA EASY 4.2 (ORIA FUN STUDIO)'
+$quoi = 'ORIA PRO 3.4 + ORIA EASY 4.3 (ORIA FUN STUDIO)'
 if ($Retour) { $quoi = 'RETOUR à ORIA PRO 3.1 + ORIA EASY 4.0' }
 Write-Host ''
 Write-Host ('ORIA - déploiement sur Cloudflare Pages : ' + $quoi + ' (' + $Cible + ')') -ForegroundColor Magenta
@@ -206,7 +206,7 @@ try {
   foreach ($k in $cibles) {
     $a = $Apps[$k]
     Info ('Publication de ' + $a.Nom + '...')
-    $msg = 'ORIA PRO 3.3 / EASY 4.2'
+    $msg = 'ORIA PRO 3.4 / EASY 4.3'
     if ($Retour) { $msg = 'Retour PRO 3.1 / EASY 4.0' }
     $r = Invoke-Npx @('pages', 'deploy', $dossiers[$k], '--project-name', $a.Projet, '--commit-dirty=true', '--commit-message', $msg)
     if ($r.Code -ne 0) {

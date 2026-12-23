@@ -1,10 +1,10 @@
 ﻿<#
 .SYNOPSIS
-  ORIA - publie la version D'ESSAI ORIA FUN STUDIO (PRO 3.3 + EASY 4.2) sur une adresse d'APERÇU Cloudflare Pages.
+  ORIA - publie la version D'ESSAI ORIA FUN STUDIO (PRO 3.4 + EASY 4.3) sur une adresse d'APERÇU Cloudflare Pages.
 .DESCRIPTION
   Publie le dossier « site » de ce pack sur le projet existant oria-pro, branche d'aperçu « essai-fun » :
-     https://essai-fun.oria-pro.pages.dev/        (ORIA PRO 3.3 d'essai)
-     https://essai-fun.oria-pro.pages.dev/easy/   (ORIA EASY 4.2 d'essai)
+     https://essai-fun.oria-pro.pages.dev/        (ORIA PRO 3.4 d'essai)
+     https://essai-fun.oria-pro.pages.dev/easy/   (ORIA EASY 4.3 d'essai)
   Les adresses officielles (oria-pro.pages.dev et oria-easy.pages.dev) NE SONT PAS modifiées : c'est une
   publication d'aperçu (« preview »), gratuite sur Cloudflare Pages, que tu peux supprimer dans le tableau de bord.
   Aucun projet n'est créé, aucun service payant n'est activé. Connexion à Cloudflare dans ton navigateur (wrangler login).
@@ -105,7 +105,7 @@ try {
   if ($rep -cne 'ESSAI') { Write-Host 'Annulé : rien n''a été publié.' -ForegroundColor Yellow; exit 0 }
 
   Titre '5. Publication de l''aperçu'
-  $r = Invoke-Npx @('pages', 'deploy', $site, '--project-name', $Projet, '--branch', $Branche, '--commit-dirty=true', '--commit-message', 'ESSAI ORIA FUN STUDIO (PRO 3.3 / EASY 4.2)')
+  $r = Invoke-Npx @('pages', 'deploy', $site, '--project-name', $Projet, '--branch', $Branche, '--commit-dirty=true', '--commit-message', 'ESSAI ORIA FUN STUDIO (PRO 3.4 / EASY 4.3)')
   if ($r.Code -ne 0) { Arret 'la publication a échoué (aucune nouvelle tentative automatique).' }
   Bon ('aperçu publié : ' + $Url)
   Info ('Sur ton téléphone : ouvre ' + $Url + 'easy/ (famille) ou ' + $Url + ' (PRO), puis Caricature > Caricature artiste.')

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Crée livraison/ORIA-FUN-STUDIO-PACK.zip : UN SEUL pack complet ORIA PRO 3.3 + ORIA EASY 4.2 (ORIA FUN STUDIO).
+# Crée livraison/ORIA-FUN-STUDIO-PACK.zip : UN SEUL pack complet ORIA PRO 3.4 + ORIA EASY 4.3 (ORIA FUN STUDIO).
 #   1 - ESSAYER SUR CET ORDINATEUR.cmd           serveur local PowerShell (sans Node.js) : http://localhost:8643/
 #   2 - ESSAYER SUR LES TÉLÉPHONES (aperçu).cmd  aperçu HTTPS essai-fun.oria-pro.pages.dev (hors production)
 #   3 - PUBLIER EN PRODUCTION (après validation).cmd   oria-pro + oria-easy, demande OUI
 #   4 - RETOUR À LA VERSION ACTUELLE.cmd         republie PRO 3.1 + EASY 4.0 (sauvegarde incluse)
-#   00 - Essai/site, 01 - ORIA PRO 3.3/site, 02 - ORIA EASY 4.2/site, 03 - Passerelle personnelle,
+#   00 - Essai/site, 01 - ORIA PRO 3.4/site, 02 - ORIA EASY 4.3/site, 03 - Passerelle personnelle,
 #   04 - Guides et rapport, 08 - Sources et sauvegardes, outils/, LISEZ-MOI.txt, SHA256SUMS.txt
 # Refuse de produire le pack si une clé API, un jeton ou une adresse e-mail personnelle semble présent.
 # Les photos de test (tests/fun-img) ne sont jamais incluses.
@@ -13,7 +13,7 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$REPO/livraison"; TMP="$(mktemp -d)"; NAME="ORIA-FUN-STUDIO-PACK"; P="$TMP/$NAME"
 SAVE_COMMIT="b7981a9"   # ORIA PRO 3.1 + ORIA EASY 4.0 : version en ligne, fichiers vérifiés identiques le 23/12/2026
 python3 "$REPO/outils/build-editions.py" >/dev/null
-ENGINE="styles.css icons.js providers.js app.js ui3.js docs.js caricature.js caric-canon.js caric-warp.js fun-mesh.js fun-assets.js fun.js"
+ENGINE="styles.css icons.js providers.js app.js ui3.js docs.js caricature.js caric-canon.js caric-warp.js fun-mesh.js fun-assets.js fun-plus.js fun.js"
 OLD_ENGINE="styles.css icons.js providers.js app.js ui3.js docs.js caricature.js"
 PRO_FILES="index.html sw.js manifest.webmanifest favicon.ico favicon.png logo-160.webp logo-320.webp icon-192.png icon-512.png icon-maskable-192.png icon-maskable-512.png apple-touch-icon.png _redirects 404.html"
 REDIRECT_EASY='<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=easy/"><title>ORIA EASY</title></head><body><a href="easy/">Ouvrir ORIA EASY</a></body></html>'
@@ -27,8 +27,8 @@ site_easy() { # $1 source, $2 destination, $3 moteur
   printf '%s\n' "$REDIRECT_EASY" > "$2/index.html"; }
 
 # ---------- Sites ----------
-site_pro "$REPO" "$P/01 - ORIA PRO 3.3/site" "$ENGINE"
-site_easy "$REPO" "$P/02 - ORIA EASY 4.2/site" "$ENGINE"
+site_pro "$REPO" "$P/01 - ORIA PRO 3.4/site" "$ENGINE"
+site_easy "$REPO" "$P/02 - ORIA EASY 4.3/site" "$ENGINE"
 E="$P/00 - Essai/site"; site_pro "$REPO" "$E" "$ENGINE easy.js easy.css"; cp -r "$REPO/easy" "$E/"; mkdir -p "$E/guide"; cp -r "$REPO/guide/easy.html" "$REPO/guide/img" "$E/guide/"
 
 # ---------- Sauvegarde de la version en ligne (retour arrière) ----------
@@ -75,7 +75,7 @@ crlf "$P/3 - PUBLIER EN PRODUCTION (après validation).cmd" <<'EOF'
 chcp 65001 >nul
 title ORIA FUN STUDIO - publication officielle (après validation)
 echo.
-echo  ATTENTION : publie ORIA PRO 3.3 et ORIA EASY 4.2 sur les adresses OFFICIELLES.
+echo  ATTENTION : publie ORIA PRO 3.4 et ORIA EASY 4.3 sur les adresses OFFICIELLES.
 echo  A lancer seulement apres avoir valide l'essai. Le script demandera de taper OUI.
 echo.
 pause

@@ -63,7 +63,7 @@ async function answer(p, yes) { await p.waitForSelector('#sheet.on', { timeout: 
     ok('Manifeste ' + f + ' : plus de raccourci Musique, icônes présentes', !JSON.stringify(m).includes('music') && m.icons.every(i => fs.existsSync(path.join(REPO, path.dirname(f), i.src))) && m.id === './' && m.scope === './');
   }
   const sw = fs.readFileSync(path.join(REPO, 'sw.js'), 'utf8'), esw = fs.readFileSync(path.join(REPO, 'easy/sw.js'), 'utf8');
-  ok('Service workers : PRO 3.3.0, EASY 4.2.0, caricature.js mis en cache (hors connexion)', /BUILD='3\.3\.0'/.test(sw) && /BUILD='4\.2\.0'/.test(esw) && sw.includes("'caricature.js'") && esw.includes("'../caricature.js'"));
+  ok('Service workers : PRO 3.4.0, EASY 4.3.0, caricature.js mis en cache (hors connexion)', /BUILD='3\.4\.0'/.test(sw) && /BUILD='4\.3\.0'/.test(esw) && sw.includes("'caricature.js'") && esw.includes("'../caricature.js'"));
 
   // ===== 2. Détection d'intention (fonction réelle extraite d'app.js) =====
   const a = app.indexOf('const IMG_NOUN='), b = app.indexOf('const IMG_INTENT={');

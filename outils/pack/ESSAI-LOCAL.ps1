@@ -1,11 +1,11 @@
 ﻿<#
 .SYNOPSIS
-  ORIA FUN STUDIO (ORIA PRO 3.3 + ORIA EASY 4.2) - essai sur CET ordinateur, sans rien installer.
+  ORIA FUN STUDIO (ORIA PRO 3.4 + ORIA EASY 4.3) - essai sur CET ordinateur, sans rien installer.
 .DESCRIPTION
   Petit serveur web local intégré à Windows PowerShell (aucun Node.js, aucun téléchargement, aucun droit administrateur).
   Il sert le dossier « 00 - Essai\site » du pack sur http://localhost:8643/ et ouvre le navigateur :
-     http://localhost:8643/        ORIA PRO 3.3 (essai)
-     http://localhost:8643/easy/   ORIA EASY 4.2 (essai, Portrait Studio inclus)
+     http://localhost:8643/        ORIA PRO 3.4 (essai)
+     http://localhost:8643/easy/   ORIA EASY 4.3 (essai, Portrait Studio inclus)
   « localhost » est une adresse sûre pour le navigateur : la caméra en direct et le mode hors connexion y fonctionnent.
   Rien n'est publié sur Internet. Le serveur n'écoute que sur cet ordinateur. Fermer la fenêtre l'arrête.
   Ne modifie pas la politique d'exécution de Windows (le lanceur .cmd utilise -ExecutionPolicy Bypass pour cette fenêtre seulement).
@@ -28,7 +28,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $Racine 'index.html'))) {
 $Types = @{
   '.html' = 'text/html; charset=utf-8'; '.htm' = 'text/html; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'; '.mjs' = 'text/javascript; charset=utf-8'
   '.css' = 'text/css; charset=utf-8'; '.json' = 'application/json'; '.webmanifest' = 'application/manifest+json'; '.wasm' = 'application/wasm'
-  '.task' = 'application/octet-stream'; '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.jpeg' = 'image/jpeg'; '.webp' = 'image/webp'; '.svg' = 'image/svg+xml'
+  '.task' = 'application/octet-stream'; '.tflite' = 'application/octet-stream'; '.mp4' = 'video/mp4'; '.webm' = 'video/webm'; '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.jpeg' = 'image/jpeg'; '.webp' = 'image/webp'; '.svg' = 'image/svg+xml'
   '.ico' = 'image/x-icon'; '.txt' = 'text/plain; charset=utf-8'; '.md' = 'text/plain; charset=utf-8'; '.woff2' = 'font/woff2'; '.mp3' = 'audio/mpeg'
 }
 $http = New-Object System.Net.HttpListener
@@ -39,8 +39,8 @@ try { $http.Start() } catch {
 $base = 'http://localhost:' + $Port + '/'
 Write-Host ''
 Write-Host 'ORIA FUN STUDIO - essai sur cet ordinateur' -ForegroundColor Magenta
-Write-Host ('  ORIA PRO 3.3  : ' + $base)
-Write-Host ('  ORIA EASY 4.2 : ' + $base + 'easy/')
+Write-Host ('  ORIA PRO 3.4  : ' + $base)
+Write-Host ('  ORIA EASY 4.3 : ' + $base + 'easy/')
 Write-Host '  Laisse cette fenêtre ouverte pendant l''essai. Ferme-la pour arrêter.'
 Write-Host '  Rien n''est publié sur Internet. Tes clés et créations d''essai restent séparées des applications officielles.'
 Write-Host ''

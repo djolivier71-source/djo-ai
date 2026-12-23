@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ORIA EASY">
-<meta name="description" content="ORIA EASY 4.2 : Portrait Studio hors connexion, ORIA FUN STUDIO (filtres fun et caricatures IA) et IA facile en option.">
+<meta name="description" content="ORIA EASY 4.3 : Portrait Studio hors connexion, ORIA FUN STUDIO (filtres fun, coiffures, vieillissement, vidéos, Surprise et caricatures IA) et IA facile en option.">
 <title>ORIA EASY</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -22,7 +22,7 @@
 </head>
 <body>
 <header>
-  <button class="brand" type="button" data-go="home" aria-label="ORIA EASY, accueil"><img src="logo-160.webp" alt="" width="52" height="52"><span class="bname"><b>ORIA</b> <span class="ed">EASY 4.2</span></span></button>
+  <button class="brand" type="button" data-go="home" aria-label="ORIA EASY, accueil"><img src="logo-160.webp" alt="" width="52" height="52"><span class="bname"><b>ORIA</b> <span class="ed">EASY 4.3</span></span></button>
   <h1 class="sr">ORIA EASY</h1>
   <span class="offline" id="offBadge" hidden>Hors ligne</span>
   <button class="keydot" id="keydot" type="button" style="background:none;border:0;font:inherit;cursor:pointer;min-height:40px" aria-label="Mes fournisseurs IA"><i></i><span>Fournisseurs</span></button>
@@ -37,7 +37,7 @@
     <p class="sub">Que veux-tu faire ?</p>
     <div class="status" id="homeStatus"></div>
   </div>
-  <button type="button" class="estudio efun" data-emod="fun"><span class="ei"><i data-ic="smile"></i></span><span><b>ORIA FUN STUDIO</b><small>Filtres rigolos en direct ou sur une photo : gros yeux, oreilles, Noël, cartoon… Plusieurs visages à la fois.</small></span><em class="etag ok">Gratuit · hors connexion</em></button>
+  <button type="button" class="estudio efun" data-emod="fun"><span class="ei"><i data-ic="smile"></i></span><span><b>ORIA FUN STUDIO</b><small>Filtres rigolos en direct ou sur photo : coiffures, papi rigolo, manga, Noël… Vidéos et bouton SURPRISE. Plusieurs visages à la fois.</small></span><em class="etag ok">Gratuit · hors connexion</em></button>
   <a class="estudio" href="studio/"><span class="ei"><i data-ic="camera"></i></span><span><b>Portrait Studio</b><small>Retouche, lumières, effets, photo d'identité. Fonctionne sans Internet, tes photos restent sur l'appareil.</small></span><em class="etag ok">Hors connexion</em></a>
   <div class="hsec"><b>Avec l'IA en ligne</b> <small class="hint">(facultatif, nécessite Internet et un service activé)</small></div>
   <div class="ebig">
@@ -417,6 +417,7 @@
 <script src="../caricature.js"></script>
 <script src="../fun-mesh.js"></script>
 <script src="../fun-assets.js"></script>
+<script src="../fun-plus.js"></script>
 <script src="../fun.js"></script>
 <script src="../easy.js"></script>
 </body>

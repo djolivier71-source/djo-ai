@@ -273,7 +273,7 @@ function pngSize(f) { const b = fs.readFileSync(f); return [b.readUInt32BE(16), 
     const p2 = await context.newPage(); await p2.goto(BASE + 'easy/'); await p2.evaluate(() => navigator.serviceWorker.ready); await p2.waitForTimeout(800);
     const info = await p2.evaluate(async () => ({ keys: await caches.keys(), scopes: (await navigator.serviceWorker.getRegistrations()).map(r => r.scope), ctl: navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL }));
     ok('PWA : deux service workers à portées distinctes', info.scopes.includes(BASE) && info.scopes.includes(BASE + 'easy/'), info.scopes.join());
-    ok('PWA : caches séparés ORIA PRO et ORIA EASY', info.keys.includes('oria-pro-3.3.0@' + BASE) && info.keys.includes('oria-easy-4.2.0@' + BASE + 'easy/'), info.keys.join());
+    ok('PWA : caches séparés ORIA PRO et ORIA EASY', info.keys.includes('oria-pro-3.4.0@' + BASE) && info.keys.includes('oria-easy-4.3.0@' + BASE + 'easy/'), info.keys.join());
     ok('PWA : ancien cache Djo AI supprimé, cache d\'une autre application conservé', !info.keys.includes('djo-ai-v3.0.0') && info.keys.includes('autre-application-cache'));
     await p2.reload(); await p2.waitForTimeout(600);
     ok('PWA : page EASY contrôlée par son propre service worker', /\/easy\/sw\.js$/.test(await p2.evaluate(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL)));

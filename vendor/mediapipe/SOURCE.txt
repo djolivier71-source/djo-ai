@@ -4,4 +4,10 @@ Modèle Face Landmarker float16 (Google, Apache 2.0, carte du modèle « MediaPi
   https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task
 Maillage canonique (triangles + coordonnées UV) extrait de mediapipe/modules/face_geometry/data/canonical_face_model.obj
   (dépôt google-ai-edge/mediapipe, Apache 2.0) -> fun-mesh.js
-Copie locale pour un fonctionnement hors connexion. Aucune modification.
+Modèle de segmentation des cheveux (Google, MediaPipe Image Segmenter « HairSegmenter », ORIA 3.4) :
+  https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/latest/hair_segmenter.tflite
+  (la version d'origine de ce modèle est publiée dans le dépôt google-ai-edge/mediapipe sous licence Apache 2.0 :
+   mediapipe/models/hair_segmentation.tflite)
+Copie locale pour un fonctionnement hors connexion.
+MODIFICATION (23/12/2026) : dans vision_bundle.mjs, la journalisation d'usage vers odml.pa.googleapis.com est désactivée
+  (flush() vide sa file sans rien envoyer). Aucune autre modification.

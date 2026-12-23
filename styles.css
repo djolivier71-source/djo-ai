@@ -484,3 +484,19 @@ html[data-edition="pro"] .easy-only,html[data-edition="easy"] .pro-only{display:
 .funrow{display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;gap:8px;align-items:center;margin-top:10px;font-size:14px}
 .funrow input[type=range]{width:100%}
 .funoutimg{display:block;width:100%;max-width:420px;border-radius:14px;margin:4px auto 0}
+/* ORIA FUN STUDIO 3.4 : SURPRISE, vidéo, infos de catégorie */
+.funsurp{display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 12px}
+.funsurprise{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:420px;min-height:58px;border:0;border-radius:20px;cursor:pointer;color:#fff;font:inherit;font-size:20px;font-weight:800;letter-spacing:.06em;
+  background:linear-gradient(110deg,#ff2d95,#ff8c00 30%,#ffd23f 50%,#3ddc97 70%,#4fd1ff 85%,#7c5cff);background-size:200% 100%;animation:funsurpbg 6s linear infinite;box-shadow:0 8px 26px rgba(255,92,138,.4);text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.funsurprise .ic{width:30px;height:30px;transition:transform .5s}.funsurprise:active .ic{transform:rotate(200deg) scale(1.15)}
+.funsurprise:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes funsurpbg{to{background-position:200% 0}}
+@media (prefers-reduced-motion:reduce){.funsurprise{animation:none}}
+.fundice{background:linear-gradient(135deg,#ff2d95,#ffb000)!important}
+.funrec{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:0 0 10px}
+.funrd{display:flex;gap:6px}.funrd .chip{min-width:52px;min-height:40px}
+.funrecbtn{background:linear-gradient(135deg,#ff3048,#ff7a59);min-height:44px}.funrecbtn.on{background:#d1102c;animation:funrecp 1s ease-in-out infinite}
+@keyframes funrecp{50%{box-shadow:0 0 0 6px rgba(255,48,72,.35)}}
+.funstage.rec{box-shadow:0 0 0 4px #ff3048,0 10px 40px rgba(255,48,72,.35)}
+.funrecbadge{position:absolute;top:12px;left:12px;background:rgba(209,16,44,.92);color:#fff;font-weight:700;font-size:14px;padding:5px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+.funcatinfo{margin:-4px 0 10px;font-size:13px}.funcatinfo:empty{display:none}

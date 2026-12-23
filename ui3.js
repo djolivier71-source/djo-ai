@@ -217,7 +217,7 @@ function renderAllAfterKeys(){renderKeys();renderImgOpts();renderVideoModels();r
 /* ================= ASSISTANT DE PREMIÈRE CONFIGURATION ================= */
 async function wizard(){
   const n=userName();
-  const ok=await sheet({title:'Bienvenue dans '+BRAND+' 3.3',yes:'Commencer',no:'Plus tard',html:`<p>ORIA fonctionne avec <b>tes propres clés</b> de fournisseurs IA. L'app est livrée sans aucune clé : chaque personne configure les siennes, sur son appareil.</p>
+  const ok=await sheet({title:'Bienvenue dans '+BRAND+' 3.4',yes:'Commencer',no:'Plus tard',html:`<p>ORIA fonctionne avec <b>tes propres clés</b> de fournisseurs IA. L'app est livrée sans aucune clé : chaque personne configure les siennes, sur son appareil.</p>
     <label class="l" for="wzName">Ton prénom (facultatif)</label><input type="text" id="wzName" value="${esc(n)}" maxlength="30" placeholder="Ex : Paul">
     <p class="hint">🟢 Par défaut, l'app est en mode <b>« Gratuit uniquement »</b> : rien de payant ne peut partir sans que tu changes ce réglage.</p>`});
   if(!ok){store.set('wizardDone',true);return}

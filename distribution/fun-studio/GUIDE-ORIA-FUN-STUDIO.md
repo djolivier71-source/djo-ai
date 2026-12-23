@@ -1,6 +1,6 @@
 # ORIA FUN STUDIO — guide d'utilisation
 
-ORIA FUN STUDIO existe à l'identique dans **ORIA PRO 3.3** et **ORIA EASY 4.2** :
+ORIA FUN STUDIO existe à l'identique dans **ORIA PRO 3.4** et **ORIA EASY 4.3** :
 - dans PRO : barre de navigation → **Fun** ;
 - dans EASY : grande carte **ORIA FUN STUDIO** à l'accueil, ou **Fun** dans la barre du bas.
 
@@ -24,8 +24,41 @@ Deux onglets en haut : **Filtres fun** et **Caricatures IA**.
 Conseils :
 - Les effets **interactifs** réagissent quand tu **ouvres la bouche** (feu, arc-en-ciel) ou quand tu **souris** (cœurs).
 - **Photos de famille** : jusqu'à 10 visages sur une photo, 4 en direct. Pour les petits visages lointains, une photo nette et bien éclairée aide beaucoup.
-- **Hors connexion** : la première utilisation télécharge les fichiers des filtres (≈ 18 Mo, une seule fois). Le message « Prêt hors connexion » confirme qu'ils marchent ensuite en mode avion.
+- **Hors connexion** : la première utilisation télécharge les fichiers des filtres (≈ 19 Mo, une seule fois). Le message « Prêt hors connexion » confirme qu'ils marchent ensuite en mode avion.
 - La caméra s'arrête toute seule quand tu quittes le studio ou passes à une autre application.
+
+### Nouveautés 3.4
+
+- **Coiffures** :
+  - dessinées : afro, hérissés, punk rasé, manga, savant fou, perruque disco… ;
+  - sur tes **vrais** cheveux : crâne chauve, cheveux arc-en-ciel, roses ou bleus. Ils sont repérés par ton appareil. Meilleur résultat avec des cheveux courts ou attachés : des cheveux longs sur les épaules restent visibles.
+- **Vieillissement** : rides exagérées, cheveux et sourcils blancs, barbe de grand-père, **papi rigolo**, **bébé tout neuf**. Effets pour rire, pas une vraie prédiction.
+- **Animés** :
+  - langue de chien (ouvre la bouche) ;
+  - yeux manga (ils suivent ton regard) ;
+  - émotions manga : souris, fronce les sourcils ou fais une tête surprise ;
+  - larmes de rire ;
+  - cœurs et étoiles (fais un bisou) ;
+  - tête de surprise (lève les sourcils et ouvre grand la bouche) ;
+  - tête en feu.
+
+  Les oreilles d'animaux bougent toutes seules et suivent les mouvements de ta tête.
+- **Noël** : guirlande clignotante, lutin, bonnet qui se balance, nez du renne qui brille, flocons.
+
+### Filmer une vidéo
+
+1. Lance la caméra ou importe une photo, et choisis tes filtres.
+2. Sous l'image, choisis la durée (**5, 10, 15 ou 30 s**). Touche **Micro coupé** si tu veux le son : le téléphone te demandera l'autorisation.
+3. Touche **Filmer**. Le compte à rebours s'affiche sur l'image, et **Arrêter** termine plus tôt.
+4. Regarde l'**aperçu**, puis **Télécharger**, **Partager** (WhatsApp, Messages…), **Garder dans mes créations** ou **Supprimer**.
+
+Le format est choisi automatiquement : MP4 sur iPhone, iPad et les navigateurs récents ; WebM sur les autres.
+
+### Bouton SURPRISE 🎲
+
+- Touche le gros bouton **SURPRISE !**, ou le petit dé sur l'image : ORIA choisit des filtres qui vont bien ensemble, avec des intensités au hasard.
+- Touche encore pour **relancer**. **Annuler la surprise** remet tes filtres d'avant.
+- **À plusieurs** sur la photo ou devant la caméra : chacun reçoit **sa propre** surprise. Les curseurs « Visage 1, 2… » sont numérotés de gauche à droite.
 
 ## 2. Caricatures IA
 

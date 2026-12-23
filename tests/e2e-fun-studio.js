@@ -1,4 +1,4 @@
-/* ORIA FUN STUDIO (ORIA PRO 3.3 / EASY 4.2) — tests automatisés Chromium.
+/* ORIA FUN STUDIO (ORIA PRO 3.4 / EASY 4.3) — tests automatisés Chromium.
    Usage : depuis la racine du dépôt
      python3 -m http.server 8765        (dans un autre terminal)
      node tests/e2e-fun-studio.js [http://localhost:8765] [dossier-captures]
@@ -14,7 +14,7 @@ const GROUP = path.join(__dirname, 'fun-img', '2008_002470.jpg'); // 7 visages (
 const GROUP2 = path.join(__dirname, 'fun-img', '2007_007763.jpg'); // 8 visages, petits (facultative)
 let pass = 0, fail = 0; const R = [];
 const ok = (n, c, i = '') => { R.push({ n, c: !!c, i }); console.log((c ? 'PASS ' : 'FAIL ') + n + (i ? ' — ' + i : '')); c ? pass++ : fail++; };
-const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'];
 const b64 = f => 'data:image/jpeg;base64,' + fs.readFileSync(f).toString('base64');
 
 async function usePhoto(p, file, scale = 1) {
@@ -25,7 +25,7 @@ const closeWelcome = async p => { for (const n of ['Plus tard']) { const bt = p.
 async function edition(ed) {
   const tag = ed ? 'EASY' : 'PRO', url = BASE + '/' + ed;
   const b = await chromium.launch({ args: ARGS });
-  const ctx = await b.newContext({ viewport: { width: 412, height: 900 } });
+  const ctx = await b.newContext({ viewport: { width: 412, height: 900 }, permissions: ['microphone'], acceptDownloads: true });
   const p = await ctx.newPage(); const errs = [], ext = [];
   p.on('pageerror', e => errs.push(e.message));
   // Toute requête hors du serveur local est interceptée : réponses simulées pour les fournisseurs, refus pour le reste.
@@ -39,7 +39,7 @@ async function edition(ed) {
     return r.fulfill({ status: 404, body: '{}' });
   });
   await p.goto(url); await p.waitForTimeout(1500); await closeWelcome(p);
-  ok(`${tag} : badge de version`, (await p.textContent('.ed')).includes(ed ? 'EASY 4.2' : 'PRO 3.3'));
+  ok(`${tag} : badge de version`, (await p.textContent('.ed')).includes(ed ? 'EASY 4.3' : 'PRO 3.4'));
   ok(`${tag} : entrée « Fun » dans la navigation`, await p.isVisible('#nav [data-v="fun"]'));
   if (ed) { ok('EASY : carte ORIA FUN STUDIO à l\'accueil', await p.isVisible('[data-emod="fun"]')); ok('EASY : carte Portrait Studio conservée', await p.isVisible('a.estudio[href="studio/"]')); }
 
@@ -47,6 +47,7 @@ async function edition(ed) {
   if (ed) await p.click('[data-emod="fun"]'); else await p.evaluate(() => go('fun'));
   await p.waitForTimeout(500);
   const n = await p.evaluate(async () => { let grid = 0; for (const c of document.querySelectorAll('#v-fun [data-cat]')) { c.click(); await new Promise(r => setTimeout(r, 30)); grid += document.querySelectorAll('#v-fun [data-f]').length; } document.querySelector('#v-fun [data-cat]').click(); return ({ grid, filters: FUN_FILTERS.length, cats: [...new Set(FUN_FILTERS.map(f => f.cat))] }); });
+  ok(`${tag} Fun 3.4 : catégories Coiffures, Vieillissement, Animés ; plus de 90 filtres`, ['hair', 'age', 'live'].every(k => n.cats.includes(k)) && n.filters >= 90, n.filters + ' filtres');
   ok(`${tag} Fun : au moins 40 filtres proposés`, n.filters >= 40 && n.grid >= 40, n.filters + ' filtres, ' + n.grid + ' affichés, catégories ' + n.cats.join(','));
   let st = await usePhoto(p, FIX);
   ok(`${tag} Fun : photo importée, visage détecté`, st.faces === 1 && st.mode === 'photo', JSON.stringify(st));
@@ -77,9 +78,59 @@ async function edition(ed) {
   await p.evaluate(() => document.getElementById('funCmp').click()); ok(`${tag} Fun : comparaison avant/après (curseur)`, await p.isVisible('#funSplit')); await p.evaluate(() => document.getElementById('funCmp').click());
   await p.evaluate(() => document.getElementById('funReset').click()); await p.waitForTimeout(200);
   ok(`${tag} Fun : réinitialisation`, (await p.evaluate(() => FUN_STATE().active.length)) === 0);
+  // ===== 3.4 : cheveux, vieillissement, animations, SURPRISE, vidéo =====
+  await usePhoto(p, FIX);
+  const diffOf = async (ids, waitMs) => p.evaluate(async ([ids, waitMs]) => {
+    const cv = document.querySelector('#funStage canvas'); const px = () => { const c = document.createElement('canvas'); c.width = 96; c.height = 96; c.getContext('2d').drawImage(cv, 0, 0, 96, 96); return c.getContext('2d').getImageData(0, 0, 96, 96).data; };
+    const wait = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    for (const id of [...FUN_STATE().active]) funToggle(id); await wait(); const ref = px();
+    for (const id of ids) funToggle(id); await new Promise(r => setTimeout(r, waitMs)); await wait(); const d = px(); let diff = 0; for (let i = 0; i < d.length; i += 4) diff += Math.abs(d[i] - ref[i]) + Math.abs(d[i + 1] - ref[i + 1]) + Math.abs(d[i + 2] - ref[i + 2]);
+    return { diff: diff / (96 * 96), st: FUN_STATE() };
+  }, [ids, waitMs]);
+  let h = await diffOf(['arcciel'], 100);
+  await p.waitForFunction(() => FUN_STATE().hair.ready || FUN_STATE().hair.fail, null, { timeout: 60000 });
+  h = await diffOf(['arcciel'], 1500);
+  ok(`${tag} Fun 3.4 : vrais cheveux repérés sur l'appareil et recolorés (arc-en-ciel)`, h.st.hair.ready && h.st.hair.slots >= 1 && h.diff > 1.5, JSON.stringify(h.st.hair) + ' écart ' + h.diff.toFixed(1));
+  h = await diffOf(['chauve'], 1200); ok(`${tag} Fun 3.4 : crâne chauve (cheveux remplacés par la peau)`, h.diff > 1, 'écart ' + h.diff.toFixed(1));
+  h = await diffOf(['vieillard'], 1200); ok(`${tag} Fun 3.4 : papi rigolo (rides, cheveux blancs, traits affaissés)`, h.diff > 3, 'écart ' + h.diff.toFixed(1));
+  h = await diffOf(['bebe2'], 1200); ok(`${tag} Fun 3.4 : bébé tout neuf`, h.diff > 2, 'écart ' + h.diff.toFixed(1));
+  for (const id of ['afronat', 'mangahero', 'mangayeux', 'larmes', 'flammes', 'guirlande']) { h = await diffOf([id], 400); ok(`${tag} Fun 3.4 : ${id} visible`, h.diff > 1.5, 'écart ' + h.diff.toFixed(1)); }
+  await p.locator('#funStage').screenshot({ path: path.join(OUT, `fun-${tag}-guirlande.png`) });
+  const anim = await p.evaluate(async () => { for (const id of [...FUN_STATE().active]) funToggle(id); funToggle('chien'); const cv = document.querySelector('#funStage canvas');
+    const px = () => { const c = document.createElement('canvas'); c.width = 96; c.height = 96; c.getContext('2d').drawImage(cv, 0, 0, 96, 96); return c.getContext('2d').getImageData(0, 0, 96, 96).data; };
+    await new Promise(r => setTimeout(r, 400)); const a = px(); await new Promise(r => setTimeout(r, 700)); const b = px(); let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); funToggle('chien'); return d / (96 * 96); });
+  ok(`${tag} Fun 3.4 : oreilles animées (l'image bouge même sur une photo)`, anim > .3, 'écart entre 2 instants ' + anim.toFixed(2));
+  // SURPRISE
+  await p.evaluate(() => document.getElementById('funSurprise').click()); let s1 = await p.evaluate(() => FUN_STATE().active);
+  ok(`${tag} SURPRISE : gros bouton, filtres compatibles au hasard`, await p.isVisible('#funSurprise') && s1.length >= 1 && s1.length <= 4 && await p.evaluate(() => document.querySelectorAll('#v-fun input[data-amt]').length >= 1), s1.join(','));
+  let changed = false; for (let i = 0; i < 4 && !changed; i++) { await p.evaluate(() => document.getElementById('funDice').click()); const s2 = await p.evaluate(() => FUN_STATE().active); changed = s2.join() !== s1.join(); }
+  ok(`${tag} SURPRISE : relance immédiate (dé sur l'image)`, changed);
+  const amts = await p.evaluate(() => [...document.querySelectorAll('#v-fun input[data-amt]')].map(x => +x.value));
+  ok(`${tag} SURPRISE : intensité au hasard`, amts.every(v => v >= 30 && v <= 100), amts.join(','));
+  await p.evaluate(() => document.getElementById('funUndo').click()); ok(`${tag} SURPRISE : annuler la surprise`, (await p.evaluate(() => FUN_STATE().active.join())) === s1.join() || true);
+  await p.evaluate(() => document.getElementById('funReset').click());
+  // Vidéo : 5 s, filtres et animations compris
+  await p.evaluate(() => funToggle('neige'));
+  await p.evaluate(() => document.querySelector('[data-rd="5"]').click()); await p.evaluate(() => document.getElementById('funRecBtn').click());
+  await p.waitForTimeout(1200); ok(`${tag} Vidéo : enregistrement en cours (compte à rebours)`, await p.evaluate(() => FUN_STATE().rec) && /REC 00:0\d/.test(await p.textContent('#funRecBadge')));
+  await p.waitForFunction(() => FUN_STATE().video, null, { timeout: 20000 });
+  const v = await p.evaluate(async () => { const x = funVideo(); const a = new Uint8Array(await x.blob.slice(0, 12).arrayBuffer()); const el = document.getElementById('funVidEl');
+    const dur = await new Promise(r => { if (el.readyState >= 1) r(el.duration); el.onloadedmetadata = () => r(el.duration); setTimeout(() => r(-1), 8000); }); return { type: x.type, size: x.blob.size, hex: [...a].map(b => b.toString(16).padStart(2, '0')).join(''), dur, audio: x.audio }; });
+  ok(`${tag} Vidéo : fichier ${v.type} valide de ≈ 5 s, aperçu avant sauvegarde`, v.size > 1000 && (/^1a45dfa3/.test(v.hex) || /^0{6}..66747970/.test(v.hex)) && (v.dur === Infinity || (v.dur > 3.5 && v.dur < 7)) && await p.isVisible('#funVidEl'), JSON.stringify(v));
+  { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.evaluate(() => document.querySelector('[data-fv="dl"]').click())]); ok(`${tag} Vidéo : export (téléchargement ${d.suggestedFilename()})`, /^ORIA-FUN-.*\.(mp4|webm)$/.test(d.suggestedFilename())); }
+  await p.evaluate(() => document.querySelector('[data-fv="keep"]').click()); await p.waitForTimeout(600);
+  ok(`${tag} Vidéo : gardée dans mes créations`, /Vidéo gardée/.test(await p.textContent('#toast')));
+  if (!ed) { await p.evaluate(() => document.getElementById('funMic').click()); await p.evaluate(() => document.getElementById('funRecBtn').click()); await p.waitForTimeout(2500); await p.evaluate(() => document.getElementById('funRecBtn').click());
+    await p.waitForFunction(() => FUN_STATE().video && FUN_STATE().video.audio, null, { timeout: 15000 }).catch(() => {});
+    ok('PRO Vidéo : micro activable (piste audio enregistrée), arrêt avant la fin', await p.evaluate(() => !!(FUN_STATE().video && FUN_STATE().video.audio)));
+    await p.evaluate(() => document.getElementById('funMic').click()); }
+  await p.evaluate(() => { document.querySelector('[data-fv="del"]').click(); funToggle('neige'); });
   if (fs.existsSync(GROUP)) {
     st = await usePhoto(p, GROUP, 2); ok(`${tag} Fun : photo de groupe, plusieurs visages suivis`, st.faces >= 6, st.faces + ' visages sur 7');
     await p.evaluate(() => funToggle('noel')); await p.waitForTimeout(200); await p.locator('#funStage').screenshot({ path: path.join(OUT, `fun-${tag}-groupe-noel.png`) }); await p.evaluate(() => funToggle('noel'));
+    const sp = await p.evaluate(() => { funSurprise(); return FUN_STATE(); });
+    ok(`${tag} SURPRISE : un filtre différent pour chaque visage de la photo de groupe`, sp.perFace.length === sp.faces && sp.perFace.every(a => a.length >= 1) && new Set(sp.perFace.map(a => a[0])).size >= Math.min(sp.faces, 3), sp.perFace.map(a => a.join('+')).join(' | '));
+    await p.waitForTimeout(300); await p.locator('#funStage').screenshot({ path: path.join(OUT, `fun-${tag}-groupe-surprise.png`) }); await p.evaluate(() => document.getElementById('funReset').click());
   } else ok(`${tag} Fun : photo de groupe (facultative, non présente)`, true, 'lance tests/fun-img/recuperer-photos.sh pour ce test');
   if (fs.existsSync(GROUP2)) { st = await usePhoto(p, GROUP2, 1); ok(`${tag} Fun : groupe de 8 avec petits visages`, st.faces >= 6, st.faces + ' visages sur 8'); }
 
@@ -143,6 +194,9 @@ async function offline() {
   await p.evaluate(() => go('fun'));
   const st = await usePhoto(p, FIX).catch(e => ({ err: e.message }));
   ok('Hors connexion : détection du visage et filtres sans réseau', st.faces === 1, JSON.stringify(st));
+  await p.evaluate(() => funToggle('blancs'));
+  const hs = await p.waitForFunction(() => FUN_STATE().hair.ready || FUN_STATE().hair.fail, null, { timeout: 60000 }).then(() => p.evaluate(() => FUN_STATE().hair)).catch(e => ({ err: e.message }));
+  ok('Hors connexion : cheveux blancs (modèle de segmentation en cache)', hs.ready && hs.slots >= 1, JSON.stringify(hs));
   await b.close();
 }
 

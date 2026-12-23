@@ -1,12 +1,43 @@
-# ORIA FUN STUDIO — rapport technique (ORIA PRO 3.3 / ORIA EASY 4.2)
+# ORIA FUN STUDIO — rapport technique (ORIA PRO 3.4 / ORIA EASY 4.3)
 
 État au 23/12/2026, branche `claude/happy-goldberg-ugi5dd`. **Rien n'a été déployé.** Les adresses officielles affichent toujours ORIA PRO 3.1 et ORIA EASY 4.0 (vérifié le 23/12/2026). `main` n'a pas été modifiée. DJ.O Caricature Studio local V4 (V1.4) n'a pas été touché.
+
+La version 3.4 / 4.3 complète la 3.3 / 4.2 que tu as essayée. Celle-ci n'a jamais été publiée : le numéro monte seulement pour que les appareils d'essai reçoivent bien la mise à jour. Le « retour à la version précédente » du pack republie la version officielle actuelle, PRO 3.1 et EASY 4.0.
+
+## 0. Nouveautés 3.4 / 4.3 (tes 5 demandes)
+
+Tout est gratuit, sans clé, sans abonnement, calculé sur l'appareil, et fonctionne hors connexion après le premier chargement. Les 70 filtres de la 3.3 sont conservés (95 au total), ainsi que la combinaison, les curseurs d'intensité, la réinitialisation, Portrait Studio et les autres modules.
+
+| Demande | Ce qui est fait | Comment (honnêtement) |
+|---|---|---|
+| 1. Coiffures | Catégorie **Coiffures** (14) : **crâne chauve**, **coiffure afro**, **punk rasé** (crâne rasé + crête animée) et l'ancienne crête punk, **cheveux hérissés**, perruques multicolores (**perruque disco**, perruque arc-en-ciel, perruque blonde), **manga guerrier doré** (avec aura), **manga héroïne** (frange devant le visage), **savant fou** (crâne chauve, touffes blanches, petits éclairs) ; et colorations de tes **vrais** cheveux : arc-en-ciel animé, roses, bleus. | Les coiffures sont **dessinées** et posées sur la tête. « Chauve » et les couleurs modifient les **vrais** cheveux : ils sont repérés sur l'appareil par le modèle de segmentation des cheveux de MediaPipe (0,8 Mo), visage par visage. Pour « chauve », les cheveux du haut du crâne sont remplacés par la couleur de ta peau, avec un reflet. Les cheveux longs qui tombent sur les épaules restent visibles : ce qu'il y a derrière ne peut pas être inventé sans IA générative. |
+| 2. Vieillissement | Catégorie **Vieillissement** (5) : **rides exagérées** (front, pattes d'oie, poches, sillons, ridules de la bouche), **cheveux et sourcils blancs**, **barbe et moustache de grand-père**, **papi rigolo** (tout ensemble + taches + traits affaissés + lunettes rondes), **bébé tout neuf** (grands yeux, petit nez, joues roses, peau lissée, crâne chauve et petite mèche). | Rides et taches peintes sur le maillage du visage, joues, coins de la bouche et nez déformés. Cheveux blanchis par recoloration des vrais cheveux, sourcils et barbe dessinés. C'est un effet **comique**, pas une prédiction réaliste du vieillissement. |
+| 3. Filtres animés | Catégorie **Animés** (10) : **langue de chien** qui sort quand la bouche s'ouvre et frétille, **yeux manga** (qui suivent ton regard et clignent avec toi), **émotions manga** (rougeur et étoiles au sourire, veine de colère si tu fronces les sourcils, goutte de gêne, « !! » et traits de choc à la surprise), **larmes de rire**, **cœurs et étoiles** qui tournent autour de la tête (bisou = cœurs), **tête de surprise** (yeux qui sortent, mâchoire qui tombe), **tête en feu**. Toutes les **oreilles d'animaux bougent** : battement, plus un retard élastique quand la tête bouge. Noël : **guirlande** clignotante, **lutin**, bonnet du Père Noël qui se balance, nez du renne lumineux, vrais flocons. | Déclenchement par les expressions que MediaPipe mesure : bouche, sourire, sourcils, yeux écarquillés, bisou. Sur une **photo**, il n'y a pas de mouvement : les effets s'affichent directement, et les animations tournent quand même (utile pour filmer une photo). |
+| 4. Vidéo | Bouton **Filmer** : 5, 10, 15 ou 30 s, compte à rebours, arrêt possible avant la fin. Filtres et animations enregistrés. **Micro** activable (coupé par défaut). **Aperçu** avant de garder. **Télécharger**, **Partager**, **Garder dans mes créations**, **Supprimer**. | Enregistrement de l'aperçu par le navigateur (MediaRecorder). Format choisi automatiquement : **MP4** si le navigateur sait le faire (Safari iPhone/iPad, Chrome et Edge récents), sinon **WebM** (anciens Chrome/Android, Firefox). La caméra en direct et les photos peuvent être filmées. |
+| 5. SURPRISE | Gros bouton coloré avec un **dé**, plus un petit dé sur l'image pour relancer sans faire défiler. Choisit 1 à 3 filtres **compatibles** (jamais deux chapeaux ou deux paires de lunettes) avec des **intensités au hasard**. **Annuler la surprise** revient aux filtres d'avant. **Plusieurs visages** : chaque personne reçoit **sa propre** surprise (« Visage 1 : lapin + joues · Visage 2 : … »), avec un curseur par visage, plus parfois un effet commun (neige, confettis…). | Compatibilité calculée selon la place occupée : haut de la tête, yeux, bouche, visage peint, déformation, animation. Les filtres « par visage » sont les déformations et accessoires ; peintures, couleurs de cheveux et effets d'ensemble restent communs. Les visages sont numérotés de gauche à droite. |
+
+**Optimisation téléphones.**
+- Image de travail limitée à 720 px sur les écrans tactiles (960 px sur ordinateur).
+- Si le suivi du visage dépasse 28 ms, il ne tourne plus qu'une image sur deux.
+- La segmentation des cheveux ne tourne que si un filtre cheveux est actif : un visage à la fois, à un rythme adapté à la vitesse mesurée.
+- Les particules sont plafonnées.
+- Ajout : environ 30 Ko de code et un modèle de 0,8 Mo. Aucune autre dépendance.
+
+**Ce qui n'est pas faisable gratuitement en local** (rien de payant n'a été ajouté) :
+- un **vrai** vieillissement ou une **vraie** coupe de cheveux photoréalistes ;
+- un crâne chauve qui efface aussi les cheveux longs et reconstitue le décor derrière.
+
+Il faudrait pour cela des modèles d'IA générative de plusieurs centaines de Mo, trop lents dans un navigateur de téléphone, ou un service payant. Les effets livrés sont des transformations humoristiques locales, et sont présentés comme tels dans l'application, avec une phrase d'explication sous chaque catégorie.
+
+**Jeeliz** : toujours non utilisé. MediaPipe fournit déjà le suivi, les expressions et maintenant la segmentation des cheveux, sous la même licence Apache 2.0. Ajouter Jeeliz alourdirait l'application sans rien apporter.
+
+**Confidentialité : correctif important.** Les tests de la 3.4 ont montré que la bibliothèque MediaPipe envoie des **statistiques d'usage** à Google (`odml.pa.googleapis.com`) : type de tâche, durées de calcul, **aucune image**. Cet envoi est désactivé dans notre copie locale (`vendor/mediapipe/vision_bundle.mjs`, modification signalée en tête du fichier, comme le demande la licence Apache 2.0). Les tests vérifient maintenant qu'**aucune** requête ne sort pendant l'utilisation des filtres. La 3.3 que tu as essayée pouvait envoyer ces statistiques. Les versions officielles 3.1 et 4.0 ne contiennent pas MediaPipe et ne sont donc pas concernées.
 
 ## 1. Ce qui a été livré
 
 | Élément | Où | Remarque |
 |---|---|---|
-| Module 1 : filtres fun gratuits et locaux | `fun.js`, `fun-assets.js`, `fun-mesh.js`, `vendor/mediapipe/` | Mêmes fichiers dans PRO et EASY |
+| Module 1 : filtres fun gratuits et locaux | `fun.js`, `fun-assets.js`, `fun-plus.js` (3.4), `fun-mesh.js`, `vendor/mediapipe/` | Mêmes fichiers dans PRO et EASY |
 | Module 2 : caricatures artistiques IA | `caricature.js` (réécrit), `caric-warp.js`, `caric-canon.js` | Fotor retiré |
 | Fournisseur Replicate | `providers.js` | Clé personnelle, passage par la passerelle |
 | Routes Replicate de la passerelle | `outils/passerelle/worker.js` | 37/37 essais simulés |
@@ -23,7 +54,7 @@
 
 Tout tourne sur l'appareil. Aucune image n'est envoyée.
 
-**Contenu :** 70 filtres en 7 catégories.
+**Contenu de la 3.3** (conservé ; les nouveautés de la 3.4 sont au § 0, soit 95 filtres en 9 catégories) : 70 filtres en 7 catégories.
 
 | Catégorie | Nombre | Filtres |
 |---|---|---|
@@ -59,7 +90,7 @@ Les accessoires sont 41 dessins vectoriels originaux. Aucun visuel tiers n'est u
   | Groupe de 2 | 2 |
 
 **Hors connexion :**
-- Le service worker garde les fichiers des filtres (≈ 18 Mo) dès la première utilisation.
+- Le service worker garde les fichiers des filtres (≈ 19 Mo, modèle des cheveux compris) dès la première utilisation.
 - Un bouton « Préparer pour hors connexion » est proposé.
 - Testé : après rechargement **sans réseau**, la détection et les filtres fonctionnent.
 
@@ -132,14 +163,33 @@ Chromium sans écran. WebGL tourne en rendu logiciel (SwiftShader). Tous les fou
 
 | Suite | Résultat |
 |---|---|
-| `tests/e2e-fun-studio.js` (nouvelle : PRO, EASY, hors connexion) | **56/56** |
+| `tests/e2e-fun-studio.js` (PRO, EASY, hors connexion ; complétée pour la 3.4) | **100/100** |
 | `tests/e2e-v3.js` (non-régression, 7 tailles d'écran) | **138/138** |
 | `tests/e2e-oria.js` (sécurité, PWA, caches séparés) | **87/87** |
 | `tests/e2e-oria31.js` (section Caricature réécrite pour la nouvelle interface) | **68/68** |
 | `tests/e2e-easy40.js` (Portrait Studio d'EASY) | **27/27** |
 | `outils/passerelle/test-passerelle.mjs` | **37/37** |
 
-Détail des vérifications :
+Détail des vérifications 3.4 (PRO et EASY) :
+- 9 catégories, 95 filtres. 86 sur 95 modifient visiblement le portrait de test, qui est un visage synthétique bouche fermée. Les 9 autres sont discrets sur ce visage (maquillage léger) ou dépendent du mouvement.
+- Vrais cheveux repérés et recolorés (arc-en-ciel), crâne chauve, papi rigolo, bébé, afro, manga, yeux manga, larmes, flammes, guirlande : chacun modifie l'image.
+- Oreilles animées : l'image change entre deux instants, même sur une photo.
+- SURPRISE :
+  - 1 à 4 filtres compatibles, intensités entre 30 et 100 % ;
+  - relance par le dé ;
+  - annulation ;
+  - sur une photo de 7 personnes, 7 surprises différentes, une par visage.
+- Vidéo :
+  - compte à rebours ;
+  - fichier MP4 valide (signature vérifiée) de ≈ 5 s, lisible dans l'aperçu ;
+  - téléchargement, rangement dans « Mes créations » ;
+  - micro (simulé) enregistré ;
+  - arrêt avant la fin.
+- Caméra en direct simulée : 2 visages, cheveux arc-en-ciel recolorés en continu, oreilles de chien, larmes, vidéo de 5 s. Caméra et enregistrement arrêtés en quittant le studio.
+- Hors connexion : cheveux blancs (modèle des cheveux en cache) **sans réseau**.
+- **Aucune requête externe**, y compris vers les serveurs de statistiques de Google.
+
+Détail des vérifications de la 3.3 (toujours valables) :
 - **Filtres** : au moins 40 filtres proposés. Chaque filtre est appliqué seul et comparé à l'image d'origine : 59 sur 70 modifient visiblement le portrait de test, qui est un visage synthétique bouche fermée. Les autres dépendent d'une bouche ouverte, d'un sourire ou d'une animation, ou sont discrets (maquillage) sur ce visage.
 - **Combinaison et réglages** : combinaison de 3 effets, curseurs d'intensité, avant/après, réinitialisation.
 - **Exports** : capture exportée en vrais fichiers PNG et JPEG (signatures vérifiées).
@@ -165,6 +215,10 @@ Détail des vérifications :
 Bug corrigé au passage : la recherche de la galerie n'avait aucun écouteur et ne filtrait que par hasard. Elle filtre maintenant à la frappe.
 
 ### 4.2 Reste à valider (je ne peux pas le faire d'ici)
+0. **Nouveautés 3.4 sur vrais appareils** :
+   - **Vidéo** : enregistrement et lecture sur iPhone (Safari 14.5 ou plus récent, MP4 attendu), Android et Windows ; partage vers WhatsApp ou Messages ; son du micro. Ici, seul Chromium (MP4) a été testé.
+   - **Segmentation des cheveux** : fluidité en direct sur téléphone, et qualité selon les coiffures (cheveux longs, foncés ou clairs, attachés).
+   - **Placement des coiffures dessinées** sur des visages de profil.
 1. **Vrais appareils** : Android, iPhone, iPad, tablette, Windows. Vérifier la caméra réelle (avant et arrière), la fluidité et la chauffe. Ici, le rendu logiciel sans carte graphique donne 5 à 10 images/s. Un vrai téléphone, avec sa carte graphique, devrait être bien plus fluide, mais **cela n'a pas été mesuré**.
 2. **Safari iPhone/iPad** : WebGL, caméra et MediaPipe sur iOS n'ont pas pu être testés ici. iOS demande une adresse HTTPS : utilise l'aperçu « essai-fun ».
 3. **Effets interactifs** (feu, arc-en-ciel, cœurs) avec un vrai visage qui ouvre la bouche ou sourit.
@@ -186,10 +240,11 @@ Bug corrigé au passage : la recherche de la galerie n'avait aucun écouteur et 
 
 | Composant | Licence | Livré |
 |---|---|---|
-| MediaPipe Tasks Vision 1.5.0 + `face_landmarker.task` | Apache 2.0 (`vendor/mediapipe/LICENSE`, `NOTICE`) | oui, en local |
+| MediaPipe Tasks Vision 1.5.0 + `face_landmarker.task` | Apache 2.0 (`vendor/mediapipe/LICENSE`, `NOTICE`). `vision_bundle.mjs` **modifié** (statistiques d'usage désactivées), modification signalée en tête de fichier | oui, en local |
+| Modèle de segmentation des cheveux `hair_segmenter.tflite` (Google, MediaPipe) | Téléchargé depuis le dépôt officiel des modèles MediaPipe. La version d'origine de ce modèle est publiée dans le dépôt MediaPipe sous **Apache 2.0** (`mediapipe/models/hair_segmentation.tflite`). Sa fiche descriptive n'a pas pu être consultée d'ici : **à confirmer** si tu veux une certitude absolue. | oui, en local |
 | Maillage et coordonnées de texture du visage canonique (`fun-mesh.js`, `caric-canon.js`) | Apache 2.0 (dépôt MediaPipe) | oui |
-| 41 accessoires vectoriels, peintures, effets | créations originales pour ORIA | oui |
-| Icônes | Lucide (ISC), déjà utilisées | oui |
+| 42 accessoires vectoriels, 14 dessins procéduraux (coiffures, barbe, sourcils, yeux et émotions manga), peintures, rides, effets | créations originales pour ORIA | oui |
+| Icônes (dont le dé, enregistrer, arrêter, micro coupé ajoutés en 3.4) | Lucide (ISC) | oui |
 | Jeeliz, FaceFilter, Snapchat-Filter | étudiés, **rien copié** | non |
 | LoRA `TheAwakenOne/caricature`, `den123/Caricature-flux` | chargés par Replicate depuis Hugging Face, jamais redistribués | non |
 | Photos de test de groupe (exemples du dépôt dlib) | non versionnées, non livrées (`tests/fun-img/recuperer-photos.sh`) | non |

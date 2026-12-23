@@ -1,4 +1,4 @@
-/* ORIA EASY 4.2 — couche « débutant » posée sur le moteur commun ORIA.
+/* ORIA EASY 4.3 — couche « débutant » posée sur le moteur commun ORIA.
    Chargé seulement par easy/index.html. Ne modifie aucune donnée d'ORIA PRO :
    EASY a son propre espace (préfixe oe_, base oria-easy, coffre oria-keystore-easy). */
 'use strict';
@@ -144,7 +144,7 @@ function easyFeatures(){
   if(vids.some(id=>priceState(VIDEO_MODELS[id])==='trial'))on.push('Créer une vidéo courte (essai gratuit limité)');else off.push(['Créer une vidéo','active Agnès AI (essai gratuit limité) ; les autres services vidéo sont payants']);
   on.push('Portrait Studio : retouche, lumières, effets et photo d\'identité (sans clé, hors connexion)');
   on.push('Portraits artistiques sur ton appareil (sans clé, hors connexion)');
-  on.push('ORIA FUN STUDIO : plus de 40 filtres fun en direct ou sur photo (sans clé, hors connexion)');
+  on.push('ORIA FUN STUDIO : 95 filtres fun en direct ou sur photo, vidéos et bouton Surprise (sans clé, hors connexion)');
   if(KEYS.length)on.push('Caricature IA à partir d\'une photo (Agnès, gratuit temporairement)');
   const cpay=['replicate','gemini','fal'].filter(id=>PROV[id]&&hasCreds(id)&&reachable(id)).map(id=>PROV[id].name);
   if(cpay.length)on.push('Caricature artistique IA avec '+cpay.join(', ')+' (payant, coût affiché avant)');else if(!KEYS.length)off.push(['Caricature artistique IA','ajoute une clé Replicate, Gemini, fal.ai ou Agnès (ou crée-la sans IA sur ton appareil)']);
@@ -154,7 +154,7 @@ function easyFeatures(){
 
 /* ---------- Démarrage EASY ---------- */
 window.editionBoot=async function(){
-  const av=$('#appVer');if(av)av.textContent='ORIA EASY 4.2 (moteur '+APP_VERSION+')';
+  const av=$('#appVer');if(av)av.textContent='ORIA EASY 4.3 (moteur '+APP_VERSION+')';
   $('#wizardBtn').onclick=()=>easyWizard(false);
   $('#wizardBtn').textContent='Relancer l\'assistant de démarrage';
   renderEasyServices();easyAutoVideo();
