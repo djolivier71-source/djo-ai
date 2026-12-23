@@ -13,7 +13,10 @@
 > « Deploy » ; méthode B : `npx wrangler deploy`). Tes jetons (`USER_TOKENS`) et réglages ne changent pas.
 > Pour l'essai sur téléphone, ajoute aussi l'adresse d'aperçu à `ALLOWED_ORIGINS` :
 > `https://oria-pro.pages.dev,https://oria-easy.pages.dev,https://essai-fun.oria-pro.pages.dev` (et `http://localhost:8643` pour l'essai sur l'ordinateur).
-> Dans ORIA : **Mes fournisseurs IA → Replicate** : ton jeton Replicate (`r8_…`), l'adresse de la passerelle et ton jeton de passerelle.
+> Dans ORIA : **Mes fournisseurs IA** (PRO) ou **Mes fournisseurs API** (EASY) → **Replicate** : colle ton jeton Replicate (`r8_…`). Si la passerelle est déjà
+> renseignée pour NVIDIA ou Cloudflare, ORIA reprend toute seule son adresse et ton jeton de passerelle : rien à ressaisir.
+> Tant que l'ancienne passerelle n'est pas redéployée, le test Replicate affiche « Ta passerelle personnelle doit être mise à jour » :
+> c'est normal, et les autres fournisseurs continuent de marcher avec l'ancienne.
 
 **État au 22/12/2026 : NON déployée.** Le code est prêt et testé en local :
 - 26 essais simulés : `node outils/passerelle/test-passerelle.mjs` ;

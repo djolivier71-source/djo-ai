@@ -1,0 +1,23 @@
+RETOUR À LA VERSION PRÉCÉDENTE (ORIA PRO 3.1 + ORIA EASY 4.0)
+=============================================================
+À utiliser seulement si la nouvelle version pose un problème APRÈS sa publication.
+
+MÉTHODE 1 - un double-clic (recommandé)
+  « 4 - RETOUR À LA VERSION ACTUELLE.cmd » republie la sauvegarde incluse dans le pack
+  (dossier « 08 - Sources et sauvegardes\sauvegarde-PRO-3.1-EASY-4.0 ») sur les mêmes adresses :
+     https://oria-pro.pages.dev/      https://oria-easy.pages.dev/
+  Le script demande de taper OUI avant d'agir. Node.js et la connexion Cloudflare sont nécessaires,
+  comme pour la publication.
+
+MÉTHODE 2 - sans script, depuis le site Cloudflare
+  dash.cloudflare.com > Workers et Pages > oria-pro > Deployments : sur la publication précédente,
+  menu « ⋯ » > « Rollback to this deployment ». Faire de même pour oria-easy.
+
+CE QUI N'EST PAS TOUCHÉ PAR UN RETOUR
+  Les clés, le coffre, les conversations, les créations et les réglages restent dans chaque appareil.
+  La 3.4 n'a changé aucun nom de stockage : la 3.1 les relit telle quelle.
+  Seules les clés ajoutées pour Replicate restent enregistrées mais ne sont pas utilisées par la 3.1.
+
+PASSERELLE
+  Si tu as redéployé la passerelle pour Replicate, tu peux la garder : elle reste compatible avec la 3.1
+  (mêmes routes qu'avant, plus Replicate). Tes jetons de passerelle restent valables dans les deux cas.

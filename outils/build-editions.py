@@ -41,6 +41,7 @@ s = s[:i] + '''<section class="view on" id="v-home">
   <button type="button" class="estudio efun" data-emod="fun"><span class="ei"><i data-ic="smile"></i></span><span><b>ORIA FUN STUDIO</b><small>Filtres rigolos en direct ou sur photo : grosses têtes, manga, Noël… Vidéos et bouton SURPRISE. Plusieurs visages à la fois.</small></span><em class="etag ok">Gratuit · hors connexion</em></button>
   <a class="estudio" href="studio/"><span class="ei"><i data-ic="camera"></i></span><span><b>Portrait Studio</b><small>Retouche, lumières, effets, photo d'identité. Fonctionne sans Internet, tes photos restent sur l'appareil.</small></span><em class="etag ok">Hors connexion</em></a>
   <div class="hsec"><b>Avec l'IA en ligne</b> <small class="hint">(facultatif, nécessite Internet et un service activé)</small></div>
+  <button type="button" class="eprov" data-go="providers"><span class="ei"><i data-ic="key"></i></span><span><b>Mes fournisseurs API</b><small>Les 13 services IA : créer et coller tes clés, voir les tarifs et les quotas gratuits</small></span></button>
   <div class="ebig">
     <button type="button" class="eb c-chat" data-emod="chat"><span class="ei"><i data-ic="question"></i></span><b>Poser une question</b><small>Écris ou parle, l'IA répond</small></button>
     <button type="button" class="eb c-image" data-emod="image"><span class="ei"><i data-ic="image"></i></span><b>Créer une image</b><small>Décris, l'IA dessine</small></button>
@@ -73,7 +74,7 @@ s = s[:i] + '''<nav id="nav" aria-label="Navigation principale">
 </nav>''' + s[j:]
 # Réglages EASY
 rep('<h2><i data-ic="settings"></i>Réglages</h2>', '<h2><i data-ic="settings"></i>Mes réglages</h2>\n  <div class="card" id="easyServices"></div>')
-rep('<h2><i data-ic="plug"></i>Mes fournisseurs IA</h2>', '<h2><i data-ic="plug"></i>Configuration avancée</h2>')
+rep('<h2><i data-ic="plug"></i>Mes fournisseurs IA</h2>', '<h2><i data-ic="key"></i>Mes fournisseurs API</h2>')
 rep('<h2><i data-ic="gallery"></i>Galerie</h2>', '<h2><i data-ic="gallery"></i>Mes créations</h2>')
 out = R / 'easy' / 'index.html'
 out.parent.mkdir(exist_ok=True)

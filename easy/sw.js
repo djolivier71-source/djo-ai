@@ -1,7 +1,7 @@
 /* ORIA EASY 4.3 — service worker (inclut Portrait Studio, 100 % local, dans studio/) propre à /easy/ (portée distincte d'ORIA PRO).
    Met en cache la page EASY et le moteur commun (../). Ne touche qu'à ses propres caches.
    Ne met JAMAIS en cache les appels aux fournisseurs IA (autres origines). */
-const APP='oria-easy', BUILD='4.3.1';
+const APP='oria-easy', BUILD='4.3.2';
 const SCOPE=self.registration.scope;              // …/easy/
 const ROOT=new URL('../',SCOPE).href;             // moteur commun
 const CACHE=APP+'-'+BUILD+'@'+SCOPE;

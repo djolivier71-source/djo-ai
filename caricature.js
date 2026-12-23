@@ -165,8 +165,8 @@ function renderEngines(){
       <span class="cep ${e.id==='local'?'free':c==null?'trial':''}">${esc(money(c))}<small>${e.id==='local'?'':' / image'}</small></span>
       <span class="ces ${r.ok?'ok':'warn'}">${r.ok?ic('check')+' Prêt':ic('key')+' '+esc(r.why)}</span></button>`}).join('');
   const e=engOf(engine),r=engReady(e);
-  const help=!r.ok&&e.pid?(e.pid==='replicate'?`<p class="hint">${ic('info')} <b>Replicate</b> : crée ta clé sur <a href="https://replicate.com/account/api-tokens" target="_blank" rel="noopener">replicate.com</a> (paiement à l'usage). Replicate n'accepte pas les appels directs depuis une application web : il faut aussi ta <b>passerelle personnelle</b> (guide fourni). Tout se règle dans <button class="mini" type="button" data-go="providers">${easy?'Mes réglages → Configuration avancée':'Mes fournisseurs IA'}</button></p>`
-    :`<p class="hint">${ic('info')} Ajoute ta clé ${esc(e.pid==='agnes'?'Agnès':PROV[e.pid].name)} dans <button class="mini" type="button" data-go="providers">${easy?'Mes réglages → Configuration avancée':'Mes fournisseurs IA'}</button>.</p>`):'';
+  const help=!r.ok&&e.pid?(e.pid==='replicate'?`<p class="hint">${ic('info')} <b>Replicate</b> : crée ta clé sur <a href="https://replicate.com/account/api-tokens" target="_blank" rel="noopener">replicate.com</a> (paiement à l'usage). Replicate n'accepte pas les appels directs depuis une application web : il faut aussi ta <b>passerelle personnelle</b> (guide fourni). Tout se règle dans <button class="mini" type="button" data-go="providers">${easy?'Mes fournisseurs API':'Mes fournisseurs IA'}</button></p>`
+    :`<p class="hint">${ic('info')} Ajoute ta clé ${esc(e.pid==='agnes'?'Agnès':PROV[e.pid].name)} dans <button class="mini" type="button" data-go="providers">${easy?'Mes fournisseurs API':'Mes fournisseurs IA'}</button>.</p>`):'';
   $c('#caricEngInfo').innerHTML=`<p class="hint">${esc(e.note)}${e.id!=='local'&&e.pid!=='agnes'?` Coût estimé ${esc(money(e.usd))} par caricature (tarif public constaté le ${PRICES_DATE}, facturé par ${esc(PROV[e.pid].name)} sur TON compte, peut changer).`:''}</p>${help}`;
 }
 function renderInfo(){

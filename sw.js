@@ -2,7 +2,7 @@
    Ne met JAMAIS en cache les appels aux fournisseurs IA ni les fichiers générés (autres origines).
    Le nom du cache contient la portée : il ne touche pas aux caches des autres applications
    publiées sur la même origine (ORIA EASY, autres sites du même compte GitHub Pages). */
-const APP='oria-pro', BUILD='3.4.1';
+const APP='oria-pro', BUILD='3.4.2';
 const SCOPE=self.registration.scope;
 const CACHE=APP+'-'+BUILD+'@'+SCOPE;
 const LEGACY=['djo-ai-v2.0.0','djo-ai-v3.0.0']; // anciens caches Djo AI de cette adresse

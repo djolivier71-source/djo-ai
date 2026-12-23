@@ -509,3 +509,16 @@ html[data-edition="pro"] .easy-only,html[data-edition="easy"] .pro-only{display:
 .funreal{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:10px 12px;border:1px dashed var(--line);border-radius:14px;font-size:13px;color:var(--mut)}
 .funreal b{color:var(--txt)}
 .cgrp{scroll-margin-top:84px}
+/* 3.4 finale : fiches fournisseurs (logos, liens directs, étapes) */
+.plogo.svg svg{width:22px;height:22px}.plogo.sm.svg svg{width:16px;height:16px}
+.plinks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.plinks a{text-decoration:none;display:inline-flex;align-items:center;gap:6px}.plinks .ic{width:16px;height:16px}
+.psteps{margin:4px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
+.psteps summary{cursor:pointer;font-weight:700}.psteps ol{margin:8px 0 4px;padding-left:20px;line-height:1.45}.psteps li{margin:4px 0}
+.hint.ok{color:var(--ok,#22c55e)}
+.eprov{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 12px;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(34,197,94,.16),rgba(59,130,246,.18));color:var(--txt);font:inherit;text-align:left;cursor:pointer;min-height:64px}
+.eprov .ei{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#22c55e,#3b82f6);color:#fff}
+.eprov b{display:block;font-size:17px}.eprov small{display:block;color:var(--mut)}
+/* très petits écrans (320 px : Galaxy S9+, anciens téléphones) */
+.funf,.cst{min-width:0}.funf b,.cst b,.cst small{overflow-wrap:anywhere}
+@media(max-width:350px){.fungrid{grid-template-columns:repeat(3,minmax(0,1fr))}.cstyles{grid-template-columns:repeat(2,minmax(0,1fr))}}

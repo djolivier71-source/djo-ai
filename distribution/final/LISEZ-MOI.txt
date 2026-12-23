@@ -1,0 +1,41 @@
+ORIA PRO 3.4 + ORIA EASY 4.3 - PACK FINAL (avant distribution à la famille)
+==========================================================================
+Rien n'est publié tant que tu ne lances pas toi-même les étapes 2 ou 3.
+Les applications officielles (oria-pro.pages.dev et oria-easy.pages.dev) restent en PRO 3.1 / EASY 4.0 jusque-là.
+La mise à jour garde TOUT : clés API, coffre chiffré, passerelle, conversations, créations, favoris, réglages.
+Personne n'aura à ressaisir ses clés.
+
+ÉTAPE 1 - ESSAYER SUR CET ORDINATEUR (Windows, rien à installer)
+  Double-clic sur « 1 - ESSAYER SUR CET ORDINATEUR.cmd ».
+  Le navigateur s'ouvre sur http://localhost:8643/easy/ (ORIA EASY 4.3) ; ORIA PRO 3.4 est sur http://localhost:8643/
+  À essayer : le bouton « Mes fournisseurs API » de l'accueil EASY, les 13 fiches, « Créer ma clé API ».
+  L'essai a ses propres données, séparées des applications officielles.
+
+ÉTAPE 2 - ESSAYER SUR LES TÉLÉPHONES ET TABLETTES (facultatif)
+  « 2 - ESSAYER SUR LES TÉLÉPHONES (aperçu).cmd » publie une adresse d'APERÇU, hors production :
+     https://essai-fun.oria-pro.pages.dev/easy/   (EASY 4.3)      https://essai-fun.oria-pro.pages.dev/   (PRO 3.4)
+  Gratuit, séparé des adresses officielles, supprimable dans Cloudflare (oria-pro > Deployments).
+  Node.js requis pour cette étape (https://nodejs.org, version LTS). Connexion Cloudflare dans le navigateur.
+
+ÉTAPE 3 - PUBLIER POUR DE VRAI (seulement après ta validation)
+  « 3 - PUBLIER EN PRODUCTION (après validation).cmd » : vérifie tout, puis demande de taper OUI.
+  Mêmes adresses qu'aujourd'hui : https://oria-pro.pages.dev/ et https://oria-easy.pages.dev/
+  Chaque appareil reçoit la mise à jour tout seul à la prochaine ouverture. Ne jamais effacer les données du site.
+
+ÉTAPE 4 (si besoin) - RETOUR À LA VERSION PRÉCÉDENTE
+  « 4 - RETOUR À LA VERSION ACTUELLE.cmd » republie PRO 3.1 + EASY 4.0 (sauvegarde incluse).
+  Détails : « 04 - Guides et rapport\RESTAURATION.txt ».
+
+POUR REPLICATE (caricatures et transformations IA)
+  Ta passerelle personnelle doit être redéployée une fois avec le nouveau code (« 03 - Passerelle personnelle »).
+  Ton adresse et tes jetons de passerelle restent les mêmes. Les autres fournisseurs marchent avant comme après.
+
+CONTENU
+  00 - Essai/site : version d'essai (PRO à la racine, EASY dans easy/)
+  01 - ORIA PRO 3.4/site, 02 - ORIA EASY 4.3/site : sites prêts à publier
+  03 - Passerelle personnelle (Replicate) : code mis à jour + guide
+  04 - Guides et rapport : GUIDE-SIMPLE.md (à lire en premier), RESTAURATION.txt, rapport de vérification,
+       guide ORIA FUN STUDIO, rapport technique, licences
+  08 - Sources et sauvegardes : sauvegarde PRO 3.1 + EASY 4.0, sources
+  outils : scripts PowerShell appelés par les fichiers .cmd ; SHA256SUMS.txt : contrôle d'intégrité
+  Application web installable (PWA) : ni APK, ni .exe, ni App Store. Aucune clé personnelle n'est incluse.

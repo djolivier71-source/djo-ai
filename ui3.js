@@ -63,7 +63,7 @@ function provStatus(pid){
   if(!hasCreds(pid))return {cls:'off',txt:'Non configuré'};
   if(!reachable(pid))return {cls:'warn',txt:'Passerelle requise'};
   if(t&&t.ok===false)return {cls:'err',txt:'Erreur de connexion'};
-  if(u.lastErr&&u.last&&u.lastErr.t===u.last)return {cls:'warn',txt:'Dernier appel en erreur'};
+  if(u.lastErr&&u.last&&u.lastErr.t===u.last&&!(t&&t.ok&&t.t>=u.lastErr.t))return {cls:'warn',txt:'Dernier appel en erreur'}; // un test réussi plus récent l'emporte
   if(t&&t.ok)return {cls:'ok',txt:'Connecté (testé)'};
   return {cls:'mid',txt:'Configuré, non testé'};
 }
@@ -77,7 +77,9 @@ function freeSummary(p){
   if(st.every(s=>s==='paid'))return ['paid','Payant'];
   return ['unknown','Tarif non confirmé'];
 }
-const CAP_TXT={chat:'Chat',vision:'Vision',image:'Images',video:'Vidéo',tts:'Voix',stt:'Transcription',caric:'Caricatures'};
+const CAP_TXT={chat:'Chat',vision:'Vision',image:'Images',video:'Vidéo',tts:'Voix',stt:'Transcription',caric:'Caricatures et transformations IA'};
+const plogo=p=>p.logo?`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="${p.logo}"/></svg>`:esc(p.short);
+const xlink=(u,t,cls)=>u?`<a class="${cls||'mini'}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`:'';
 function fieldHtml(p,f,c,locked){
   const v=c[f.k]||'';
   if(f.type==='select')return `<label class="l">${esc(f.label)}</label><select data-f="${f.k}" ${locked?'disabled':''}>${f.options.map(o=>`<option value="${esc(o[0])}" ${v===o[0]?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
@@ -87,33 +89,38 @@ function fieldHtml(p,f,c,locked){
 function provCard(p){
   const c=pcfg(p.id),st=provStatus(p.id),fs=freeSummary(p),t=store.get('provTest',{})[p.id];
   const open=provOpen===p.id;const cfg=hasCreds(p.id);const locked=cfg&&!provEdit.has(p.id)&&!p.multiKey;
+  const sg=!locked&&!c.gw&&(p.cors==='gateway'||p.id==='fal')?sharedGateway(p.id):null;const cg=sg?Object.assign({},c,{gw:sg.gw,gwtok:sg.gwtok}):c;
   const models=Object.entries(p.models).map(([cap,arr])=>arr.map(m=>{const s=effFree(p.id,m);return `<li><span class="fdot f-${s}"></span><code>${esc(m.id)}</code> <small>${esc(CAP_TXT[cap]||cap)} · ${esc(FREE_TXT[s])}${m.in!=null?` · ${money(m.in)}/${money(m.out)} par M jetons`:''}</small></li>`}).join('')).join('');
   const live=t&&t.models&&t.models.length?`<details class="mt"><summary>Modèles accessibles avec ta clé (${t.models.length}, liste réelle du ${fmtDate(t.t)})</summary><div class="mlive">${t.models.slice(0,120).map(x=>`<code>${esc(x)}</code>`).join(' ')}</div></details>`:'';
   let body='';
   if(open){
     body=`<div class="pbody">
       <p class="hint" style="color:var(--txt)">${esc(p.help)}</p>
+      <div class="plinks">${xlink(p.keyUrl,ic('key')+' Créer ma clé API','btn sm')}${p.signup?xlink(p.signup,ic('user')+' Créer un compte','mini'):''}${xlink(p.price,ic('wallet')+' Tarifs et quotas gratuits','mini')}</div>
+      ${p.steps?`<details class="psteps" ${cfg?'':'open'}><summary>Comment obtenir ma clé ${esc(p.name)} ?</summary><ol>${p.steps.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>${p.keyNote?`<p class="hint">${esc(p.keyNote)}</p>`:''}<p class="hint">Les liens s'ouvrent dans un nouvel onglet : ORIA reste ouvert. Reviens ensuite ici pour coller ta clé.</p></details>`:''}
       <div class="caps">${p.caps.map(x=>`<span class="chip sm">${CAP_TXT[x]}</span>`).join('')}${p.cors==='gateway'?'<span class="chip sm warn">🛡️ Passerelle requise (CORS)</span>':'<span class="chip sm">🌐 Appel direct possible</span>'}</div>
       ${p.multiKey?'<div data-slot="agnes"></div>':`<div class="pfields">${(p.fields||[]).map(f=>fieldHtml(p,f,c,locked)).join('')}
       ${p.plan?`<fieldset class="plan" ${locked?'disabled':''}><legend>${esc(PLAN_Q.q)}</legend>${PLAN_Q.o.map(o=>`<label class="radio"><input type="radio" name="plan-${p.id}" value="${o[0]}" ${c.plan===o[0]?'checked':''}> ${esc(o[1])}</label>`).join('')}<p class="hint">Obligatoire : sans réponse, l'app considère le tarif comme non confirmé et ne l'utilise pas en mode « Gratuit uniquement ».</p></fieldset>`:''}
       ${p.cors==='gateway'||p.id==='fal'?`<details ${p.cors==='gateway'?'open':''} class="gwbox"><summary>🛡️ Passerelle personnelle ${p.cors==='gateway'?'(obligatoire pour ce fournisseur)':'(facultative, recommandée par fal.ai)'}</summary>
-        <p class="hint">Petite fonction que TU déploies (modèle fourni dans le pack : « passerelle-cloudflare-worker.js »). Elle relaie uniquement vers ce fournisseur, refuse les autres sites et exige ton jeton de passerelle : ce n'est pas un proxy public.</p>
-        ${fieldHtml(p,{k:'gw',label:'Adresse de ta passerelle',ph:'https://oria-passerelle.ton-compte.workers.dev'},c,locked)}
-        ${fieldHtml(p,{k:'gwtok',label:'Jeton de ta passerelle',ph:'Jeton secret choisi au déploiement',secret:true},c,locked)}
+        <p class="hint">Petite fonction que TU déploies chez Cloudflare (modèle fourni dans le pack : « passerelle-cloudflare-worker.js »). Elle relaie uniquement vers ce fournisseur, refuse les autres sites et exige ton jeton de passerelle : ce n'est pas un proxy public.</p>
+        <p class="hint"><b>Deux choses différentes :</b> la <b>clé API du fournisseur</b> (ci-dessus) vient de ${esc(p.name)} et prouve que c'est ton compte ${esc(p.name)} ; le <b>jeton personnel de la passerelle</b> est un mot de passe que <b>tu</b> as choisi en installant ta passerelle : il prouve seulement que c'est bien toi qui l'utilises. Le même jeton et la même adresse servent pour tous tes fournisseurs ; la passerelle ne garde jamais ta clé.</p>
+        ${sg?`<p class="hint ok">${ic('check')} Ta passerelle déjà configurée pour ${esc(sg.from)} est reprise ci-dessous : touche « Enregistrer et tester la connexion ».</p>`:''}
+        ${fieldHtml(p,{k:'gw',label:'Adresse de ta passerelle',ph:'https://oria-passerelle.ton-compte.workers.dev'},cg,locked)}
+        ${fieldHtml(p,{k:'gwtok',label:'Jeton personnel de ta passerelle',ph:'Jeton secret choisi au déploiement',secret:true},cg,locked)}
         ${p.id==='fal'?`<label class="radio"><input type="checkbox" data-f="useGw" ${c.useGw?'checked':''} ${locked?'disabled':''}> Passer par ma passerelle pour fal.ai</label>`:''}
       </details>`:''}
       </div>
-      <div class="acts">${locked?`<button class="mini" data-pa="edit" type="button">${ic('edit')} Modifier</button>`:`<button class="btn sm" data-pa="save" type="button">${ic('save')} Enregistrer</button>`}
+      <div class="acts">${locked?`<button class="mini" data-pa="edit" type="button">${ic('edit')} Modifier</button>`:`<button class="btn sm" data-pa="save" type="button">${ic('save')} Enregistrer et tester la connexion</button>`}
         <button class="mini" data-pa="test" type="button" ${cfg?'':'disabled'}>🔌 Tester la connexion</button>
         ${cfg?`<button class="mini" data-pa="del" type="button" style="color:var(--err)">${ic('trash')} Supprimer</button>`:''}</div>`}
-      <div class="links"><a href="${esc(p.keyUrl)}" target="_blank" rel="noopener">🔑 Créer une clé (site officiel)</a> · <a href="${esc(p.docUrl)}" target="_blank" rel="noopener">📘 Documentation officielle</a></div>
+      <div class="links"><a href="${esc(p.docUrl)}" target="_blank" rel="noopener noreferrer">📘 Documentation officielle</a></div>
       ${t?`<p class="hint ${t.ok===false?'err':''}">Dernier test : ${esc(t.msg)} (${fmtDate(t.t)})</p>`:''}
       <div class="pinfo"><b>Modèles intégrés</b><ul class="mods">${models}</ul>${live}
       <b>Limites gratuites connues</b><p>${esc(p.limits)}</p><b>Tarifs</b><p>${esc(p.pricing)}</p><p class="hint">Vérifié le ${PROV_VERIFIED} dans la documentation officielle. Les conditions peuvent changer.</p></div>
     </div>`;
   }
   return `<div class="pcard ${open?'open':''}" data-pid="${p.id}" style="--pc:${p.color}">
-    <button class="phead" type="button" data-pa="toggle" aria-expanded="${open}"><span class="plogo">${esc(p.short)}</span><span class="pname"><b>${esc(p.name)}</b><small><span class="sdot s-${st.cls}"></span>${esc(st.txt)} · <span class="ftag f-${fs[0]}">${esc(fs[1])}</span></small></span><span class="chev">${open?'▲':'▼'}</span></button>${body}</div>`;
+    <button class="phead" type="button" data-pa="toggle" aria-expanded="${open}"><span class="plogo${p.logo?' svg':''}">${plogo(p)}</span><span class="pname"><b>${esc(p.name)}</b><small><span class="sdot s-${st.cls}"></span>${esc(st.txt)} · <span class="ftag f-${fs[0]}">${esc(fs[1])}</span></small></span><span class="chev">${open?'▲':'▼'}</span></button>${body}</div>`;
 }
 function renderRouteBox(){
   const R=routeCfg();
@@ -171,6 +178,8 @@ $('#provList').addEventListener('click',async e=>{
     const dup=Object.entries(PCFG).find(([id,x])=>id!==pid&&x&&x.key===c.key);if(dup)return toast('Cette clé est déjà enregistrée pour '+PROV[dup[0]].name+' : chaque fournisseur a sa propre clé.',1);
     c.saved=Date.now();PCFG[pid]=c;await saveProvCfg();provEdit.delete(pid);
     toast(p.name+' enregistré ✓');renderProviders();renderAllAfterKeys();
+    if(!['none','chat'].includes(p.test.path)&&reachable(pid)){doTest(pid);return}
+    if(p.test.path==='none'){toast(p.name+' enregistré ✓ — '+p.name+' ne propose pas de test gratuit : la clé sera vérifiée à ta première création (coût affiché avant).');return}
     if(p.test.path!=='none'&&reachable(pid)&&await confirmBox('Tester la connexion ?',p.test.path==='chat'?'<p>Ce fournisseur n\'a pas de test sans génération : le test envoie un message très court (« OK ») au modèle gratuit '+esc(p.models.chat[0].label)+'.</p>':'<p>Le test vérifie ta clé sans lancer de génération (liste des modèles ou état de la clé).</p>',{yes:'Tester maintenant',no:'Plus tard'}))doTest(pid);
     return;
   }
@@ -196,7 +205,7 @@ function renderDash(){
     if(q&&q.label==='Usage réel (OpenRouter)')qs=`Usage du jour : ${q.usageDaily!=null?money(q.usageDaily)+' (crédits)':'—'} · Plafond restant de la clé : ${q.limitRemaining==null?'aucun plafond':money(q.limitRemaining)}${q.isFreeTier?' · compte sans achat':''}`;
     else if(q&&q.remaining!=null)qs=`${q.remaining}${q.limit?' / '+q.limit:''} ${q.label}`;
     const models=(t&&t.models&&t.models.length)||Object.values(p.models).flat().length;
-    return `<div class="drow ${hasCreds(p.id)?'':'dim'}"><div class="dh"><span class="plogo sm" style="--pc:${p.color}">${esc(p.short)}</span><b>${esc(p.name)}</b><span class="sdot s-${st.cls}"></span><small>${esc(st.txt)}</small></div>
+    return `<div class="drow ${hasCreds(p.id)?'':'dim'}"><div class="dh"><span class="plogo sm${p.logo?' svg':''}" style="--pc:${p.color}">${plogo(p)}</span><b>${esc(p.name)}</b><span class="sdot s-${st.cls}"></span><small>${esc(st.txt)}</small></div>
       <div class="dg"><span>Modèles</span><b>${models}${t&&t.models?' (liste réelle)':' (catalogue)'}</b><span>Dernière utilisation</span><b>${esc(ago(u.last))}${u.lastModel&&u.lastModel!=='test'?' · '+esc(u.lastModel):''}</b>
       <span>Appels / erreurs</span><b>${u.calls||0} / ${u.errors||0}</b><span>Dernière erreur</span><b class="${u.lastErr?'err':''}">${u.lastErr?esc(u.lastErr.msg)+' ('+esc(ago(u.lastErr.t))+')':'aucune'}</b>
       <span>Consommation estimée</span><b>${u.usd?money(u.month===monthKey()?u.monthUsd||0:0)+' ce mois · '+money(u.usd)+' au total':'0 $ ou non calculable'}</b>
@@ -209,7 +218,7 @@ function renderDash(){
 }
 function renderOrder(){
   const R=routeCfg();
-  $('#provOrder').innerHTML=R.order.map((id,i)=>{const p=PROV[id];return `<div class="orow ${hasCreds(id)?'':'dim'}"><span class="plogo sm" style="--pc:${p.color}">${esc(p.short)}</span><b>${i+1}. ${esc(p.name)}</b><small>${hasCreds(id)?'':'non configuré'}</small><button class="mini" data-o="up" data-i="${i}" type="button" aria-label="Monter" ${i?'':'disabled'}>▲</button><button class="mini" data-o="down" data-i="${i}" type="button" aria-label="Descendre" ${i<R.order.length-1?'':'disabled'}>▼</button></div>`}).join('');
+  $('#provOrder').innerHTML=R.order.map((id,i)=>{const p=PROV[id];return `<div class="orow ${hasCreds(id)?'':'dim'}"><span class="plogo sm${p.logo?' svg':''}" style="--pc:${p.color}">${plogo(p)}</span><b>${i+1}. ${esc(p.name)}</b><small>${hasCreds(id)?'':'non configuré'}</small><button class="mini" data-o="up" data-i="${i}" type="button" aria-label="Monter" ${i?'':'disabled'}>▲</button><button class="mini" data-o="down" data-i="${i}" type="button" aria-label="Descendre" ${i<R.order.length-1?'':'disabled'}>▼</button></div>`}).join('');
 }
 $('#provOrder').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const R=routeCfg();const i=+b.dataset.i,j=b.dataset.o==='up'?i-1:i+1;[R.order[i],R.order[j]]=[R.order[j],R.order[i]];setRoute({order:R.order});renderOrder()};
 function renderAllAfterKeys(){renderKeys();renderImgOpts();renderVideoModels();renderVideoOpts();renderVoice();if($('#v-home').classList.contains('on'))renderHome();if(!CHATS.some(c=>c.msgs.length))renderChat()}

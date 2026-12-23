@@ -106,12 +106,12 @@ module.exports = async function ({ chromium, BASE, ok, PNG, OUT }) {
   await page.click(gc + '[data-pa=save]'); await page.waitForTimeout(200);
   ok('B · Enregistrement refusé tant que « compte gratuit ou payant ? » est sans réponse', /Réponds à la question/.test(await page.textContent('#toast')) && !(await page.evaluate(() => hasCreds('groq'))));
   await page.check(gc + 'input[name=plan-groq][value=free]');
+  const tq = await page.textContent(gc + '[data-pa=save]'); // 3.4 : « Enregistrer et tester la connexion » (test sans génération, sans question)
   await page.click(gc + '[data-pa=save]');
-  const tq = await answer(true);
   await page.waitForFunction(() => (store.get('provTest', {}).groq || {}).ok === true, null, { timeout: 8000 });
   await page.waitForTimeout(200);
   const gReq = R.reqs.find(r => r.host === 'api.groq.com' && r.path === '/openai/v1/models');
-  ok('B · Test de connexion Groq : liste des modèles, sans génération', /Tester la connexion/.test(tq) && gReq && gReq.auth === 'Bearer ' + K.groq && count('api.groq.com', /chat/) === 0);
+  ok('B · « Enregistrer et tester la connexion » : liste des modèles Groq, sans génération', /Enregistrer et tester la connexion/.test(tq) && gReq && gReq.auth === 'Bearer ' + K.groq && count('api.groq.com', /chat/) === 0);
   ok('B · Statut « Connecté (testé) » affiché', /Connecté \(testé\)/.test(await page.textContent('.pcard[data-pid=groq] .phead')));
   ok('B · Clé masquée après enregistrement (4 derniers caractères seulement)', await page.$eval(gc + 'input[data-f=key]', e => e.disabled && e.value === '' && /0001/.test(e.placeholder) && !e.placeholder.includes('gsk_TEST')));
   // Cloudflare : Account ID obligatoire et validé
@@ -290,7 +290,7 @@ module.exports = async function ({ chromium, BASE, ok, PNG, OUT }) {
   await openCard('groq');
   await page.click('.pcard[data-pid=groq] [data-pa=edit]');
   await page.fill('.pcard[data-pid=groq] input[data-f=key]', K.groq2);
-  await page.click('.pcard[data-pid=groq] [data-pa=save]'); await answer(false);
+  await page.click('.pcard[data-pid=groq] [data-pa=save]'); await page.waitForTimeout(500);
   ok('B · Modification d\'une clé', (await page.evaluate(() => PCFG.groq.key)) === K.groq2 && (await page.evaluate(() => PCFG.groq.plan)) === 'free');
   await openCard('mistral');
   await page.click('.pcard[data-pid=mistral] [data-pa=del]'); await answer(false);

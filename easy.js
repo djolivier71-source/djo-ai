@@ -43,9 +43,9 @@ function renderEasyServices(){
     ${on.length?'<div class="mlist">'+on.map(p=>{const t=T[p.id];const s=t&&t.ok===false?'<span class="etag bad">problème</span>':t&&t.ok?'<span class="etag ok">vérifié</span>':'<span class="etag">non vérifié</span>';return `<div class="esvc"><b>${esc(p.name)}</b> ${s}<small>${esc(p.caps.map(c=>CAP_SIMPLE[c]).filter(Boolean).join(', '))}</small></div>`}).join('')+'</div>':'<p class="hint">Aucun service activé pour l\'instant.</p>'}
     <div class="mlist mt"><button class="btn sm" id="eAdd" type="button">${ic('plus')} Ajouter un service (assistant)</button>
     <button class="btn ghost sm" id="eHelp" type="button">${ic('handshake')} Configurer avec l'aide d'un proche</button>
-    <button class="btn ghost sm" id="eAdv" type="button">${ic('settings')} Configuration avancée</button></div>
-    <p class="hint">Mode actuel : <b>Gratuit uniquement</b>${routeCfg().mode!=='free'?' (modifié dans la configuration avancée)':''}. Rien de payant ne part sans ta confirmation.</p>`;
-  $('#eAdd').onclick=()=>easyWizard(true);$('#eHelp').onclick=helperFlow;$('#eAdv').onclick=async()=>{if(await confirmBox('Configuration avancée','<p>Ces réglages sont destinés aux personnes à l\'aise avec l\'IA : choix des modèles, coûts, ordre des services.</p>',{yes:'Ouvrir'}))go('providers')};
+    <button class="btn sm" id="eAdv" type="button">${ic('key')} Mes fournisseurs API</button></div>
+    <p class="hint">Mode actuel : <b>Gratuit uniquement</b>${routeCfg().mode!=='free'?' (modifié dans Mes fournisseurs API)':''}. Rien de payant ne part sans ta confirmation.</p>`;
+  $('#eAdd').onclick=()=>easyWizard(true);$('#eHelp').onclick=helperFlow;$('#eAdv').onclick=()=>go('providers');
 }
 
 /* ---------- Aide d'un proche ---------- */
@@ -120,7 +120,7 @@ async function easyWizard(addOnly){
   }
   renderAllAfterKeys();
   if(res.ok===false){
-    await sheet({title:'Le code ne fonctionne pas',yes:'Réessayer plus tard',yesOnly:true,html:`<p>${esc(simpleMsg(res.msg))}</p><p class="hint">Vérifie que tu as copié le code en entier. Tu peux le modifier dans Mes réglages → Configuration avancée.</p><p class="hint">Étape 5 sur 6</p>`});
+    await sheet({title:'Le code ne fonctionne pas',yes:'Réessayer plus tard',yesOnly:true,html:`<p>${esc(simpleMsg(res.msg))}</p><p class="hint">Vérifie que tu as copié le code en entier. Tu peux le modifier dans « Mes fournisseurs API ».</p><p class="hint">Étape 5 sur 6</p>`});
     store.set('wizardDone',true);return renderHome();
   }
   // 6. Fonctions réellement disponibles
@@ -151,6 +151,11 @@ function easyFeatures(){
   if('speechSynthesis' in window)on.push('Lire un texte à voix haute (voix de ton appareil)');
   return {on,off};
 }
+
+/* ---------- Mes fournisseurs API : la liste des 13 services d'abord (même sans aucune clé) ---------- */
+{const v=$('#v-providers');if(v){const sub=v.querySelector('.sub');const tabs=$('#provTabs'),list=$('#provList');
+  if(sub&&tabs&&list){sub.textContent='Les 13 services IA. Pour chacun : « Créer ma clé API », colle ta clé, puis « Enregistrer et tester la connexion ». Ta clé est chiffrée sur cet appareil et n\'est envoyée qu\'à son fournisseur. Mode Gratuit uniquement par défaut.';sub.after(tabs);tabs.after(list);
+    const d=$('#provDash');if(d)list.after(d);const o=$('#provOrderCard');if(o)(d||list).after(o)}}}
 
 /* ---------- Démarrage EASY ---------- */
 window.editionBoot=async function(){

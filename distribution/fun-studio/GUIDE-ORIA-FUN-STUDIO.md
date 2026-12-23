@@ -82,9 +82,9 @@ Le format est choisi automatiquement : MP4 sur iPhone, iPad et les navigateurs r
 | Sans IA, sur l'appareil | Gratuit et hors connexion : traits exagérés + filtre (pas un dessin d'artiste) |
 
 **Installer Replicate :**
-1. Sur replicate.com → Account → **API tokens**, crée ton jeton (`r8_…`). Le paiement se fait à l'usage, sur ton compte.
-2. Dans ORIA → **Mes fournisseurs IA** → **Replicate** (dans EASY : Mes réglages → Configuration avancée). Colle ton jeton et renseigne ta **passerelle personnelle** (adresse et jeton). Replicate n'accepte pas les appels directs depuis une application web.
-3. Touche **Tester la connexion**. Ce test est gratuit : il lit seulement ton compte.
+1. Touche **« Créer ma clé API »** sur la fiche Replicate (page replicate.com/account/api-tokens), crée ton jeton (`r8_…`). Le paiement se fait à l'usage, sur ton compte.
+2. Dans ORIA → **Mes fournisseurs IA** → **Replicate** (dans EASY : bouton **« Mes fournisseurs API »** à l'accueil). Colle ton jeton et renseigne ta **passerelle personnelle** (adresse et jeton). Replicate n'accepte pas les appels directs depuis une application web.
+3. Touche **Enregistrer et tester la connexion**. Ce test est gratuit : il lit seulement ton compte.
 
 **Si l'application se ferme pendant une création Replicate** : rouvre Caricatures IA. Le bouton **« Récupérer ma dernière caricature »** relit le résultat, gratuitement et sans recréer.
 
