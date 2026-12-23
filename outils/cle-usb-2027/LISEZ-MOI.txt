@@ -1,0 +1,50 @@
+ORIA & DJ.O 2027 - FINALISATION DE LA CLÉ USB FAMILIALE
+=======================================================
+
+CE QUE ÇA FAIT, EN UNE SEULE FOIS
+  1. Pose les 3 icônes validées sur les dossiers de la clé :
+       01 - SANS CLE API   -> visuel bleu cyan « APPLICATIONS GRATUITES »
+       02 - AVEC CLE API   -> visuel violet et rose « APPLICATIONS AVEC CLÉ API »
+       IPTV BOX APK        -> visuel rouge et orange « IPTV BOX APK »
+     Les icônes suivent la clé même si sa lettre change (chemin relatif).
+  2. Complète le dossier IPTV BOX APK :
+       GUIDE IPTV FAMILIAL.html (illustré, mode sombre, hors connexion)
+       1 - Android - Smartphones et tablettes
+       2 - Android TV - Box et televisions   (Android TV, Google TV, Fire TV)
+       3 - Apple - iPhone et iPad
+  3. Met à jour SHA256.json (même format qu'avant) et le laisse masqué.
+
+COMMENT FAIRE (2 minutes)
+  1. Branche la clé SanDisk (lettre N: habituellement).
+  2. Clic droit sur ORIA-USB-FINAL-2027.zip > « Extraire tout » > Extraire.
+  3. Dans le dossier extrait : double-clic sur « INSTALLER SUR LA CLE USB.cmd ».
+  4. Le script retrouve la clé tout seul, vérifie le paquet, affiche ce qu'il va faire, puis demande O pour lancer.
+  5. À la fin : « TERMINÉ : la clé est finalisée. » Si une icône ne change pas tout de suite,
+     éjecte la clé et rebranche-la.
+
+CE QUI N'EST JAMAIS FAIT
+  Aucun formatage, aucune suppression, aucun dossier renommé.
+  Aucun fichier existant remplacé : si un fichier du même nom existe déjà avec un autre contenu,
+  la nouvelle version est ajoutée à côté avec « (2027) » dans son nom.
+  Les applications ORIA et DJ.O, ORIA PRO, ORIA EASY, les clés API, le guide général, les raccourcis
+  personnalisés, les APK, codes Downloader et guides IPTV déjà présents ne sont pas touchés.
+  Aucun identifiant ni mot de passe IPTV n'est ajouté. Le PDF publicitaire SanDisk n'est pas réintroduit.
+
+SAUVEGARDE ET RETOUR ARRIÈRE
+  Avant toute modification, le script sauvegarde sur l'ordinateur :
+    Documents\ORIA-USB-sauvegardes\<date>\   (desktop.ini, SHA256.json, attributs, inventaire, journal)
+  Pour revenir en arrière : double-clic sur « RESTAURER LES REGLAGES.cmd » et choisir la sauvegarde.
+  Les fichiers IPTV ajoutés restent sur la clé (rien n'est supprimé).
+
+FICHIERS TECHNIQUES MASQUÉS SUR LA CLÉ
+  Dans chacun des 3 dossiers : desktop.ini et .icone-dossier.ico (masqués + système).
+  À la racine : SHA256.json (masqué, comme avant) et .oria-usb-2027.json (liste des fichiers installés par ce script).
+  Les 3 dossiers reçoivent l'attribut « lecture seule » : c'est ce que Windows demande pour afficher une icône
+  personnalisée. Cela ne protège PAS leur contenu : on peut toujours ajouter, copier et modifier des fichiers dedans.
+
+CONTENU DU ZIP
+  INSTALLER SUR LA CLE USB.cmd, RESTAURER LES REGLAGES.cmd, outils\INSTALLER-CLE-USB.ps1
+  contenu\icones : les 3 icônes ICO (16 à 256 px) ; contenu\apercu : aperçus PNG 256 px
+  contenu\IPTV BOX APK : guide et dossiers par appareil
+  RAPPORT-VERIFICATION.md : ce qui a été testé ici et ce qui reste à vérifier chez toi
+  SHA256SUMS.txt : contrôle d'intégrité (vérifié automatiquement par le script)
