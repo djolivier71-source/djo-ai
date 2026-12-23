@@ -1,278 +1,186 @@
-/* ORIA 3.2 — Caricature & portrait artistique (commun PRO et EASY).
-   Trois modes clairement distincts :
-   - « Caricature artiste » (par défaut) : FOTOR OpenAPI, avec la clé Fotor de CHAQUE utilisateur.
-     POST https://api-b.fotor.com/v1/aiart/imagegeneration/{modèle} (photo en data URI base64, usage documenté
-     « For Serverless Clients »), puis GET /v1/aiart/tasks/{taskId}. Même format que le SDK officiel fotor-ai/fotor-sdk (MIT).
-     Solde lu gratuitement (GET /v1/credits) et coût en tokens affiché AVANT chaque création ; une seule requête,
-     jamais relancée automatiquement.
-   - « Sur mon appareil » : FILTRES ARTISTIQUES locaux (Canvas 2D), sans clé, sans envoi, hors connexion.
-     Ce ne sont PAS des caricatures : aucun trait du visage n'est déformé (pas de détection de visage locale fiable).
-   - « Caricature IA » : Agnès Image (/v1/images/generations avec la photo dans extra_body.image, en data URI,
-     usage documenté par Agnès). Un seul fournisseur, jamais d'envoi automatique ailleurs, confirmation et tarif avant envoi. */
+/* ORIA FUN STUDIO — module 2 : CARICATURES ARTISTIQUES IA (commun PRO et EASY). Fotor n'est plus intégré.
+   Moteurs, au choix de l'utilisateur, chacun avec SA propre clé (jamais de clé dans le code) :
+   - Replicate (comme FunnyFy) : google/nano-banana (ressemblance, plusieurs photos), black-forest-labs/flux-kontext-pro,
+     black-forest-labs/flux-dev-lora + nos LoRA caricature (TheAwakenOne/caricature, den123/Caricature-flux), la méthode
+     du workflow local DJ.O V4 : traits exagérés sur l'appareil, puis image-à-image avec le LoRA.
+     L'API Replicate refuse les appels directs depuis un navigateur (pas de CORS) : passage par la passerelle personnelle.
+   - Google Gemini (fournisseur déjà intégré) : gemini-2.5-flash-image, appel direct.
+   - fal.ai (déjà intégré) : fal-ai/nano-banana/edit.
+   - Agnès Image (déjà intégré).
+   - Sans IA : exagération des traits + filtre artistique, sur l'appareil, gratuit et hors connexion.
+   Coût estimé affiché AVANT chaque création, confirmation obligatoire, une seule requête de création :
+   jamais de relance payante automatique (seul le suivi de la tâche, gratuit, est répété). */
 'use strict';
 (function(){
 if(!document.getElementById('v-caric'))return;
+const me=document.currentScript||[...document.scripts].find(s=>/caricature\.js(\?|$)/.test(s.src));
+const ROOT=new URL('.',me?me.src:location.href).href,MPBASE=ROOT+'vendor/mediapipe/';
+const PRICES_DATE='22/12/2026';
 
-const CARIC_STYLES=[
-  {id:'graphite',name:'Crayon graphite',ic:'edit',local:true,
-   ai:'a realistic graphite pencil drawing on white paper, fine hatching, soft shading, visible pencil strokes'},
-  {id:'aquarelle',name:'Aquarelle',ic:'palette',local:true,
-   ai:'a delicate watercolor painting, soft washes, pigment blooms, white paper showing through, loose brushwork'},
-  {id:'huile',name:'Peinture à l\'huile',ic:'sparkles',local:true,localName:'Peinture stylisée',
-   ai:'a classical oil painting on canvas, rich impasto brushstrokes, warm glazing, museum portrait lighting'},
-  {id:'couleur',name:'Crayons de couleur',ic:'edit',local:true,
-   ai:'a colored pencil drawing, layered pencil strokes, textured paper, vivid but soft colors'},
-  {id:'encre',name:'Encre de Chine',ic:'doc',local:true,
-   ai:'a black India ink drawing, bold brush and pen lines, cross-hatching, high contrast black on white'},
-  {id:'3d',name:'Caricature 3D',ic:'user',local:false,
-   ai:'a polished 3D cartoon caricature render, big expressive head, smooth stylized materials, studio lighting, Pixar-like quality'},
-  {id:'popart',name:'Pop Art',ic:'zap',local:true,
-   ai:'a bold pop art portrait, flat saturated colors, thick black outlines, halftone dots, comic book style'},
-  {id:'fusain',name:'Fusain',ic:'edit',local:true,
-   ai:'an expressive charcoal drawing, deep smudged blacks, rough paper grain, dramatic contrast'},
-  {id:'montmartre',name:'Caricature Montmartre',ic:'palette',local:false,
-   ai:'a classic Montmartre street-artist caricature, quick confident marker and pastel lines on cream paper, big head on small body, playful and flattering'}
-];
-const LEVELS=[['leger','Léger',25],['moyen','Moyen',55],['prononce','Prononcé',85]];
-const FORMATS=[['portrait','Portrait','3:4',3/4],['carre','Carré','1:1',1],['paysage','Paysage','4:3',4/3]];
-const MAXPX=1400;
-
-/* ---------- Fotor : styles, intensités, qualités ---------- */
-const FOTOR_STYLES=[
-  {id:'feutre',name:'Feutres',sub:'Dessin aux marqueurs',bg:'#f2b33d',ink:'#2a1a10',fill:'#f6c9a8',hair:'#7a4a24',
-   p:'hand-drawn caricature illustration made with alcohol markers and a fine black ink liner: bold confident outlines, flat vivid marker colours with visible marker streaks, solid warm mustard-yellow background'},
-  {id:'crayons',name:'Crayons de couleur',sub:'Doux et coloré',bg:'#f4efe2',ink:'#8a5a3c',fill:'#f7cdb5',hair:'#e8c15a',
-   p:'colored pencil caricature drawing on cream textured drawing paper: layered soft coloured-pencil strokes, rosy cheeks, gentle hatching, visible paper grain, plain paper background'},
-  {id:'graphite',name:'Crayon graphite',sub:'Noir et blanc',bg:'#f1f1ef',ink:'#222',fill:'#fafafa',hair:'#555',mono:true,
-   p:'black and white graphite pencil caricature on white drawing paper: precise contour lines, fine cross-hatching and stippling, smudged shading, classic editorial caricature drawing'},
-  {id:'montmartre',name:'Montmartre',sub:'Caricaturiste de rue',bg:'#efe3c8',ink:'#3a2a1a',fill:'#f3d2b3',hair:'#5a3a22',
-   p:'traditional Montmartre street-artist caricature as drawn on Place du Tertre in Paris: quick confident charcoal and conté crayon lines with light touches of pastel colour on cream paper, big head on a small loosely sketched body, unfinished sketchy edges, artist sketchbook feel'},
-  {id:'humour',name:'Humoristique',sub:'Traits très exagérés',bg:'#eadfcf',ink:'#3b2618',fill:'#e9b48c',hair:'#4a2c18',
-   p:'humorous painted caricature by a professional caricature artist: polished realistic digital painting, huge expressive toothy grin, strongly exaggerated jaw, chin, nose and smile, soft studio lighting, plain warm beige background'},
-  {id:'3d',name:'3D grosse tête',sub:'Petit corps',bg:'#3aa6dd',ink:'#1b3550',fill:'#f2b48f',hair:'#7a4a24',
-   p:'3D cartoon caricature character render: oversized head on a small body, big expressive eyes, glossy stylized skin and materials, Pixar-quality 3D animation look, soft studio lighting, plain vivid blue background, upper body visible'},
-  {id:'famille',name:'Couple et famille',sub:'Plusieurs personnes',bg:'#f4efe2',ink:'#6a4a34',fill:'#f6c9a8',hair:'#c99a3a',multi:true,
-   p:'colored pencil caricature of ALL the people from the reference photo(s) together in one picture, side by side like a couple or family portrait, every person keeping his or her own likeness, cream paper background'},
-  {id:'aquarelle',name:'Aquarelle',sub:'Lavis et encre',bg:'#fbfbf7',ink:'#1d1d2b',fill:'#f7b58a',hair:'#3b6fd6',
-   p:'watercolor and ink caricature: loose vibrant watercolor washes (warm orange skin tones, splashes of blue, violet and teal), pigment blooms and small paint splatters, expressive black ink linework, white cold-press watercolor paper'},
-  {id:'huile',name:'Peinture à l\'huile',sub:'Toile et pinceau',bg:'#5b3b26',ink:'#2a160a',fill:'#d99a6c',hair:'#2a160a',
+/* ---------- Styles (aperçus : dessins vectoriels originaux, ou ta propre dernière caricature dans ce style) ---------- */
+const STYLES=[
+  {id:'humour',name:'Humoristique couleur',sub:'Traits très exagérés',bg:'#eadfcf',ink:'#3b2618',fill:'#e9b48c',hair:'#4a2c18',exag:true,lora:'c',local:'huile',
+   p:'humorous full-colour caricature painted by a professional caricature artist: polished digital painting, strongly exaggerated distinctive features, big expressive smile, soft studio lighting, plain warm background'},
+  {id:'montmartre',name:'Montmartre',sub:'Caricaturiste de rue',bg:'#efe3c8',ink:'#3a2a1a',fill:'#f3d2b3',hair:'#5a3a22',exag:true,lora:'c',local:'fusain',
+   p:'traditional Montmartre street-artist caricature as drawn on Place du Tertre in Paris: quick confident charcoal and conté crayon lines with light touches of pastel colour on cream paper, big head on a small loosely sketched body, unfinished sketchy edges'},
+  {id:'graphite',name:'Crayon graphite',sub:'Noir et blanc',bg:'#f1f1ef',ink:'#222',fill:'#fafafa',hair:'#555',mono:true,exag:true,lora:'nb',local:'graphite',
+   p:'black and white graphite pencil caricature on white drawing paper: precise contour lines, fine cross-hatching, smudged shading, classic caricature drawing'},
+  {id:'presse',name:'Dessin de presse',sub:'Encre et lavis',bg:'#fbf8f0',ink:'#111',fill:'#fbe3cf',hair:'#222',exag:true,lora:'nb',local:'encre',
+   p:'editorial newspaper cartoon caricature: bold black ink pen lines, cross-hatching, light grey ink wash, satirical press drawing style, white paper'},
+  {id:'aquarelle',name:'Aquarelle',sub:'Lavis et encre',bg:'#fbfbf7',ink:'#1d1d2b',fill:'#f7b58a',hair:'#3b6fd6',exag:true,lora:'c',local:'aquarelle',
+   p:'watercolor and ink caricature: loose vibrant watercolor washes, pigment blooms, small paint splatters, expressive black ink linework, white watercolor paper'},
+  {id:'huile',name:'Peinture à l\'huile',sub:'Toile et pinceau',bg:'#5b3b26',ink:'#2a160a',fill:'#d99a6c',hair:'#2a160a',exag:true,lora:'c',local:'huile',
    p:'oil painting caricature on canvas: rich visible impasto brushstrokes, warm glazes, classical museum portrait lighting, painterly textures'},
-  {id:'vintage',name:'Vintage',sub:'Sépia rétro',bg:'#8a7660',ink:'#2b2118',fill:'#d8c7ad',hair:'#efe6d6',mono:true,
-   p:'vintage sepia caricature: big head with huge eyes, retro 1950s glamour styling, monochrome brown and cream tones, soft vignette, old photograph paper texture'},
-  {id:'popart',name:'Pop art BD',sub:'Bande dessinée',bg:'#ffd200',ink:'#111',fill:'#f4a46a',hair:'#111',pop:true,
-   p:'pop art comic book caricature: thick black outlines, Ben-Day halftone dots, bright primary colours, comic explosion burst background'}
+  {id:'crayons',name:'Crayons de couleur',sub:'Doux et coloré',bg:'#f4efe2',ink:'#8a5a3c',fill:'#f7cdb5',hair:'#e8c15a',exag:true,lora:'c',local:'couleur',
+   p:'colored pencil caricature drawing on cream textured paper: layered soft coloured-pencil strokes, rosy cheeks, gentle hatching, visible paper grain'},
+  {id:'3d',name:'Caricature 3D',sub:'Style animation',bg:'#3aa6dd',ink:'#1b3550',fill:'#f2b48f',hair:'#7a4a24',exag:true,lora:'c',local:null,
+   p:'3D cartoon caricature character render: big expressive eyes, glossy stylized skin and materials, high-end 3D animation movie look, soft studio lighting, plain vivid background'},
+  {id:'grossetete',name:'Grosse tête, petit corps',sub:'Corps entier',bg:'#ffd8a8',ink:'#3b2618',fill:'#f2b48f',hair:'#4a2c18',exag:true,lora:'c',local:'couleur',body:true,
+   p:'big-head caricature: an enormous head on a tiny cartoon body, full body visible, funny pose, bright colourful illustration, plain background'},
+  {id:'famille',name:'Couple ou famille',sub:'Plusieurs personnes',bg:'#f4efe2',ink:'#6a4a34',fill:'#f6c9a8',hair:'#c99a3a',multi:true,exag:false,lora:null,local:null,
+   p:'colourful caricature of ALL the people from the reference photo(s) together in one picture, side by side like a couple or family portrait, every person keeping his or her own likeness, cream paper background'}
 ];
-const FOTOR_LEVELS=[
-  ['legere','Légère','LIGHT caricature exaggeration: head about 1.3 times normal size, the most distinctive features gently emphasised (about 20 percent), charming and flattering.'],
-  ['prononcee','Prononcée','STRONG caricature exaggeration: big head about twice the normal size on a small body, the most distinctive features (nose, chin, smile, eyebrows, ears, hairline) enlarged by about 50 percent, broad humorous expression.'],
-  ['extreme','Extrême','EXTREME caricature exaggeration: enormous head about three times normal size on a tiny body, wildly exaggerated distinctive features, rubbery comic proportions, very funny but still kind.']
+const LEVELS=[
+  ['legere','Légère','LIGHT caricature exaggeration: head about 1.3 times normal size, the most distinctive features gently emphasised, charming and flattering.',{exag:'legere',ps:.7,ls:.85}],
+  ['prononcee','Prononcée','STRONG caricature exaggeration: big head about twice the normal size, the most distinctive features of this particular face clearly enlarged, broad humorous expression.',{exag:'prononcee',ps:.76,ls:.95}],
+  ['extreme','Extrême','EXTREME caricature exaggeration: enormous head on a tiny body, wildly exaggerated distinctive features, rubbery comic proportions, very funny but still kind.',{exag:'extreme',ps:.82,ls:1.05}]
 ];
-// Coûts et tailles : tableaux de la documentation Fotor « Image Generation API » (consultée le 22/12/2026)
-const FOTOR_Q=[
-  {id:'rapide',name:'Essai rapide',model:'gemini-2.5-flash-image',tokens:5,res:'1K',sizes:{'3:4':[864,1184],'1:1':[1024,1024],'4:3':[1184,864]},use:'écran, essais'},
-  {id:'a4',name:'Haute qualité A4',model:'gemini-3-pro-image-preview',tokens:15,res:'2K',sizes:{'3:4':[1792,2400],'1:1':[2048,2048],'4:3':[2400,1792]},use:'impression A4'},
-  {id:'a3',name:'Impression A3',model:'gemini-3-pro-image-preview',tokens:30,res:'4K',sizes:{'3:4':[3584,4800],'1:1':[4096,4096],'4:3':[4800,3584]},use:'impression A3 et A4'}
-];
-const FOTOR_BASE='https://api-b.fotor.com';
-const easy=EDITION==='easy';
+const FORMATS=[['portrait','Portrait','3:4',3/4],['carre','Carré','1:1',1],['paysage','Paysage','4:3',4/3]];
+const LORA={c:{url:'https://huggingface.co/TheAwakenOne/caricature/resolve/main/caricature.safetensors',trig:'CCTUR3 caricature',name:'TheAwakenOne/caricature'},
+  nb:{url:'https://huggingface.co/den123/Caricature-flux/resolve/main/caricature-flux.safetensors',trig:'Caricature',name:'den123/Caricature-flux'}};
 
-let photo=null;        // HTMLImageElement de la photo d'origine
-let photoData='';      // data URL réduite (pour l'IA)
-let style=store.get('caricStyle','graphite'),fmt=store.get('caricFmt','portrait'),mode=store.get('caricMode','fotor');
-let fStyle=store.get('fotorStyle','montmartre'),fLevel=store.get('fotorLevel','prononcee'),fQ=store.get('fotorQ','a4');
-let morePhotos=[];     // photos supplémentaires (style Couple et famille), data URL réduites
-let fotorBal=null;     // dernier solde lu {remaining,total,t}
-let level=store.get('caricLevel','moyen'),intensity=+store.get('caricInt',55)||55;
-let result=null;       // {blob,url,kind:'local'|'ai',style}
-let busy=false;
-
+/* ---------- Moteurs (tarifs publics constatés le 22/12/2026, peuvent changer : toujours présentés comme estimations) ---------- */
+const ENGINES=[
+  {id:'rep-nano',pid:'replicate',name:'Replicate · Nano Banana',model:'google/nano-banana',usd:0.039,multi:4,like:3,
+   note:'Très bonne ressemblance, accepte plusieurs photos (couple, famille).'},
+  {id:'rep-lora',pid:'replicate',name:'Replicate · FLUX + LoRA DJ.O',model:'black-forest-labs/flux-dev-lora',usd:0.032,multi:1,like:2,lora:true,
+   note:'Méthode de ton workflow local V4 : tes traits sont exagérés sur l\'appareil, puis FLUX redessine avec nos LoRA caricature (sans PuLID : ressemblance un peu moins forte qu\'en local).'},
+  {id:'rep-kontext',pid:'replicate',name:'Replicate · FLUX Kontext Pro',model:'black-forest-labs/flux-kontext-pro',usd:0.04,multi:1,like:3,
+   note:'Transformation fidèle d\'une seule photo.'},
+  {id:'gemini',pid:'gemini',name:'Google Gemini · Image',model:'gemini-2.5-flash-image',usd:0.039,multi:3,like:3,
+   note:'Même modèle que Nano Banana, directement chez Google avec ta clé Gemini (facturation Google requise : la génération d\'images n\'est pas dans le niveau gratuit).'},
+  {id:'fal-nano',pid:'fal',name:'fal.ai · Nano Banana',model:'fal-ai/nano-banana/edit',usd:0.039,multi:4,like:3,
+   note:'Même modèle, via ton compte fal.ai.'},
+  {id:'agnes',pid:'agnes',name:'Agnès Image',model:'Agnès Image',usd:null,multi:3,like:2,
+   note:'Fournisseur d\'origine d\'ORIA.'},
+  {id:'local',pid:null,name:'Sans IA, sur l\'appareil',model:'exagération des traits + filtre',usd:0,multi:1,like:3,
+   note:'Gratuit, privé, hors connexion : tes traits sont exagérés puis un filtre artistique est appliqué. Ce n\'est pas un dessin d\'artiste.'}
+];
+const easy=typeof EDITION!=='undefined'&&EDITION==='easy';
 const $c=s=>document.querySelector(s);
-const styleOf=id=>CARIC_STYLES.find(s=>s.id===id)||CARIC_STYLES[0];
-const agnesEng=()=>(typeof IMG_ENGINES!=='undefined'?IMG_ENGINES:[]).find(e=>e.pid==='agnes')||null;
-const aiReady=()=>typeof KEYS!=='undefined'&&KEYS.length>0;
-function curIntensity(){return easy?(LEVELS.find(l=>l[0]===level)||LEVELS[1])[2]:intensity}
+const st=(k,d)=>store.get(k,d),sv=(k,v)=>store.set(k,v);
+let photo=null,morePhotos=[],result=null,busy=false;
+let style=st('cStyle','humour'),level=st('cLevel','prononcee'),fmt=st('caricFmt','portrait'),engine=st('cEngine','rep-nano'),exag=st('cExag',true);
+if(!STYLES.find(s=>s.id===style))style='humour';if(!ENGINES.find(e=>e.id===engine))engine='rep-nano';
+const styleOf=id=>STYLES.find(s=>s.id===id)||STYLES[0],engOf=id=>ENGINES.find(e=>e.id===id)||ENGINES[0],lvOf=id=>LEVELS.find(l=>l[0]===id)||LEVELS[1];
+const money=v=>v==null?'gratuit temporairement':v===0?'gratuit':'≈ '+v.toFixed(3).replace('.',',')+' $';
 
-/* ---------- Fotor : client (navigateur, CORS ouvert par Fotor) ---------- */
-const fStyleOf=id=>FOTOR_STYLES.find(s=>s.id===id)||FOTOR_STYLES[0];
-const fQOf=id=>FOTOR_Q.find(q=>q.id===id)||FOTOR_Q[1];
-const fotorKey=()=>typeof pcfg==='function'?(pcfg('fotor').key||''):'';
-const fotorReady=()=>!!fotorKey();
-function fotorErr(status,msg){
-  const m=String(msg||'');
-  if(status===401||status===403)return 'Clé Fotor refusée. Vérifie-la (developers.fotor.com → Settings → API Key Management).';
-  if(status===402||/token|credit|balance|insufficient/i.test(m))return 'Tokens Fotor insuffisants : recharge ton compte Fotor. Rien n\'a été facturé.';
-  if(status===429)return 'Fotor reçoit trop de demandes : réessaie dans une minute.';
-  if(status>=500)return 'Fotor est momentanément indisponible (erreur '+status+'). Réessaie plus tard.';
-  return 'Fotor a refusé la demande'+(m?' : '+(typeof redact==='function'?redact(m):m).slice(0,160):'.');
+function engReady(e){
+  if(e.id==='local')return {ok:true};
+  if(e.pid==='agnes')return (typeof KEYS!=='undefined'&&KEYS.length)?{ok:true}:{ok:false,why:'clé Agnès à ajouter'};
+  if(!hasCreds(e.pid))return {ok:false,why:'clé '+PROV[e.pid].name+' à ajouter'};
+  if(!reachable(e.pid))return {ok:false,why:'passerelle personnelle requise'};
+  return {ok:true};
 }
-async function fotorFetch(path,{method='GET',body,ms=30000}={}){
-  const key=fotorKey();if(!key)throw new Error('Ajoute d\'abord ta clé API Fotor.');
-  const h={Accept:'application/json',Authorization:'Bearer '+key};if(body)h['Content-Type']='application/json';
-  const r=await fetchT(FOTOR_BASE+path,{method,headers:h,body:body?JSON.stringify(body):undefined},ms);
-  const txt=await r.text();let d;try{d=JSON.parse(txt)}catch(e){d={msg:txt}}
-  if(!r.ok)throw new Error(fotorErr(r.status,d.msg||d.error||txt));
-  if(d.code!=null&&d.code!=='000')throw new Error(fotorErr(0,d.msg||('code '+d.code)));
-  return d.data;
+function engCost(e,n){if(e.id==='local')return 0;if(e.pid==='agnes')return (typeof IMG_TRIAL_FREE!=='undefined'&&IMG_TRIAL_FREE)?null:(typeof imgCost==='function'?imgCost(1,'1K',n):null);return e.usd}
+function engState(e){if(e.id==='local')return 'free';if(e.pid==='agnes')return (typeof IMG_TRIAL_FREE!=='undefined'&&IMG_TRIAL_FREE)?'trial':'paid';return 'paid'}
+function styleOk(s,e){if(e.id==='local')return !!s.local;if(s.multi)return e.multi>1;if(e.lora)return !!s.lora;return true}
+
+/* ---------- Prompt ---------- */
+function prompt(s,lv,e,n){
+  const L=lvOf(lv)[2];
+  if(e.lora){const l=LORA[s.lora];return `${l.trig} portrait of the person in the photo, ${s.p}, ${L} keep the exaggerated face shape and proportions of the reference photo, the person stays instantly recognizable: same eye colour, same hairline, same hair and beard colour, same glasses if any, same skin tone, same apparent age, hand-drawn illustration, not a photograph, no text.`}
+  const who=s.multi?(n>1?'the people shown in the '+n+' reference photos':'all the people in the reference photo'):'the person in the reference photo';
+  return `Create a ${s.p}, depicting ${who}. ${L}${exagOn(s,e)?' The reference photo already shows the facial features slightly exaggerated: keep these proportions.':''} Keep ${s.multi?'every person':'the person'} instantly recognizable: same eye shape and colour, same hairstyle and hair colour (including grey hair or baldness), same facial hair, same glasses if any, same skin tone, same age and same clothing. It must look like a real hand-made artwork by a professional caricature artist, not a photo and not a photo filter. Single image, no text, no signature, no watermark, no frame.`;
 }
-async function fotorCredits(){const d=await fotorFetch('/v1/credits',{ms:20000});fotorBal={remaining:+d.remaining,total:+d.total,t:Date.now()};return fotorBal}
-function fotorPrompt(st,lv,nPhotos){
-  const L=(FOTOR_LEVELS.find(l=>l[0]===lv)||FOTOR_LEVELS[1])[2];
-  const who=st.multi?(nPhotos>1?'the people shown in the '+nPhotos+' reference photos':'all the people in the reference photo'):'the person in the reference photo';
-  return `Create a ${st.p}, depicting ${who}. ${L} Keep ${st.multi?'every person':'the person'} instantly recognizable: same eye shape and colour, same hairstyle and hair colour, same facial hair, same glasses if any, same skin tone, same age and same clothing. It must look like a real hand-made artwork by a professional caricature artist, not a photo and not a photo filter. Single image, no text, no signature, no watermark, no frame.`;
-}
-// Aperçu visuel du style (dessin vectoriel indicatif) ou, s'il existe, ta propre dernière caricature dans ce style
-function styleThumb(st){
-  const own=(store.get('fotorThumbs',{})||{})[st.id];
+const exagOn=(s,e)=>!!(exag&&s.exag&&!s.multi&&(e.id!=='local'));
+
+/* Aperçu vectoriel du style, ou ta propre dernière caricature dans ce style */
+function styleThumb(s){
+  const own=(st('caricThumbs',{})||{})[s.id];
   if(own&&/^data:image\/jpeg;base64,/.test(own))return `<img src="${own}" alt="" aria-hidden="true">`;
-  const dots=st.pop?'<defs><pattern id="pd" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" fill="#e11"/></pattern></defs><rect width="120" height="150" fill="url(#pd)" opacity=".5"/>':'';
-  const hatch=st.mono?'<g stroke="'+st.ink+'" stroke-width=".6" opacity=".35"><path d="M38 86l14-14M42 92l16-16M80 74l10-10M84 82l12-12"/></g>':'';
-  return `<svg viewBox="0 0 120 150" aria-hidden="true" focusable="false"><rect width="120" height="150" fill="${st.bg}"/>${dots}
-<path d="M46 118q14-8 28 0l8 32H38z" fill="${st.mono?'#ddd':'#5b7bd5'}" stroke="${st.ink}" stroke-width="2"/>
-<ellipse cx="60" cy="66" rx="38" ry="44" fill="${st.fill}" stroke="${st.ink}" stroke-width="2.4"/>
-<path d="M22 58q4-38 38-40 36 2 38 40-10-20-38-20-28 0-38 20z" fill="${st.hair}" stroke="${st.ink}" stroke-width="2"/>
-<ellipse cx="46" cy="62" rx="7" ry="8" fill="#fff" stroke="${st.ink}" stroke-width="1.6"/><ellipse cx="74" cy="62" rx="7" ry="8" fill="#fff" stroke="${st.ink}" stroke-width="1.6"/>
-<circle cx="47" cy="63" r="3" fill="${st.ink}"/><circle cx="73" cy="63" r="3" fill="${st.ink}"/>
-<path d="M58 66q-6 14 2 18 8 2 6-4" fill="none" stroke="${st.ink}" stroke-width="2"/>
-<path d="M38 88q22 26 44 0z" fill="#fff" stroke="${st.ink}" stroke-width="2.2"/><path d="M44 90h32" stroke="${st.ink}" stroke-width="1"/>${hatch}
-${st.multi?`<ellipse cx="100" cy="96" rx="16" ry="19" fill="${st.fill}" stroke="${st.ink}" stroke-width="1.8"/><path d="M92 102q8 8 16 0" fill="none" stroke="${st.ink}" stroke-width="1.6"/><circle cx="95" cy="92" r="2" fill="${st.ink}"/><circle cx="105" cy="92" r="2" fill="${st.ink}"/>`:''}</svg>`;
+  const hatch=s.mono?'<g stroke="'+s.ink+'" stroke-width=".6" opacity=".35"><path d="M38 86l14-14M42 92l16-16M80 74l10-10M84 82l12-12"/></g>':'';
+  const body=s.body?`<path d="M50 112h20l6 30H44z" fill="#5b7bd5" stroke="${s.ink}" stroke-width="2"/><path d="M50 142l-4 8M70 142l4 8" stroke="${s.ink}" stroke-width="3"/>`:`<path d="M46 118q14-8 28 0l8 32H38z" fill="${s.mono?'#ddd':'#5b7bd5'}" stroke="${s.ink}" stroke-width="2"/>`;
+  const sc=s.body?'translate(60 60) scale(1.05) translate(-60 -70)':'';
+  return `<svg viewBox="0 0 120 150" aria-hidden="true" focusable="false"><rect width="120" height="150" fill="${s.bg}"/>${body}<g transform="${sc}">
+<ellipse cx="60" cy="66" rx="38" ry="44" fill="${s.fill}" stroke="${s.ink}" stroke-width="2.4"/>
+<path d="M22 58q4-38 38-40 36 2 38 40-10-20-38-20-28 0-38 20z" fill="${s.hair}" stroke="${s.ink}" stroke-width="2"/>
+<ellipse cx="46" cy="62" rx="7" ry="8" fill="#fff" stroke="${s.ink}" stroke-width="1.6"/><ellipse cx="74" cy="62" rx="7" ry="8" fill="#fff" stroke="${s.ink}" stroke-width="1.6"/>
+<circle cx="47" cy="63" r="3" fill="${s.ink}"/><circle cx="73" cy="63" r="3" fill="${s.ink}"/>
+<path d="M58 66q-6 14 2 18 8 2 6-4" fill="none" stroke="${s.ink}" stroke-width="2"/>
+<path d="M38 88q22 26 44 0z" fill="#fff" stroke="${s.ink}" stroke-width="2.2"/>${hatch}</g>
+${s.multi?`<ellipse cx="100" cy="96" rx="16" ry="19" fill="${s.fill}" stroke="${s.ink}" stroke-width="1.8"/><path d="M92 102q8 8 16 0" fill="none" stroke="${s.ink}" stroke-width="1.6"/><circle cx="95" cy="92" r="2" fill="${s.ink}"/><circle cx="105" cy="92" r="2" fill="${s.ink}"/>`:''}</svg>`;
 }
-function saveThumb(id,blob){ // petite miniature (≈ 10 Ko) de ta propre caricature, pour l'aperçu du style
+function saveThumb(id,blob){
   if(!blob)return;const u=URL.createObjectURL(blob);const im=new Image();
-  im.onload=()=>{try{const cv=cropTo(im,4/5,200);const t=store.get('fotorThumbs',{})||{};t[id]=cv.toDataURL('image/jpeg',.72);store.set('fotorThumbs',t)}catch(e){}URL.revokeObjectURL(u)};
+  im.onload=()=>{try{const cv=cropTo(im,4/5,200);const t=st('caricThumbs',{})||{};t[id]=cv.toDataURL('image/jpeg',.72);sv('caricThumbs',t)}catch(e){}URL.revokeObjectURL(u)};
   im.onerror=()=>URL.revokeObjectURL(u);im.src=u;
 }
-function printInfo(w,h){ // résolution obtenue sur A4 / A3 (portrait ou paysage selon l'image)
-  const land=w>h,[a,b]=land?[h,w]:[w,h];
-  const dpi=(pw,ph)=>Math.round(Math.min(a/pw,b/ph));const a4=dpi(8.27,11.69),a3=dpi(11.69,16.54);
-  const q=d=>d>=280?'excellent':d>=200?'très bon':d>=150?'correct':'faible';
-  return `${w} × ${h} px · A4 : ${a4} ppp (${q(a4)}) · A3 : ${a3} ppp (${q(a3)})`;
-}
+function printInfo(w,h){const land=w>h,[a,b]=land?[h,w]:[w,h];const dpi=(pw,ph)=>Math.round(Math.min(a/pw,b/ph));const a4=dpi(8.27,11.69);const q=d=>d>=280?'excellent':d>=200?'très bon':d>=150?'correct':'faible';return `${w} × ${h} px · impression A4 : ${a4} ppp (${q(a4)})`}
 
 /* ---------- Interface ---------- */
-function renderModes(){
-  seg($c('#caricMode'),[['fotor','Caricature artiste'],['ai','IA Agnès'],['local','Filtres photo']],mode,v=>{mode=v;store.set('caricMode',v);renderAll()});
-}
 function renderStyles(){
-  const box=$c('#caricStyles');
-  if(mode==='fotor'){
-    box.innerHTML=FOTOR_STYLES.map(s=>`<button type="button" class="cst fst${s.id===fStyle?' on':''}" data-fst="${s.id}" aria-pressed="${s.id===fStyle}">
-      <span class="cth">${styleThumb(s)}</span><b>${esc(s.name)}</b><small>${esc(s.sub)}</small></button>`).join('');
-    return;
-  }
-  box.innerHTML=CARIC_STYLES.map(s=>{const off=mode==='local'&&!s.local;
-    return `<button type="button" class="cst${s.id===style?' on':''}${off?' off':''}" data-st="${s.id}" aria-pressed="${s.id===style}"${off?' aria-disabled="true"':''}>
-      <span class="cth" data-th="${s.id}">${ic(s.ic)}</span><b>${esc(mode==='local'&&s.localName?s.localName:s.name)}</b>
-      <small>${off?'Nécessite le mode IA':mode==='local'?'Filtre sur l\'appareil':'IA · Agnès'}</small></button>`}).join('');
-  if(photo&&mode==='local')thumbs();
+  const e=engOf(engine);
+  $c('#caricStyles').innerHTML=STYLES.map(s=>{const off=!styleOk(s,e);return `<button type="button" class="cst fst${s.id===style?' on':''}${off?' off':''}" data-st="${s.id}" aria-pressed="${s.id===style}"${off?' aria-disabled="true"':''}>
+    <span class="cth">${styleThumb(s)}</span><b>${esc(s.name)}</b><small>${off?(e.id==='local'?'Nécessite l\'IA':s.multi?'Moteur multi-photos':'Autre moteur'):esc(s.sub)}</small></button>`}).join('');
+  const mb=$c('#caricMoreBox');if(mb)mb.hidden=!styleOf(style).multi;
 }
-let thumbJob=0;
-async function thumbs(){
-  const job=++thumbJob;const src=cropTo(photo,1,180);
-  for(const s of CARIC_STYLES){if(!s.local)continue;await new Promise(r=>setTimeout(r,0));if(job!==thumbJob)return;
-    const cv=document.createElement('canvas');cv.width=src.width;cv.height=src.height;
-    try{applyLocal(s.id,src,cv,60,true)}catch(e){continue}
-    const el=document.querySelector(`[data-th="${s.id}"]`);if(el){el.innerHTML='';cv.setAttribute('aria-hidden','true');el.appendChild(cv)}}
+function renderLevel(){
+  const s=styleOf(style),e=engOf(engine);
+  $c('#caricInt').innerHTML=`<label class="l">Niveau d'exagération</label><div class="seg" id="caricLv"></div>
+    ${s.exag&&!s.multi&&e.id!=='local'?`<label class="toggle mt"><span style="font-size:13.5px">Exagérer mes traits sur l'appareil avant l'IA <small class="hint">(méthode DJ.O Studio V4 : plus drôle et plus ressemblant)</small></span><span class="sw"><input type="checkbox" id="caricExag" ${exag?'checked':''}><i></i></span></label>`:''}`;
+  seg($c('#caricLv'),LEVELS.map(l=>[l[0],l[1]]),level,v=>{level=v;sv('cLevel',v)});
+  const x=$c('#caricExag');if(x)x.onchange=()=>{exag=x.checked;sv('cExag',exag)};
 }
-function renderIntensity(){
-  const box=$c('#caricInt');
-  if(mode==='fotor'){box.innerHTML=`<label class="l">Niveau d'exagération</label><div class="seg" id="caricFLv"></div>`;
-    seg($c('#caricFLv'),FOTOR_LEVELS.map(l=>[l[0],l[1]]),fLevel,v=>{fLevel=v;store.set('fotorLevel',v)});return}
-  const lab=mode==='local'?'Intensité de l\'effet':'Intensité de la caricature';
-  if(easy){box.innerHTML=`<label class="l">${lab}</label><div class="seg" id="caricLv"></div>`;
-    seg($c('#caricLv'),LEVELS.map(l=>[l[0],l[1]]),level,v=>{level=v;store.set('caricLevel',v)});}
-  else{box.innerHTML=`<label class="l" for="caricRange">${lab} : <b id="caricIntLab">${intensity}</b> %</label><input type="range" id="caricRange" min="0" max="100" step="5" value="${intensity}">`;
-    $c('#caricRange').oninput=e=>{intensity=+e.target.value;store.set('caricInt',intensity);$c('#caricIntLab').textContent=intensity}}
-}
-function renderFotorPanel(){
-  const box=$c('#caricFotor');if(!box)return;
-  if(mode!=='fotor'){box.innerHTML='';return}
-  if(!fotorReady()){
-    box.innerHTML=`<div class="fkey mt"><label class="l" for="fotorKeyIn">${ic('key')} Ta clé API Fotor</label>
-      <div class="row" style="gap:8px;flex-wrap:wrap"><input type="password" id="fotorKeyIn" autocomplete="off" spellcheck="false" placeholder="Colle ta clé Fotor" style="flex:1;min-width:200px">
-      <button class="btn sm" type="button" id="fotorKeySave">${ic('check')} Enregistrer et vérifier</button></div>
-      <p class="hint">Chaque personne utilise <b>sa propre clé</b>, enregistrée seulement sur cet appareil${typeof Vault!=='undefined'?' (chiffrée)':''}. Pour l'obtenir : <a href="https://developers.fotor.com/" target="_blank" rel="noopener">developers.fotor.com</a> → créer un compte développeur (50 tokens offerts) → Settings → API Key Management. La vérification lit seulement ton solde : elle ne consomme aucun token.</p></div>`;
-    $c('#fotorKeySave').onclick=async()=>{const v=$c('#fotorKeyIn').value.trim();
-      if(v.length<8||/\s/.test(v))return toast('Cette clé semble incomplète (pas d\'espace, au moins 8 caractères).',1);
-      if(typeof Vault!=='undefined'&&Vault.locked()){toast('Déverrouille tes clés d\'abord',1);return unlockFlow()}
-      PCFG.fotor=Object.assign(PCFG.fotor||{},{key:v});await saveProvCfg();
-      try{const b=await fotorCredits();toast('Clé Fotor enregistrée · '+b.remaining+' tokens disponibles.');const st=store.get('provTest',{});st.fotor={ok:true,msg:'Clé valide · '+b.remaining+' tokens restants sur '+b.total,t:Date.now()};store.set('provTest',st)}
-      catch(e){toast('Clé enregistrée, mais la vérification a échoué : '+e.message,1)}
-      renderAll()};
-    return;
-  }
-  const q=fQOf(fQ);const bal=fotorBal?`<b>${fotorBal.remaining}</b> tokens disponibles`:'solde non lu';
-  box.innerHTML=`<label class="l mt">Qualité</label><div class="seg" id="caricFQ"></div>
-    <p class="hint">${esc(q.name)} : <b>${q.tokens} tokens Fotor</b> par caricature · ${esc(q.res)} · ${esc(q.use)} · modèle ${esc(q.model)}.<br>
-    ${ic('wallet')} <span id="fotorBalTxt">${bal}</span> <button class="mini" type="button" id="fotorBalBtn">Lire mon solde (gratuit)</button> <button class="mini" type="button" id="fotorKeyDel">Changer de clé</button></p>
-    <div id="caricMoreBox" ${fStyleOf(fStyle).multi?'':'hidden'}><label class="mini cpick" for="caricMore">${ic('users')} Ajouter d'autres photos (jusqu'à 3)</label>
-      <span class="hint" id="caricMoreTxt">${morePhotos.length?morePhotos.length+' photo(s) en plus':'Une photo de groupe suffit, ou ajoute une photo par personne.'}</span>
-      ${morePhotos.length?'<button class="mini" type="button" id="caricMoreClr">Retirer</button>':''}</div>`;
-  seg($c('#caricFQ'),FOTOR_Q.map(x=>[x.id,x.name]),fQ,v=>{fQ=v;store.set('fotorQ',v);renderFotorPanel();renderInfo()});
-  $c('#fotorBalBtn').onclick=async()=>{const t=$c('#fotorBalTxt');t.textContent='lecture…';try{const b=await fotorCredits();t.innerHTML=`<b>${b.remaining}</b> tokens disponibles (sur ${b.total})`}catch(e){t.textContent=e.message}};
-  $c('#fotorKeyDel').onclick=async()=>{if(!await confirmBox('Changer de clé Fotor ?','<p>La clé Fotor sera retirée de cet appareil. Tes caricatures restent dans tes créations.</p>',{yes:'Retirer la clé',danger:true}))return;
-    if(PCFG.fotor)delete PCFG.fotor.key;await saveProvCfg();fotorBal=null;renderAll()};
-  const clr=$c('#caricMoreClr');if(clr)clr.onclick=()=>{morePhotos=[];renderFotorPanel()};
+function renderEngines(){
+  const box=$c('#caricEngines');
+  box.innerHTML=ENGINES.map(e=>{const r=engReady(e);const c=engCost(e,1);
+    return `<button type="button" class="ceng${e.id===engine?' on':''}" data-eng="${e.id}" aria-pressed="${e.id===engine}">
+      <span class="cet"><b>${esc(e.name)}</b><small>${esc(e.model)}</small></span>
+      <span class="cep ${e.id==='local'?'free':c==null?'trial':''}">${esc(money(c))}<small>${e.id==='local'?'':' / image'}</small></span>
+      <span class="ces ${r.ok?'ok':'warn'}">${r.ok?ic('check')+' Prêt':ic('key')+' '+esc(r.why)}</span></button>`}).join('');
+  const e=engOf(engine),r=engReady(e);
+  const help=!r.ok&&e.pid?(e.pid==='replicate'?`<p class="hint">${ic('info')} <b>Replicate</b> : crée ta clé sur <a href="https://replicate.com/account/api-tokens" target="_blank" rel="noopener">replicate.com</a> (paiement à l'usage). Replicate n'accepte pas les appels directs depuis une application web : il faut aussi ta <b>passerelle personnelle</b> (guide fourni). Tout se règle dans <button class="mini" type="button" data-go="providers">${easy?'Mes réglages → Configuration avancée':'Mes fournisseurs IA'}</button></p>`
+    :`<p class="hint">${ic('info')} Ajoute ta clé ${esc(e.pid==='agnes'?'Agnès':PROV[e.pid].name)} dans <button class="mini" type="button" data-go="providers">${easy?'Mes réglages → Configuration avancée':'Mes fournisseurs IA'}</button>.</p>`):'';
+  $c('#caricEngInfo').innerHTML=`<p class="hint">${esc(e.note)}${e.id!=='local'&&e.pid!=='agnes'?` Coût estimé ${esc(money(e.usd))} par caricature (tarif public constaté le ${PRICES_DATE}, facturé par ${esc(PROV[e.pid].name)} sur TON compte, peut changer).`:''}</p>${help}`;
 }
 function renderInfo(){
-  renderFotorPanel();
-  const s=styleOf(style),el=$c('#caricInfo'),go=$c('#caricGo');
-  if(mode==='fotor'){
-    const q=fQOf(fQ);
-    el.innerHTML=fotorReady()?`<b>Caricature artiste par Fotor</b> : une véritable illustration dessinée ou peinte par l'IA, pas un filtre. Ta photo est envoyée à Fotor seulement, après confirmation. <span class="tag f-paid">${q.tokens} tokens Fotor</span>`
-      :`<b>Caricature artiste par Fotor</b> : ajoute ta clé API Fotor ci-dessous pour commencer. Les autres modes restent disponibles.`;
-    go.disabled=!fotorReady();go.innerHTML=ic('sparkles')+' Créer ma caricature';$c('#caricLocalOnly').hidden=true;return;
-  }
-  if(mode==='local'){
-    el.innerHTML=s.local?`<b>Filtre artistique sur ton appareil</b> : gratuit, sans clé, sans envoi de la photo, fonctionne hors connexion. <span class="hint">C'est un rendu « ${esc(s.localName||s.name)} », pas une caricature : les traits du visage ne sont pas déformés.</span>`
-      :`<b>« ${esc(s.name)} » nécessite le mode IA.</b> Ce style ne peut pas être produit fidèlement sur l'appareil : il n'est pas simulé.`;
-    go.disabled=!s.local;go.innerHTML=ic('palette')+' Créer mon portrait';
-  }else{
-    const e=agnesEng();
-    if(!aiReady()||!e){el.innerHTML=`<b>Caricature IA indisponible</b> : elle utilise Agnès AI (Agnès Image), qui n'est pas configuré. `+(easy?'Ajoute-le dans <b>Mes réglages</b>.':'Ajoute une clé Agnès dans <b>Mes fournisseurs IA</b>.')+' Les filtres « Sur mon appareil » restent utilisables sans clé.';go.disabled=true}
-    else{const ci=imgCostInfo(e,1,'1K',1,ratioOf());
-      el.innerHTML=`<b>Caricature IA par Agnès Image</b> (un seul fournisseur, jamais d'envoi automatique ailleurs). Ta photo est envoyée à Agnès AI après confirmation.<br><span class="tag ${ci.st==='trial'?'f-trial':'f-paid'}">${esc(FREE_TXT[ci.st]||ci.st)}</span> <span class="hint">${esc(ci.txt||'')}</span>`;go.disabled=false}
-    go.innerHTML=ic('sparkles')+' Créer ma caricature';
-  }
-  $c('#caricLocalOnly').hidden=mode!=='ai';
+  const s=styleOf(style),e=engOf(engine),r=engReady(e),go=$c('#caricGo');
+  go.disabled=!r.ok||!styleOk(s,e);
+  go.innerHTML=ic(e.id==='local'?'palette':'sparkles')+(e.id==='local'?' Créer sur mon appareil (gratuit)':' Créer ma caricature');
 }
-function ratioOf(){return (FORMATS.find(f=>f[0]===fmt)||FORMATS[0])[2]}
-function renderAll(){renderModes();renderStyles();renderIntensity();renderInfo()}
-
-$c('#caricStyles').addEventListener('click',e=>{const b=e.target.closest('[data-fst]');if(!b)return;
-  fStyle=b.dataset.fst;store.set('fotorStyle',fStyle);
-  document.querySelectorAll('#caricStyles .fst').forEach(x=>{const on=x.dataset.fst===fStyle;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
-  const mb=$c('#caricMoreBox');if(mb)mb.hidden=!fStyleOf(fStyle).multi});
+function ratioOf(){return (FORMATS.find(f=>f[0]===fmt)||FORMATS[0])}
+function renderAll(){renderEngines();renderStyles();renderLevel();renderInfo()}
 $c('#caricStyles').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;
-  if(b.classList.contains('off')){toast('Ce style nécessite le mode « Caricature IA ».',1);return}
-  style=b.dataset.st;store.set('caricStyle',style);
-  document.querySelectorAll('#caricStyles .cst').forEach(x=>{const on=x.dataset.st===style;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});renderInfo()};
-seg($c('#caricFmt'),FORMATS.map(f=>[f[0],f[1]]),fmt,v=>{fmt=v;store.set('caricFmt',v);showOrig();renderInfo()});
+  if(b.classList.contains('off')){toast(engOf(engine).id==='local'?'Ce style nécessite un moteur IA.':styleOf(b.dataset.st).multi?'Choisis un moteur qui accepte plusieurs photos (Nano Banana, Gemini, Agnès).':'Ce style n\'est pas disponible avec ce moteur.',1);return}
+  style=b.dataset.st;sv('cStyle',style);renderStyles();renderLevel();renderInfo()};
+$c('#caricEngines').onclick=e=>{const b=e.target.closest('[data-eng]');if(!b)return;engine=b.dataset.eng;sv('cEngine',engine);
+  if(!styleOk(styleOf(style),engOf(engine))){const f=STYLES.find(s=>styleOk(s,engOf(engine)));if(f){style=f.id;sv('cStyle',style)}}renderAll()};
+seg($c('#caricFmt'),FORMATS.map(f=>[f[0],f[1]]),fmt,v=>{fmt=v;sv('caricFmt',v);showOrig()});
 
 /* ---------- Photo ---------- */
+async function readImg(file,max){const url=URL.createObjectURL(file);try{const im=new Image();im.decoding='async';im.src=url;await im.decode();
+  const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);
+  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv}finally{URL.revokeObjectURL(url)}}
 async function loadPhoto(file){
   if(!file)return;
   if(!/^image\//.test(file.type)){toast('Choisis une photo (JPG, PNG, WebP ou HEIC selon l\'appareil).',1);return}
   if(file.size>25*1024*1024){toast('Photo trop lourde (25 Mo maximum).',1);return}
-  const url=URL.createObjectURL(file);
-  try{const im=new Image();im.decoding='async';im.src=url;await im.decode();
-    const k=Math.min(1,MAXPX/Math.max(im.naturalWidth,im.naturalHeight));
-    const cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);
-    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
-    photo=cv;photoData=await fileToSmallDataURL(file,1280);
-    result=null;showOrig();$c('#caricOut').hidden=true;renderStyles();
-  }catch(e){toast('Cette photo ne peut pas être lue par le navigateur.',1)}
-  finally{URL.revokeObjectURL(url)}
+  try{photo=await readImg(file,1600);result=null;showOrig();$c('#caricOut').hidden=true}catch(e){toast('Cette photo ne peut pas être lue par le navigateur.',1)}
 }
 $c('#caricFile').onchange=e=>{loadPhoto(e.target.files[0]);e.target.value=''};
-$c('#caricMore').onchange=async e=>{const fs=[...e.target.files].filter(f=>/^image\//.test(f.type)).slice(0,3-morePhotos.length);e.target.value='';
-  for(const f of fs){try{morePhotos.push(await fileToSmallDataURL(f,1024))}catch(x){toast('Une photo n\'a pas pu être lue.',1)}}renderFotorPanel()};
 $c('#caricCam').onchange=e=>{loadPhoto(e.target.files[0]);e.target.value=''};
+$c('#caricMore').onchange=async e=>{const fs=[...e.target.files].filter(f=>/^image\//.test(f.type)).slice(0,3-morePhotos.length);e.target.value='';
+  for(const f of fs){try{morePhotos.push(await readImg(f,1024))}catch(x){toast('Une photo n\'a pas pu être lue.',1)}}showMore()};
+function showMore(){const t=$c('#caricMoreTxt');if(t)t.textContent=morePhotos.length?morePhotos.length+' photo(s) en plus':'Une photo de groupe suffit, ou ajoute une photo par personne (jusqu\'à 3 de plus).';const c=$c('#caricMoreClr');if(c)c.hidden=!morePhotos.length}
+$c('#caricMoreClr').onclick=()=>{morePhotos=[];showMore()};
 function showOrig(){
   const box=$c('#caricOrig');
   if(!photo){box.innerHTML=`<div class="ph">${ic('camera')}<span>Aucune photo pour l'instant</span></div>`;return}
-  const cv=cropTo(photo,(FORMATS.find(f=>f[0]===fmt)||FORMATS[0])[3],600);cv.className='corig';cv.setAttribute('role','img');cv.setAttribute('aria-label','Photo d\'origine (cadrage '+fmt+')');
+  const cv=cropTo(photo,ratioOf()[3],600);cv.className='corig';cv.setAttribute('role','img');cv.setAttribute('aria-label','Photo d\'origine (cadrage '+fmt+')');
   box.innerHTML='';box.appendChild(cv);
 }
+window.caricUsePhoto=c=>{photo=c;result=null;showOrig();$c('#caricOut').hidden=true}; // tests
 // Recadrage centré au format voulu, plus grand côté = max
 function cropTo(src,ratio,max){
   let sw=src.width,sh=src.height;
@@ -324,7 +232,7 @@ function applyLocal(id,src,dst,amt,fast){
   const g=lum(d,n);
   const put=(i,r,gg,b)=>{o[i*4]=r;o[i*4+1]=gg;o[i*4+2]=b;o[i*4+3]=255};
   if(id==='graphite'||id==='fusain'||id==='couleur'){
-    const sk=sketch(g,w,h,(id==='fusain'?6:3.5)*Math.max(.4,sc));
+    const gs=boxBlur(g,w,h,Math.max(1,1.1*sc));const sk=sketch(gs,w,h,(id==='fusain'?6:3.5)*Math.max(.4,sc));
     const k=id==='fusain'?1.2+1.6*a:1+1.2*a; // contraste
     const bl=id==='couleur'?blurRGB(d,w,h,2*Math.max(.5,sc)):null;
     for(let i=0;i<n;i++){let v=255-(255-sk[i])*k;const gr=(rnd()-.5)*(id==='fusain'?38:16);
@@ -335,7 +243,7 @@ function applyLocal(id,src,dst,amt,fast){
   }else if(id==='encre'){
     const b=boxBlur(g,w,h,1.2*Math.max(.5,sc)),e=sobel(b,w,h);const th=110-60*a;
     const t=boxBlur(g,w,h,2*Math.max(.5,sc));
-    for(let i=0;i<n;i++){let v=e[i]>th?0:255;if(t[i]<60+60*a)v=0;else if(t[i]<110+40*a&&((i%w+Math.floor(i/w))%Math.max(3,Math.round(5*sc)))===0)v=0;put(i,v*.98,v*.98,v*.96+8)}
+    for(let i=0;i<n;i++){let v=e[i]>th?0:255;if(t[i]<28+30*a)v=0;else if(t[i]<95+35*a&&((i%w+Math.floor(i/w))%Math.max(3,Math.round(5*sc)))===0)v=0;put(i,v*.98,v*.98,v*.96+8)}
   }else if(id==='popart'){
     const b=boxBlur(g,w,h,1.5*Math.max(.5,sc)),e=sobel(b,w,h);const P=[[20,20,60],[230,30,110],[255,200,0],[0,200,220],[255,250,240]];
     const lv=4,dot=Math.max(4,Math.round(7*sc));
@@ -356,90 +264,146 @@ function applyLocal(id,src,dst,amt,fast){
   dst.getContext('2d').putImageData(out,0,0);
 }
 
+
+/* ---------- Exagération des traits sur l'appareil (méthode DJ.O Studio V4) ---------- */
+async function exaggerate(cv,lv){
+  if(!window.OriaWarp)throw new Error('Module d\'exagération indisponible.');
+  const r=await window.OriaWarp.caricaturer(cv,lvOf(lv)[3].exag,MPBASE);return r.canvas;
+}
+const jpegURL=(cv,max,q)=>cropTo(cv,cv.width/cv.height,max).toDataURL('image/jpeg',q||.88);
+
+/* ---------- Appels aux moteurs : UNE seule requête de création, puis suivi gratuit ---------- */
+const status=t=>{$c('#caricStatus').innerHTML=t?'<div class="spin"></div> '+t:''};
+async function repCall(path,{method='GET',body,ms=60000}={}){return provJSON(PROV.replicate,PROV.replicate.base+path,{method,key:pcfg('replicate').key,body,ms})}
+async function replicateRun(model,input){
+  const d=await repCall('/v1/models/'+model+'/predictions',{method:'POST',body:{input},ms:90000});
+  if(!d||!d.id)throw new ApiError('Replicate n\'a pas renvoyé de numéro de tâche.',0);
+  sv('caricLastJob',{pid:'replicate',id:d.id,t:Date.now(),style,model});
+  return replicateWait(d);
+}
+async function replicateWait(d){
+  const t0=Date.now();let fails=0;
+  while(!['succeeded','failed','canceled'].includes(d.status)){
+    if(Date.now()-t0>10*60*1000){const e=new ApiError('Toujours en cours chez Replicate après 10 minutes. Rien n\'a été relancé : tu pourras récupérer le résultat plus tard (bouton « Récupérer ma dernière caricature »).',0);e.pending=true;throw e}
+    await new Promise(r=>setTimeout(r,2500));
+    status(`Replicate dessine ta caricature… ${Math.round((Date.now()-t0)/1000)} s (souvent 10 à 60 s, ne relance pas)`);
+    try{d=await repCall('/v1/predictions/'+encodeURIComponent(d.id),{ms:30000});fails=0}catch(e){if(e.status&&e.status<500&&e.status!==429)throw e;if(++fails>=12)throw new ApiError('Suivi impossible ('+e.message+'). Le résultat restera récupérable depuis ton compte Replicate.',0);}
+  }
+  sv('caricLastJob',null);
+  if(d.status!=='succeeded')throw new ApiError(d.status==='canceled'?'Création annulée.':'Replicate n\'a pas pu créer l\'image'+(d.error?' : '+String(d.error).slice(0,180):'')+'. Selon Replicate, une prédiction échouée n\'est pas facturée.',0);
+  const out=Array.isArray(d.output)?d.output[0]:d.output;
+  if(!out||typeof out!=='string')throw new ApiError('Replicate n\'a pas renvoyé d\'image.',0);
+  return out;
+}
+// Téléchargement du résultat : directement, sinon par la passerelle (route « replicate-files », sans clé transmise)
+async function fetchResult(url){
+  try{const r=await fetchT(url,{},90000);if(r.ok)return await r.blob()}catch(e){}
+  const c=pcfg('replicate');
+  if(/^https:\/\/replicate\.delivery\//.test(url)&&c.gw){try{const u=new URL(url);const r=await fetchT(c.gw.replace(/\/+$/,'')+'/replicate-files'+u.pathname,{headers:c.gwtok?{'X-Oria-Gateway':c.gwtok}:{}},90000);if(r.ok)return await r.blob()}catch(e){}}
+  return null;
+}
+async function geminiRun(text,imgs,ratio){
+  const key=pcfg('gemini').key;
+  const parts=[{text}].concat(imgs.map(u=>({inline_data:{mime_type:'image/jpeg',data:u.split(',')[1]}})));
+  const r=await fetchT('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent',{method:'POST',
+    headers:{'Content-Type':'application/json','x-goog-api-key':key},
+    body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseModalities:['IMAGE'],imageConfig:{aspectRatio:ratio}}})},180000);
+  const txt=await r.text();let d;try{d=JSON.parse(txt)}catch(e){d={}}
+  if(!r.ok)throw new ApiError(provErr(PROV.gemini,r.status,(d.error&&d.error.message)||txt),r.status);
+  const ps=(d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts)||[];
+  const im=ps.find(p=>p.inlineData||p.inline_data);
+  if(!im){const why=d.candidates&&d.candidates[0]&&d.candidates[0].finishReason;throw new ApiError('Gemini n\'a pas renvoyé d\'image'+(why?' (motif : '+why+')':'')+'. Rien n\'a été relancé.',0)}
+  const x=im.inlineData||im.inline_data;
+  const bin=atob(x.data);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  return new Blob([u8],{type:x.mimeType||x.mime_type||'image/png'});
+}
+
 /* ---------- Création ---------- */
 $c('#caricGo').onclick=async()=>{
   if(busy)return;
   if(!photo){toast('Ajoute d\'abord une photo.',1);return}
-  const s=styleOf(style);busy=true;const btn=$c('#caricGo');btn.disabled=true;
-  const fr=FORMATS.find(f=>f[0]===fmt)||FORMATS[0];
+  const s=styleOf(style),e=engOf(engine),fr=ratioOf(),lvName=lvOf(level)[1];
+  if(!styleOk(s,e)){toast('Ce style n\'est pas disponible avec ce moteur.',1);return}
+  const r0=engReady(e);if(!r0.ok){toast(e.name+' : '+r0.why+'.',1);return}
+  if(e.pid&&typeof Vault!=='undefined'&&Vault.locked()){toast('Déverrouille tes clés d\'abord',1);return unlockFlow()}
+  busy=true;const btn=$c('#caricGo');btn.disabled=true;
   try{
-    if(mode==='fotor'){await fotorGo(fr);return}
-    if(mode==='local'){
-      if(!s.local){toast('Ce style nécessite le mode IA.',1);return}
-      $c('#caricStatus').innerHTML='<div class="spin"></div> Création sur ton appareil…';
-      await new Promise(r=>setTimeout(r,30));
-      const src=cropTo(photo,fr[3],MAXPX),cv=document.createElement('canvas');
-      applyLocal(s.id,src,cv,curIntensity(),false);
-      const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
-      result={blob,kind:'local',style:s,title:(s.localName||s.name)+' (filtre local)'};
-      const it=await save('image',blob,'Filtre local : '+(s.localName||s.name),{title:result.title,caric:'local',style:s.id,info:'Filtre artistique sur l\'appareil, sans IA'});
-      result.it=it;showResult();toast('Portrait prêt, gardé dans tes créations.');
-    }else{
-      const e=agnesEng();if(!aiReady()||!e){toast('Caricature IA : configure d\'abord Agnès AI.',1);return}
-      if(typeof Vault!=='undefined'&&Vault.locked()){toast('Déverrouille tes clés d\'abord',1);return unlockFlow()}
-      const lv=curIntensity();
-      const ex=lv<35?'subtle, gentle exaggeration of the most distinctive features':lv<70?'moderate, clearly visible exaggeration of the most distinctive facial features':'strong, bold exaggeration of the most distinctive facial features (head size, smile, eyebrows, nose), still clearly recognizable';
-      const prompt=`Turn the person in the reference photo into ${s.ai}. Caricature intensity: ${ex}. Keep the person's identity, likeness, skin tone, hairstyle, glasses and clothing recognizable. Keep it kind and flattering, no text, no watermark, single subject, clean background.`;
-      if(!await confirmImages(1,'1K',1,'Créer une caricature « '+s.name+' » à partir de ta photo. La photo est envoyée à Agnès AI (et à aucun autre fournisseur).',e))return;
-      $c('#caricStatus').innerHTML='<div class="spin"></div> Agnès crée ta caricature… (jusqu\'à 2 minutes, ne relance pas)';
-      const url=await genImage(prompt,fr[2],[photoData],{size:'1K'}); // une seule tentative, jamais relancée automatiquement
-      const it=await save('image',url,'Caricature IA : '+s.name,{title:'Caricature '+s.name,caric:'ai',style:s.id,info:'Caricature IA · Agnès Image'});
-      result={blob:it.blob||null,url:it.blob?null:url,kind:'ai',style:s,title:'Caricature '+s.name,it};
-      showResult();toast('Caricature prête, gardée dans tes créations.');
+    // 1. Préparation sur l'appareil (gratuite)
+    let base=cropTo(photo,fr[3],1280);
+    if(e.id==='local'||exagOn(s,e)||e.lora){
+      status('Exagération de tes traits sur ton appareil…');await new Promise(r=>setTimeout(r,30));
+      try{base=await exaggerate(base,level)}catch(x){toast('Traits non exagérés ('+(navigator.onLine?x.message:'module de détection pas encore téléchargé sur cet appareil')+') : la création continue sans cette étape.',1)}
     }
-  }catch(err){toast((mode==='fotor'?'La caricature Fotor n\'a pas pu être créée : ':mode==='ai'?'La caricature IA n\'a pas pu être créée : ':'Le portrait n\'a pas pu être créé : ')+(err&&err.message||err),1);if(typeof log==='function')log('Caricature',err&&err.message)}
-  finally{busy=false;btn.disabled=false;$c('#caricStatus').innerHTML='';renderInfo()}
+    if(e.id==='local'){
+      status('Filtre artistique…');await new Promise(r=>setTimeout(r,30));
+      const cv=document.createElement('canvas');applyLocal(s.local,base,cv,{legere:45,prononcee:65,extreme:85}[level],false);
+      const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+      const title=s.name+' (sur l\'appareil, '+lvName+')';
+      const it=await save('image',blob,'Caricature sur l\'appareil : '+s.name,{title,caric:'local',style:s.id,info:'Traits exagérés + filtre artistique, sur l\'appareil, sans IA'});
+      result={blob,kind:'local',style:s,title,it,eng:e};showResult();toast('Caricature prête, gardée dans tes créations.');return;
+    }
+    // 2. Coût et confirmation AVANT tout envoi
+    const imgs=[jpegURL(base,1024,.88)].concat(s.multi?morePhotos.map(c=>jpegURL(c,1024,.85)):[]);
+    const cost=engCost(e,imgs.length),stt=engState(e);
+    if(routeCfg().mode==='free'&&stt==='paid'){toast('Mode « Gratuit uniquement » : '+e.name+' est payant. Change de mode dans '+(easy?'Mes réglages':'Mes fournisseurs IA')+' (ou choisis « Sans IA, sur l\'appareil »).',1);return}
+    if(cost&&typeof budgetGate==='function'&&!await budgetGate(cost,'Cette caricature'))return;
+    const pname=e.pid==='agnes'?'Agnès AI':PROV[e.pid].name;
+    const ok=await confirmBox('Créer la caricature ?',`<p><b>${esc(s.name)}</b> · exagération <b>${esc(lvName)}</b> · ${esc(fr[1].toLowerCase())}</p>
+      <p>${esc(e.name)} <small class="hint">(${esc(e.model)}${e.lora?' + LoRA '+esc(LORA[s.lora].name):''})</small></p>
+      <div class="costbar${stt==='paid'?'':' free'}"><span>💰 Coût estimé : <b>${esc(money(cost))}</b>${cost?' pour 1 image':''}</span></div>
+      <p class="hint">${stt==='paid'?`Facturé par ${esc(pname)} sur <b>ton</b> compte, au tarif public constaté le ${PRICES_DATE} (il peut changer). `:''}${imgs.length>1?imgs.length+' photos sont envoyées':'Ta photo est envoyée'} à ${esc(pname)} uniquement${e.pid==='replicate'?' (via ta passerelle personnelle)':''}. <b>Une seule demande</b>, jamais relancée automatiquement.</p>`,{yes:'Créer'});
+    if(!ok)return;
+    // 3. Envoi unique
+    const P=prompt(s,level,e,imgs.length),ratio=fr[2],L=lvOf(level)[3];
+    let blob=null,url=null;status('Envoi à '+pname+'…');
+    if(e.pid==='replicate'){
+      let input;
+      if(e.id==='rep-nano')input={prompt:P,image_input:imgs,aspect_ratio:ratio,output_format:'jpg'};
+      else if(e.id==='rep-kontext')input={prompt:P,input_image:imgs[0],aspect_ratio:ratio,output_format:'jpg',safety_tolerance:2};
+      else input={prompt:P,image:imgs[0],prompt_strength:L.ps,lora_weights:LORA[s.lora].url,lora_scale:L.ls,num_outputs:1,num_inference_steps:28,guidance:3.5,output_format:'jpg',output_quality:95,megapixels:'1'};
+      url=await replicateRun(e.model,input);status('Téléchargement de la caricature…');blob=await fetchResult(url);
+    }else if(e.pid==='gemini'){blob=await geminiRun(P,imgs,ratio)}
+    else if(e.pid==='fal'){
+      const d=await falRun(e.model,{prompt:P,image_urls:imgs,num_images:1,output_format:'jpeg',aspect_ratio:ratio},{onStatus:(x,q)=>status('fal.ai dessine ta caricature… '+(q?'(file d\'attente : '+q+') ':'')+'ne relance pas')});
+      url=d.images&&d.images[0]&&d.images[0].url;if(!url)throw new ApiError('fal.ai n\'a pas renvoyé d\'image.',0);blob=await fetchResult(url);
+    }else if(e.pid==='agnes'){status('Agnès crée ta caricature… (jusqu\'à 2 minutes, ne relance pas)');url=await genImage(P,ratio,imgs,{size:'1K'})}
+    track(e.pid,e.model,{usd:cost||0,kind:'image'});if(typeof genLog==='function')genLog({kind:'image',prov:e.pid,model:e.model,usd:cost||0,status:'ok'});
+    const title='Caricature '+s.name+' ('+lvName+')';
+    const it=await save('image',blob||url,'Caricature IA : '+s.name,{title,caric:e.id,style:s.id,info:'Caricature IA · '+e.name+(e.lora?' + LoRA '+LORA[s.lora].name:'')});
+    if(blob)saveThumb(s.id,blob);
+    result={blob:it.blob||blob||null,url:(it.blob||blob)?null:url,kind:'ai',style:s,title,it,eng:e};
+    showResult();toast('Caricature prête, gardée dans tes créations.');
+  }catch(err){
+    if(e.pid)track(e.pid,e.model,{ok:false,err:err&&err.message,kind:'image'});
+    toast('La caricature n\'a pas pu être créée : '+(err&&err.message||err),1);if(typeof log==='function')log('Caricature',err&&err.message);
+  }finally{busy=false;btn.disabled=false;status('');renderInfo();renderResume()}
 };
-async function fotorGo(fr){
-  if(!fotorReady()){toast('Ajoute d\'abord ta clé API Fotor.',1);return}
-  if(typeof Vault!=='undefined'&&Vault.locked()){toast('Déverrouille tes clés d\'abord',1);return unlockFlow()}
-  const st=fStyleOf(fStyle),q=fQOf(fQ),ratio=fr[2],[w,h]=q.sizes[ratio]||q.sizes['3:4'];
-  const imgs=[cropTo(photo,fr[3],1280).toDataURL('image/jpeg',.9)].concat(st.multi?morePhotos:[]);
-  $c('#caricStatus').innerHTML='<div class="spin"></div> Lecture de ton solde Fotor (gratuit)…';
-  let bal=null;try{bal=await fotorCredits()}catch(e){toast(e.message,1);return}
-  if(bal.remaining<q.tokens){toast(`Il te reste ${bal.remaining} tokens Fotor : il en faut ${q.tokens}. Recharge ton compte Fotor ou choisis « Essai rapide ». Rien n'a été envoyé.`,1);return}
-  $c('#caricStatus').innerHTML='';
-  const lvName=(FOTOR_LEVELS.find(l=>l[0]===fLevel)||FOTOR_LEVELS[1])[1];
-  const ok=await confirmBox('Créer la caricature avec Fotor ?',`<p><b>${esc(st.name)}</b> · exagération <b>${esc(lvName)}</b> · ${esc(q.name)} (${w} × ${h} px).</p>
-    <p>Coût : <b>${q.tokens} tokens Fotor</b>. Il t'en reste <b>${bal.remaining}</b> (il t'en restera ${bal.remaining-q.tokens}).</p>
-    <p class="hint">Les tokens offerts à l'inscription sont gratuits ; au-delà, les recharges Fotor sont payantes (prix sur fotor.com). Un échec n'est pas facturé selon Fotor. ${imgs.length>1?imgs.length+' photos sont envoyées':'Ta photo est envoyée'} à Fotor uniquement. Une seule demande, jamais relancée automatiquement.</p>`,{yes:'Créer ('+q.tokens+' tokens)',no:'Annuler'});
-  if(!ok)return;
-  const prompt=fotorPrompt(st,fLevel,imgs.length);
-  const content=[{type:'text',text:prompt}].concat(imgs.map(u=>({type:'image_url',url:u})));
-  const status=t=>$c('#caricStatus').innerHTML='<div class="spin"></div> '+t;
-  status('Envoi à Fotor…');
-  const taskId=(await fotorFetch('/v1/aiart/imagegeneration/'+encodeURIComponent(q.model),{method:'POST',body:{width:w,height:h,content,quality:'medium'},ms:60000})||{}).taskId;
-  if(!taskId)throw new Error('Fotor n\'a pas renvoyé de numéro de tâche.');
-  store.set('fotorLastTask',{id:taskId,t:Date.now(),style:st.id});
-  const t0=Date.now();let fails=0,res=null;
-  while(Date.now()-t0<15*60*1000){ // suivi seulement (gratuit) : la création n'est jamais renvoyée
-    await new Promise(r=>setTimeout(r,3000));
-    status(`Fotor dessine ta caricature… ${Math.round((Date.now()-t0)/1000)} s (souvent 20 à 90 s, ne relance pas)`);
-    let d;try{d=await fotorFetch('/v1/aiart/tasks/'+encodeURIComponent(taskId),{ms:20000});fails=0}catch(e){if(++fails>=10)throw new Error('Suivi impossible ('+e.message+'). La caricature apparaîtra peut-être dans ton compte Fotor.');continue}
-    if(d.status===1&&d.resultUrl){res=d;break}
-    if(d.status===2)throw new Error(d.hasHsfw?'Fotor a refusé l\'image (contenu jugé sensible).':'Fotor n\'a pas pu créer l\'image'+(d.msg?' : '+d.msg:'')+'. Selon Fotor, un échec n\'est pas facturé.');
-  }
-  if(!res)throw new Error('Pas de résultat après 15 minutes. Rien n\'a été relancé.');
-  store.del('fotorLastTask');
-  status('Téléchargement de la caricature…');
-  let blob=null;try{const r=await fetchT(res.resultUrl,{},120000);if(r.ok)blob=await r.blob()}catch(e){}
-  const title='Caricature '+st.name+' ('+lvName+')';
-  const it=await save('image',blob||res.resultUrl,'Caricature Fotor : '+st.name,{title,caric:'fotor',style:st.id,info:'Caricature artiste · Fotor · '+q.model+' · '+q.tokens+' tokens'});
-  if(blob)saveThumb(st.id,blob);
-  fotorBal=bal.remaining-q.tokens>=0?{remaining:bal.remaining-q.tokens,total:bal.total,t:Date.now()}:null;
-  result={blob:it.blob||blob||null,url:(it.blob||blob)?null:res.resultUrl,srcUrl:res.resultUrl,kind:'fotor',style:{id:st.id,name:st.name},title,it};
-  showResult();toast('Caricature prête, gardée dans tes créations.');
+
+/* Récupérer la dernière création Replicate restée en cours (suivi gratuit, aucune nouvelle création) */
+function renderResume(){
+  const j=st('caricLastJob',null),box=$c('#caricResume');if(!box)return;
+  const fresh=j&&j.id&&Date.now()-j.t<24*3600e3&&hasCreds('replicate')&&reachable('replicate');
+  box.innerHTML=fresh?`<p class="hint">${ic('info')} Une caricature Replicate n'a pas été récupérée. <button class="mini" type="button" id="caricResumeBtn">${ic('download')} Récupérer ma dernière caricature (gratuit)</button> <button class="mini" type="button" id="caricResumeX">Oublier</button></p>`:'';
+  if(!fresh)return;
+  $c('#caricResumeX').onclick=()=>{sv('caricLastJob',null);renderResume()};
+  $c('#caricResumeBtn').onclick=async()=>{if(busy)return;busy=true;try{status('Lecture de la tâche chez Replicate…');const d=await repCall('/v1/predictions/'+encodeURIComponent(j.id),{ms:30000});
+    const url=await replicateWait(d);const blob=await fetchResult(url);const s=styleOf(j.style);const title='Caricature '+s.name;
+    const it=await save('image',blob||url,'Caricature IA : '+s.name,{title,caric:'replicate',style:s.id,info:'Caricature IA · Replicate · '+j.model});
+    result={blob:it.blob||blob||null,url:(it.blob||blob)?null:url,kind:'ai',style:s,title,it,eng:ENGINES[0]};if(!photo)photo=null;showResult();toast('Caricature récupérée.')}
+    catch(e){toast(e.message,1)}finally{busy=false;status('');renderResume()}};
 }
+
 function resultSrc(){if(result.blob){const u=URL.createObjectURL(result.blob);liveURLs.add(u);return u}return result.url}
 function showResult(){
   const box=$c('#caricOut');box.hidden=false;
-  const fr=FORMATS.find(f=>f[0]===fmt)||FORMATS[0];const before=cropTo(photo,fr[3],1000);
   const after=resultSrc();
-  $c('#caricKind').innerHTML=result.kind==='fotor'?`<span class="tag f-paid">${ic('sparkles')} Caricature artiste · Fotor</span> <span class="hint" id="caricRes"></span>`:result.kind==='ai'?`<span class="tag f-trial">${ic('sparkles')} Caricature IA · Agnès</span>`:`<span class="tag f-local">${ic('palette')} Filtre artistique local (pas une caricature IA)</span>`;
-  const cmp=$c('#caricCmp');cmp.style.aspectRatio=before.width+'/'+before.height;
+  $c('#caricKind').innerHTML=result.kind==='ai'?`<span class="tag f-paid">${ic('sparkles')} Caricature IA · ${esc(result.eng?result.eng.name:'')}</span> <span class="hint" id="caricRes"></span>`:`<span class="tag f-local">${ic('palette')} Sur l'appareil, sans IA</span> <span class="hint" id="caricRes"></span>`;
+  const cmp=$c('#caricCmp');
+  if(!photo){cmp.innerHTML=`<img class="ca" src="${safeUrl(after)}" alt="${esc(result.title)}">`;return}
+  const before=cropTo(photo,ratioOf()[3],1000);cmp.style.aspectRatio=before.width+'/'+before.height;
   cmp.innerHTML=`<img class="ca" src="${safeUrl(after)}" alt="Après : ${esc(result.title)}"><div class="cb" style="width:50%"><img alt="Avant : photo d'origine"></div><input type="range" min="0" max="100" value="50" aria-label="Comparer avant et après" class="cr"><span class="cl l">Avant</span><span class="cl r">Après</span>`;
   cmp.querySelector('.cb img').src=before.toDataURL('image/jpeg',.85);
-  const bw=cmp.querySelector('.cb');cmp.querySelector('.cr').oninput=e=>bw.style.width=e.target.value+'%';
+  const bw=cmp.querySelector('.cb');cmp.querySelector('.cr').oninput=ev=>bw.style.width=ev.target.value+'%';
   const ai=cmp.querySelector('.ca');ai.onload=()=>{cmp.style.aspectRatio=ai.naturalWidth+'/'+ai.naturalHeight;const r=$c('#caricRes');if(r)r.textContent=printInfo(ai.naturalWidth,ai.naturalHeight)};
   box.scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -451,15 +415,18 @@ async function exportAs(type){
     const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0);
     return await new Promise(r=>cv.toBlob(r,type,.92))}finally{URL.revokeObjectURL(u)}
 }
-const fname=ext=>'ORIA-'+(result.style.id)+'-'+new Date().toISOString().slice(0,10)+ext;
-$c('#caricOut').onclick=async e=>{const b=e.target.closest('[data-ca]');if(!b||!result)return;const a=b.dataset.ca;
+const fname=ext=>'ORIA-caricature-'+(result.style.id)+'-'+new Date().toISOString().slice(0,10)+ext;
+$c('#caricOut').onclick=async ev=>{const b=ev.target.closest('[data-ca]');if(!b||!result)return;const a=b.dataset.ca;
   if(a==='jpg'||a==='png'){const bl=await exportAs(a==='jpg'?'image/jpeg':'image/png');if(bl)downloadAny(bl,fname('.'+a))}
   if(a==='share'){const bl=await exportAs('image/jpeg');if(!bl)return;const f=new File([bl],fname('.jpg'),{type:'image/jpeg'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:BRAND})}catch(x){}}else{downloadAny(bl,fname('.jpg'));toast('Partage non disponible ici : l\'image a été téléchargée.')}}
   if(a==='again'){result=null;$c('#caricOut').hidden=true;window.scrollTo({top:0,behavior:'smooth'})}
-  if(a==='new'){result=null;photo=null;photoData='';$c('#caricOut').hidden=true;showOrig();renderStyles();window.scrollTo({top:0,behavior:'smooth'})}
+  if(a==='new'){result=null;photo=null;morePhotos=[];showMore();$c('#caricOut').hidden=true;showOrig();window.scrollTo({top:0,behavior:'smooth'})}
 };
+// Les clés peuvent changer ailleurs (Mes fournisseurs IA) : on rafraîchit l'état en revenant sur la vue
+new MutationObserver(()=>{if($c('#v-caric').classList.contains('on')){renderAll();renderResume()}}).observe($c('#v-caric'),{attributes:true,attributeFilter:['class']});
 
-renderAll();showOrig();
-window.FOTOR_STYLES=FOTOR_STYLES;window.fotorPrompt=fotorPrompt;window.caricApplyLocal=applyLocal;window.caricCropTo=cropTo;window.CARIC_STYLES=CARIC_STYLES; // utilisés par les tests
+renderAll();showOrig();showMore();renderResume();
+// Utilisés par les tests (aucune clé exposée)
+window.CARIC={STYLES,ENGINES,LEVELS,prompt,engCost,styleOk,applyLocal,cropTo};window.caricApplyLocal=applyLocal;window.caricCropTo=cropTo;
 })();

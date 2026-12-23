@@ -2,7 +2,7 @@
   "id": "./",
   "name": "ORIA EASY",
   "short_name": "ORIA EASY",
-  "description": "ORIA EASY 4.1 : Portrait Studio hors connexion (retouche, lumières, effets, photo d'identité) et, si tu le souhaites, l'IA en ligne pour poser une question, créer une image, une vidéo ou une caricature",
+  "description": "ORIA EASY 4.2 : Portrait Studio hors connexion (retouche, lumières, effets, photo d’identité), ORIA FUN STUDIO (filtres fun gratuits et caricatures IA) et, si tu le souhaites, l'IA en ligne pour poser une question, créer une image, une vidéo ou une caricature",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

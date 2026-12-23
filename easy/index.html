@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#140a2e">
 <meta name="color-scheme" content="dark light">
@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ORIA EASY">
-<meta name="description" content="ORIA EASY 4.1 : Portrait Studio hors connexion et IA facile en option. Retoucher un portrait, poser une question, créer une image, une vidéo ou une caricature.">
+<meta name="description" content="ORIA EASY 4.2 : Portrait Studio hors connexion, ORIA FUN STUDIO (filtres fun et caricatures IA) et IA facile en option.">
 <title>ORIA EASY</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -22,7 +22,7 @@
 </head>
 <body>
 <header>
-  <button class="brand" type="button" data-go="home" aria-label="ORIA EASY, accueil"><img src="logo-160.webp" alt="" width="52" height="52"><span class="bname"><b>ORIA</b> <span class="ed">EASY 4.1</span></span></button>
+  <button class="brand" type="button" data-go="home" aria-label="ORIA EASY, accueil"><img src="logo-160.webp" alt="" width="52" height="52"><span class="bname"><b>ORIA</b> <span class="ed">EASY 4.2</span></span></button>
   <h1 class="sr">ORIA EASY</h1>
   <span class="offline" id="offBadge" hidden>Hors ligne</span>
   <button class="keydot" id="keydot" type="button" style="background:none;border:0;font:inherit;cursor:pointer;min-height:40px" aria-label="Mes fournisseurs IA"><i></i><span>Fournisseurs</span></button>
@@ -37,13 +37,14 @@
     <p class="sub">Que veux-tu faire ?</p>
     <div class="status" id="homeStatus"></div>
   </div>
+  <button type="button" class="estudio efun" data-emod="fun"><span class="ei"><i data-ic="smile"></i></span><span><b>ORIA FUN STUDIO</b><small>Filtres rigolos en direct ou sur une photo : gros yeux, oreilles, Noël, cartoon… Plusieurs visages à la fois.</small></span><em class="etag ok">Gratuit · hors connexion</em></button>
   <a class="estudio" href="studio/"><span class="ei"><i data-ic="camera"></i></span><span><b>Portrait Studio</b><small>Retouche, lumières, effets, photo d'identité. Fonctionne sans Internet, tes photos restent sur l'appareil.</small></span><em class="etag ok">Hors connexion</em></a>
   <div class="hsec"><b>Avec l'IA en ligne</b> <small class="hint">(facultatif, nécessite Internet et un service activé)</small></div>
   <div class="ebig">
     <button type="button" class="eb c-chat" data-emod="chat"><span class="ei"><i data-ic="question"></i></span><b>Poser une question</b><small>Écris ou parle, l'IA répond</small></button>
     <button type="button" class="eb c-image" data-emod="image"><span class="ei"><i data-ic="image"></i></span><b>Créer une image</b><small>Décris, l'IA dessine</small></button>
     <button type="button" class="eb c-video" data-emod="video"><span class="ei"><i data-ic="video"></i></span><b>Créer une vidéo</b><small>Une scène ou une photo animée</small></button>
-    <button type="button" class="eb c-caric" data-emod="caric"><span class="ei"><i data-ic="palette"></i></span><b>Caricature et portrait</b><small>Transforme une photo</small></button>
+    <button type="button" class="eb c-caric" data-emod="caric"><span class="ei"><i data-ic="palette"></i></span><b>Caricature IA</b><small>Une vraie caricature dessinée</small></button>
     <button type="button" class="eb c-gallery wide" data-emod="gallery"><span class="ei"><i data-ic="gallery"></i></span><b>Mes créations</b><small>Tout ce que tu as créé</small></button>
   </div>
   <div class="hsec"><b>Autres outils</b></div>
@@ -179,10 +180,14 @@
   <div id="vidJobs" class="mt"></div>
 </section>
 
-<!-- ================= CARICATURE & PORTRAIT (3.1) ================= -->
+<!-- ================= ORIA FUN STUDIO : filtres fun locaux (fun.js) ================= -->
+<section class="view" id="v-fun"></section>
+
+<!-- ================= ORIA FUN STUDIO : caricatures artistiques IA (caricature.js) ================= -->
 <section class="view" id="v-caric">
-  <h2><i data-ic="palette"></i>Caricature et portrait</h2>
-  <p class="sub">Transforme une photo en portrait artistique ou en caricature.</p>
+  <div class="funtabs" role="tablist" aria-label="ORIA FUN STUDIO"><button type="button" role="tab" aria-selected="false" data-go="fun"><i data-ic="smile"></i> Filtres fun</button><button type="button" role="tab" aria-selected="true" class="on"><i data-ic="palette"></i> Caricatures IA</button></div>
+  <h2><i data-ic="palette"></i>Caricatures artistiques IA</h2>
+  <p class="sub">Une vraie caricature dessinée ou peinte à partir de ta photo, avec le moteur de ton choix et ta propre clé. Coût affiché avant chaque création.</p>
   <div class="card">
     <label class="l">1. Ta photo</label>
     <div class="row" style="gap:8px;flex-wrap:wrap">
@@ -193,21 +198,25 @@
     <input type="file" id="caricCam" accept="image/*" capture="user" class="sr">
     <input type="file" id="caricMore" accept="image/*" multiple class="sr">
     <div id="caricOrig" class="corigbox mt"></div>
+    <div id="caricMoreBox" class="mt" hidden>
+      <label class="mini cpick" for="caricMore"><i data-ic="plus"></i> Ajouter des photos (couple, famille)</label>
+      <button class="mini" type="button" id="caricMoreClr" hidden>Retirer</button>
+      <p class="hint" id="caricMoreTxt"></p>
+    </div>
     <label class="l mt">Format</label>
     <div class="seg" id="caricFmt"></div>
   </div>
   <div class="card">
-    <label class="l">2. Comment ?</label>
-    <div class="seg" id="caricMode"></div>
-    <p class="hint mt" id="caricInfo" aria-live="polite"></p>
-    <div id="caricFotor"></div>
-    <p class="hint" id="caricLocalOnly" hidden>Sans clé, choisis « Sur mon appareil » : gratuit, privé et hors connexion.</p>
-  </div>
-  <div class="card">
-    <label class="l">3. Style</label>
+    <label class="l">2. Style</label>
     <div class="cstyles" id="caricStyles"></div>
     <div id="caricInt" class="mt"></div>
   </div>
+  <div class="card">
+    <label class="l">3. Moteur</label>
+    <div class="cengs" id="caricEngines"></div>
+    <div id="caricEngInfo" class="mt" aria-live="polite"></div>
+  </div>
+  <div id="caricResume"></div>
   <button class="btn" id="caricGo" type="button">Créer ma caricature</button>
   <div id="caricStatus" class="cstat" aria-live="polite"></div>
   <div id="caricOut" class="card mt" hidden>
@@ -218,7 +227,7 @@
       <button class="mini" data-ca="jpg" type="button"><i data-ic="download"></i> JPG</button>
       <button class="mini" data-ca="png" type="button"><i data-ic="download"></i> PNG</button>
       <button class="mini" data-ca="share" type="button"><i data-ic="share"></i> Partager</button>
-      <button class="mini" data-ca="again" type="button"><i data-ic="refresh"></i> Recommencer</button>
+      <button class="mini" data-ca="again" type="button"><i data-ic="refresh"></i> Autre style</button>
       <button class="mini" data-ca="new" type="button"><i data-ic="camera"></i> Autre photo</button>
     </div>
     <p class="hint">Déjà enregistrée dans ta galerie.</p>
@@ -374,6 +383,7 @@
   <button data-v="chat" type="button"><span><i data-ic="question"></i></span><em>Question</em></button>
   <button data-v="image" type="button"><span><i data-ic="image"></i></span><em>Image</em></button>
   <button data-v="video" type="button"><span><i data-ic="video"></i></span><em>Vidéo</em></button>
+  <button data-v="fun" type="button"><span><i data-ic="smile"></i></span><em>Fun</em></button>
   <button data-v="caric" type="button"><span><i data-ic="palette"></i></span><em>Caricature</em></button>
   <button data-v="gallery" type="button"><span><i data-ic="gallery"></i></span><em>Créations</em></button>
 </nav>
@@ -402,7 +412,12 @@
 <script src="../app.js"></script>
 <script src="../ui3.js"></script>
 <script src="../docs.js"></script>
+<script src="../caric-canon.js"></script>
+<script src="../caric-warp.js"></script>
 <script src="../caricature.js"></script>
+<script src="../fun-mesh.js"></script>
+<script src="../fun-assets.js"></script>
+<script src="../fun.js"></script>
 <script src="../easy.js"></script>
 </body>
 </html>

@@ -2,3 +2,5 @@ tests/.v1/
 tests/.v2/
 livraison/
 .wrangler/
+tests/fun-img/*.jpg
+tests/fun-img/mf.html

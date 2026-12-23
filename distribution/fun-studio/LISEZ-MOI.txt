@@ -1,0 +1,40 @@
+ORIA FUN STUDIO - ORIA PRO 3.3 + ORIA EASY 4.2 (pack unique)
+============================================================
+Rien n'est publié tant que tu ne lances pas toi-même les étapes 2 ou 3.
+Les applications officielles (oria-pro.pages.dev et oria-easy.pages.dev) restent en PRO 3.1 / EASY 4.0 jusque-là.
+
+ÉTAPE 1 - ESSAYER SUR CET ORDINATEUR (Windows, rien à installer)
+  Double-clic sur « 1 - ESSAYER SUR CET ORDINATEUR.cmd ».
+  Le navigateur s'ouvre sur http://localhost:8643/easy/ (ORIA EASY 4.2) ; ORIA PRO 3.3 est sur http://localhost:8643/
+  Autorise la webcam quand le navigateur le demande. Laisse la fenêtre noire ouverte pendant l'essai.
+  Rien n'est envoyé sur Internet par les filtres fun. Tes clés d'essai restent séparées des applications officielles.
+
+ÉTAPE 2 - ESSAYER SUR LES TÉLÉPHONES ET TABLETTES (facultatif)
+  La caméra d'un téléphone exige une adresse sécurisée (https) : double-clic sur
+  « 2 - ESSAYER SUR LES TÉLÉPHONES (aperçu).cmd ». Il publie une adresse d'APERÇU, hors production :
+     https://essai-fun.oria-pro.pages.dev/easy/   (EASY 4.2)      https://essai-fun.oria-pro.pages.dev/   (PRO 3.3)
+  Gratuit, séparée des adresses officielles, supprimable dans Cloudflare (oria-pro > Deployments).
+  Node.js requis pour cette étape (https://nodejs.org, version LTS). Connexion Cloudflare dans le navigateur.
+
+ÉTAPE 3 - PUBLIER POUR DE VRAI (seulement après ta validation)
+  « 3 - PUBLIER EN PRODUCTION (après validation).cmd » : vérifie tout, puis demande de taper OUI.
+  En cas de souci : « 4 - RETOUR À LA VERSION ACTUELLE.cmd » republie PRO 3.1 + EASY 4.0 (sauvegarde incluse).
+  Les clés, conversations et créations des utilisateurs restent dans leurs appareils : rien n'est effacé.
+
+CARICATURES IA (module 2) - avec TA clé, coût affiché avant chaque création
+  Sans clé : choisis le moteur « Sans IA, sur l'appareil » (gratuit, hors connexion).
+  Replicate (le plus complet, utilisé par FunnyFy) : jeton sur replicate.com > Account > API tokens, paiement à l'usage.
+    Replicate exige ta passerelle personnelle : mets à jour son code avec « 03 - Passerelle personnelle »
+    (le guide explique tout en 3 minutes ; tes jetons existants restent valables).
+  Google Gemini, fal.ai, Agnès : utilisent les clés déjà configurées dans ORIA.
+  Par défaut ORIA est en mode « Gratuit uniquement » : les moteurs payants y sont bloqués tant que tu ne changes pas ce mode.
+  Ne colle jamais une clé dans une conversation ou un message.
+
+CONTENU
+  00 - Essai/site : version d'essai (PRO à la racine, EASY dans easy/)
+  01 - ORIA PRO 3.3/site, 02 - ORIA EASY 4.2/site : sites prêts à publier
+  03 - Passerelle personnelle (Replicate) : code mis à jour + guide
+  04 - Guides et rapport : guide d'utilisation, rapport technique (testé / à valider), licences
+  08 - Sources et sauvegardes : sauvegarde PRO 3.1 + EASY 4.0, sources
+  outils : scripts PowerShell appelés par les fichiers .cmd ; SHA256SUMS.txt : contrôle d'intégrité
+  Application web installable (PWA) : ni APK, ni .exe, ni App Store.

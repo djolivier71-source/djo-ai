@@ -49,6 +49,23 @@ ok('Limitation de débit par utilisateur → 429 + Retry-After', last.status ===
 r = await worker.fetch(new Request('https://gw/nvidia/v1/models', { method: 'GET', headers: { Origin: ORIGIN, 'X-Oria-Gateway': TOK, Authorization: KEY } }), { ...env, DISABLED: '1' }); ok('Interrupteur d\'urgence → 503', r.status === 503);
 r = await worker.fetch(new Request('https://gw/nvidia/v1/models', { method: 'GET', headers: { Origin: ORIGIN, 'X-Oria-Gateway': TOK, Authorization: KEY } }), { USER_TOKENS: env.USER_TOKENS }); ok('ALLOWED_ORIGINS absent → refus (pas d\'ouverture par défaut)', r.status === 500);
 let limited = false; r = await worker.fetch(new Request('https://gw/nvidia/v1/models', { method: 'GET', headers: { Origin: ORIGIN, 'X-Oria-Gateway': TOK2, Authorization: KEY } }), { ...env, RATE_PER_MIN: '100', RATE_LIMITER: { limit: async () => { limited = true; return { success: false }; } } }); ok('Liaison Rate Limiting Cloudflare respectée si présente', limited && r.status === 429);
+// ORIA FUN STUDIO : Replicate
+globalThis.fetch = async (url, init) => { calls.push({ url, init }); return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } }); };
+const RK = 'Bearer r8_' + 'z'.repeat(37), PID = 'q7x2m9k4hdrgc0cqz8vbw1f3ta';
+r = await req('/replicate/v1/models/google/nano-banana/predictions', { auth: RK, body: '{"input":{"prompt":"x"}}' }); ok('Replicate : création de prédiction autorisée', r.status === 200 && calls.at(-1).url === 'https://api.replicate.com/v1/models/google/nano-banana/predictions');
+r = await req('/replicate/v1/models/black-forest-labs/flux-dev-lora/predictions', { auth: RK, body: '{"input":{"prompt":"x"}}' }); ok('Replicate : FLUX + LoRA autorisé', r.status === 200);
+r = await req('/replicate/v1/predictions/' + PID, { method: 'GET', auth: RK }); ok('Replicate : suivi GET autorisé', r.status === 200 && calls.at(-1).url.endsWith('/v1/predictions/' + PID));
+r = await req('/replicate/v1/account', { method: 'GET', auth: RK }); ok('Replicate : test de clé (compte) autorisé', r.status === 200);
+const n1 = calls.length;
+for (const p of ['/replicate/v1/models/evil-owner/model/predictions', '/replicate/v1/predictions', '/replicate/v1/trainings', '/replicate/v1/deployments/a/b/predictions', '/replicate/v1/files'])
+  { r = await req(p, { auth: RK, body: '{"input":{}}' }); if (r.status !== 404) ok('Replicate refusé : ' + p, false, String(r.status)); }
+ok('Replicate : propriétaires, entraînements, déploiements et fichiers hors liste refusés sans appel sortant', calls.length === n1);
+r = await req('/replicate-files/xezq/AbCdEfGh12345678/out-0.jpg', { method: 'GET', auth: null }); ok('Fichier résultat Replicate : GET sans clé autorisé', r.status === 200 && calls.at(-1).url === 'https://replicate.delivery/xezq/AbCdEfGh12345678/out-0.jpg');
+ok('Fichier résultat : aucune clé transmise à replicate.delivery', !calls.at(-1).init.headers.has('authorization'));
+r = await req('/replicate-files/xezq/AbCdEfGh12345678/out-0.jpg', { method: 'GET', auth: RK }); ok('Fichier résultat : clé fournie quand même → non transmise', !calls.at(-1).init.headers.has('authorization'));
+r = await req('/replicate-files/xezq/AbCdEfGh12345678/out-0.jpg', { auth: null, body: '{}' }); ok('Fichier résultat : POST refusé (405)', r.status === 405);
+r = await req('/replicate-files/xezq/AbCdEfGh12345678/page.html', { method: 'GET', auth: null }); ok('Fichier résultat : extension non image refusée (404)', r.status === 404);
+r = await req('/replicate-files/xezq/AbCdEfGh12345678/out-0.jpg', { method: 'GET', auth: null, tok: null }); ok('Fichier résultat : jeton de passerelle toujours exigé', r.status === 401);
 const src = (await import('node:fs')).readFileSync(new URL('./worker.js', import.meta.url), 'utf8');
 ok('Aucun console.log ni secret dans le code de la passerelle', !/console\.(log|info|warn|error)/.test(src) && !/oria_gw_[A-Za-z0-9_-]{20,}/.test(src));
 console.log(`\n${pass}/${pass + fail} tests de passerelle réussis`); process.exit(fail ? 1 : 0);

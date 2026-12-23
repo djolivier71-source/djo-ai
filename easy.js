@@ -1,4 +1,4 @@
-/* ORIA EASY 4.1 — couche « débutant » posée sur le moteur commun ORIA.
+/* ORIA EASY 4.2 — couche « débutant » posée sur le moteur commun ORIA.
    Chargé seulement par easy/index.html. Ne modifie aucune donnée d'ORIA PRO :
    EASY a son propre espace (préfixe oe_, base oria-easy, coffre oria-keystore-easy). */
 'use strict';
@@ -27,7 +27,7 @@ function easyAutoVideo(){
   const el=$('#vidEasyInfo');if(el)el.innerHTML=ok.length?`${ic('sparkles')} Choisi pour toi : <b>${esc(m.name)}</b> — ${st==='trial'?'essai gratuit (limité)':st==='paid'?'payant, le prix est affiché avant l\'envoi':'tarif inconnu : bloqué en mode gratuit'}.`:`${ic('info')} Pour créer des vidéos, active d'abord un service vidéo (Mes réglages → Ajouter un service).`;
 }
 function openEasy(id){
-  if(id==='chat'||id==='image'||id==='video'||id==='caric'||id==='gallery'||id==='voice'||id==='docs'){openModule(id);if(id==='video')easyAutoVideo();return}
+  if(id==='chat'||id==='image'||id==='video'||id==='caric'||id==='fun'||id==='gallery'||id==='voice'||id==='docs'){openModule(id);if(id==='video')easyAutoVideo();return}
   if(id==='retouch'){openModule('retouch');return}
   if(id==='animate'){openModule('video');easyAutoVideo();setTimeout(()=>{const d=$('#vidImgCard');if(d)d.scrollIntoView({behavior:'smooth',block:'center'})},120);toast('Ajoute ta photo, décris le mouvement, puis « Créer la vidéo ».');return}
 }
@@ -144,15 +144,17 @@ function easyFeatures(){
   if(vids.some(id=>priceState(VIDEO_MODELS[id])==='trial'))on.push('Créer une vidéo courte (essai gratuit limité)');else off.push(['Créer une vidéo','active Agnès AI (essai gratuit limité) ; les autres services vidéo sont payants']);
   on.push('Portrait Studio : retouche, lumières, effets et photo d\'identité (sans clé, hors connexion)');
   on.push('Portraits artistiques sur ton appareil (sans clé, hors connexion)');
-  if(hasCreds('fotor'))on.push('Caricature artiste à partir d\'une photo (Fotor, avec tes tokens Fotor)');else off.push(['Caricature artiste (Fotor)','ajoute ta clé Fotor dans le module Caricature (50 tokens offerts à l\'inscription)']);
-  if(KEYS.length)on.push('Caricature IA à partir d\'une photo (Agnès, gratuit temporairement)');else off.push(['Caricature IA','active Agnès AI (gratuit temporairement)']);
+  on.push('ORIA FUN STUDIO : plus de 40 filtres fun en direct ou sur photo (sans clé, hors connexion)');
+  if(KEYS.length)on.push('Caricature IA à partir d\'une photo (Agnès, gratuit temporairement)');
+  const cpay=['replicate','gemini','fal'].filter(id=>PROV[id]&&hasCreds(id)&&reachable(id)).map(id=>PROV[id].name);
+  if(cpay.length)on.push('Caricature artistique IA avec '+cpay.join(', ')+' (payant, coût affiché avant)');else if(!KEYS.length)off.push(['Caricature artistique IA','ajoute une clé Replicate, Gemini, fal.ai ou Agnès (ou crée-la sans IA sur ton appareil)']);
   if('speechSynthesis' in window)on.push('Lire un texte à voix haute (voix de ton appareil)');
   return {on,off};
 }
 
 /* ---------- Démarrage EASY ---------- */
 window.editionBoot=async function(){
-  const av=$('#appVer');if(av)av.textContent='ORIA EASY 4.1 (moteur '+APP_VERSION+')';
+  const av=$('#appVer');if(av)av.textContent='ORIA EASY 4.2 (moteur '+APP_VERSION+')';
   $('#wizardBtn').onclick=()=>easyWizard(false);
   $('#wizardBtn').textContent='Relancer l\'assistant de démarrage';
   renderEasyServices();easyAutoVideo();

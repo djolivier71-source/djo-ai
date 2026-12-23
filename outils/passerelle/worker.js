@@ -7,7 +7,7 @@
   navigateur (CORS). La passerelle relaie la demande vers CE fournisseur uniquement, sans rien garder.
 
   Garanties de ce code (vérifiées par outils/passerelle/test-passerelle.mjs) :
-  - PAS de proxy ouvert : 4 destinations fixes, chemins validés par expressions strictes, méthodes,
+  - PAS de proxy ouvert : 6 destinations fixes (dont Replicate et ses fichiers résultats, ORIA FUN STUDIO), chemins validés par expressions strictes, méthodes,
     taille et type de contenu contrôlés, aucune redirection suivie, aucun paramètre d'URL accepté.
   - AUTHENTIFICATION PAR UTILISATEUR : chaque personne a son propre jeton. La passerelle ne stocke que
     l'empreinte SHA-256 des jetons (secret USER_TOKENS). Révoquer quelqu'un = retirer sa ligne.
@@ -40,7 +40,16 @@ const ROUTES = {
     { m: 'GET',  re: /^\/api\/(coding\/)?paas\/v4\/models$/ } ] },
   fal: { host: 'queue.fal.run', big: true, rules: [
     { m: 'POST', re: /^\/fal-ai\/[a-z0-9][a-z0-9._-]{0,60}(\/[a-z0-9][a-z0-9._-]{0,60}){0,4}$/ },
-    { m: 'GET',  re: /^\/fal-ai\/[a-z0-9][a-z0-9._-]{0,60}(\/[a-z0-9][a-z0-9._-]{0,60}){0,3}\/requests\/[a-f0-9-]{8,64}(\/status)?$/ } ] }
+    { m: 'GET',  re: /^\/fal-ai\/[a-z0-9][a-z0-9._-]{0,60}(\/[a-z0-9][a-z0-9._-]{0,60}){0,3}\/requests\/[a-f0-9-]{8,64}(\/status)?$/ } ] },
+  // ORIA FUN STUDIO : caricatures IA via Replicate (création de prédiction, suivi, compte, annulation)
+  replicate: { host: 'api.replicate.com', big: true, rules: [
+    { m: 'POST', re: /^\/v1\/models\/(google|black-forest-labs|qwen|bytedance)\/[a-z0-9][a-z0-9._-]{0,60}\/predictions$/ },
+    { m: 'GET',  re: /^\/v1\/predictions\/[a-z0-9]{10,40}$/ },
+    { m: 'POST', re: /^\/v1\/predictions\/[a-z0-9]{10,40}\/cancel$/ },
+    { m: 'GET',  re: /^\/v1\/account$/ } ] },
+  // Téléchargement des images produites par Replicate (GET seulement, AUCUNE clé transmise)
+  'replicate-files': { host: 'replicate.delivery', noAuth: true, rules: [
+    { m: 'GET',  re: /^\/[a-z0-9]{2,12}\/[A-Za-z0-9_-]{8,80}(\/[A-Za-z0-9_-]{8,80})?\/[A-Za-z0-9._-]{1,80}\.(png|jpe?g|webp)$/ } ] }
 };
 const MAX_BODY = 2 * 1024 * 1024, MAX_BODY_BIG = 12 * 1024 * 1024;
 const RESP_HEADERS = ['content-type', 'cache-control', 'retry-after', 'x-ratelimit-remaining-requests', 'x-ratelimit-limit-requests', 'x-ratelimit-reset-requests'];
@@ -108,8 +117,8 @@ export default {
     if (!route.rules.some(r => r.re.test(path))) return deny(404, 'path', 'Destination non autorisée.');
     if (!rule) return deny(405, 'method', 'Méthode non autorisée pour cette destination.');
 
-    const auth = request.headers.get('Authorization') || '';
-    if (!/^(Bearer|Key) [A-Za-z0-9._:\-]{16,400}$/.test(auth)) return deny(400, 'auth', 'Clé du fournisseur absente ou mal formée.');
+    const auth = route.noAuth ? '' : (request.headers.get('Authorization') || '');
+    if (!route.noAuth && !/^(Bearer|Key) [A-Za-z0-9._:\-]{16,400}$/.test(auth)) return deny(400, 'auth', 'Clé du fournisseur absente ou mal formée.');
     let body;
     if (request.method === 'POST') {
       if (!/^application\/json\b/i.test(request.headers.get('Content-Type') || '')) return deny(415, 'type', 'Contenu JSON attendu.');
@@ -121,7 +130,8 @@ export default {
       try { const j = JSON.parse(new TextDecoder().decode(body)); if (!j || typeof j !== 'object' || Array.isArray(j)) throw 0; } catch (e) { return deny(400, 'json', 'JSON invalide.'); }
     }
 
-    const headers = new Headers({ Authorization: auth, Accept: request.headers.get('Accept') === 'text/event-stream' ? 'text/event-stream' : 'application/json' });
+    const headers = new Headers({ Accept: route.noAuth ? 'image/*' : request.headers.get('Accept') === 'text/event-stream' ? 'text/event-stream' : 'application/json' });
+    if (auth) headers.set('Authorization', auth);
     if (body) headers.set('Content-Type', 'application/json');
     let up;
     try { up = await fetch('https://' + route.host + path, { method: request.method, headers, body, redirect: 'manual' }); }

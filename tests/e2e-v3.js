@@ -336,7 +336,7 @@ async function confirmSheet(page, yes = true) {
   await c2.setOffline(true);
   await p3.reload(); await p3.waitForTimeout(800);
   ok('Ouverture hors connexion', /ORIA PRO/.test(await p3.textContent('h1')));
-  ok('Cache ORIA PRO : nom limité à sa portée et fichiers du moteur en cache', await p3.evaluate(async () => { const k = await caches.keys(); return k.some(x => x.startsWith('oria-pro-3.2.0@') && x.endsWith(location.origin + '/')) && !!(await caches.match('providers.js')) && !!(await caches.match('ui3.js')) && !!(await caches.match('docs.js')); }));
+  ok('Cache ORIA PRO : nom limité à sa portée et fichiers du moteur en cache', await p3.evaluate(async () => { const k = await caches.keys(); return k.some(x => x.startsWith('oria-pro-3.3.0@') && x.endsWith(location.origin + '/')) && !!(await caches.match('providers.js')) && !!(await caches.match('ui3.js')) && !!(await caches.match('docs.js')); }));
 
   await b2r.close().catch(() => {});
   await require('./e2e-v3-fournisseurs.js')({ chromium, BASE, ok, PNG, OUT });

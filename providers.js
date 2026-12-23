@@ -207,18 +207,19 @@ const PROVIDERS=[
   }
 },
 {
-  id:'fotor',name:'Fotor',short:'Ft',color:'#22c55e',
-  keyUrl:'https://developers.fotor.com/',docUrl:'https://docs.fotor.com/',
-  cors:'ok',base:'https://api-b.fotor.com',
-  fields:[{k:'key',label:'Clé API Fotor',ph:'Clé du Fotor Developer Platform',secret:true}],
+  id:'replicate',name:'Replicate',short:'Rp',color:'#f43f5e',
+  keyUrl:'https://replicate.com/account/api-tokens',docUrl:'https://replicate.com/docs/reference/http',
+  cors:'gateway',base:'https://api.replicate.com',
+  fields:[{k:'key',label:'Jeton API Replicate',ph:'r8_…',secret:true}],
   caps:['caric'],
-  help:'Caricatures artistiques à partir d\'une photo (module Caricature). Crée un compte développeur sur developers.fotor.com, puis Settings → API Key Management. 50 tokens offerts à l\'inscription.',
-  limits:'Pas de limite de débit annoncée : chaque création consomme des tokens Fotor. Le solde est lu (gratuitement) avant chaque création.',
-  pricing:'Facturé en tokens Fotor : Gemini 2.5 Flash Image 5 tokens/image ; Gemini 3 Pro Image 15 tokens (1K ou 2K), 30 tokens (4K) ; agrandissement 1 token. 50 tokens offerts à l\'inscription ; au-delà, prix des recharges affiché sur fotor.com (non lu par ORIA : considéré payant).',
-  test:{path:'/v1/credits'},
+  help:'Caricatures artistiques IA (module Caricatures IA d\'ORIA FUN STUDIO) : Nano Banana, FLUX Kontext, FLUX + LoRA caricature. Crée ton jeton sur replicate.com → Account → API tokens. Replicate refuse les appels directs depuis une application web : renseigne aussi ta passerelle personnelle ci-dessous.',
+  limits:'Limite de création de prédictions annoncée par Replicate : 600 par minute. Paiement à l\'usage sur TON compte Replicate (moyen de paiement requis).',
+  pricing:'Payant à l\'usage (tarifs publics constatés le 22/12/2026) : google/nano-banana ≈ 0,039 $/image ; black-forest-labs/flux-kontext-pro ≈ 0,04 $/image ; black-forest-labs/flux-dev-lora ≈ 0,032 $/image. Selon Replicate, une prédiction échouée n\'est pas facturée pour ces modèles officiels.',
+  test:{path:'/v1/account'},
   models:{caric:[
-    {id:'gemini-2.5-flash-image',label:'Gemini 2.5 Flash Image (via Fotor) · 5 tokens',free:'paid'},
-    {id:'gemini-3-pro-image-preview',label:'Gemini 3 Pro Image (via Fotor) · 15 à 30 tokens',free:'paid'}
+    {id:'google/nano-banana',label:'Nano Banana (Gemini 2.5 Flash Image) · ≈ 0,039 $',free:'paid'},
+    {id:'black-forest-labs/flux-kontext-pro',label:'FLUX Kontext Pro · ≈ 0,04 $',free:'paid'},
+    {id:'black-forest-labs/flux-dev-lora',label:'FLUX dev + LoRA caricature · ≈ 0,032 $',free:'paid'}
   ]}
 }
 ];
@@ -442,8 +443,6 @@ async function testProvider(pid){
     else if(p.test.path==='/key'){const d=await provJSON(p,p.base+'/key',{method:'GET',key:c.key,ms:20000});const k=d.data||{};res={ok:true,msg:'Clé valide',quota:{label:'Usage réel (OpenRouter)',usageDaily:k.usage_daily,limitRemaining:k.limit_remaining,isFreeTier:k.is_free_tier}};
       try{const m=await fetchT('https://openrouter.ai/api/v1/models',{},20000).then(r=>r.json());res.models=(m.data||[]).filter(x=>/:free$/.test(x.id)&&x.pricing&&Number(x.pricing.prompt)===0&&Number(x.pricing.completion)===0).map(x=>x.id)}catch(e){}}
     else{
-      if(pid==='fotor'){const d=await provJSON(p,p.base+'/v1/credits',{method:'GET',key:c.key,ms:20000});if(d.code&&d.code!=='000')throw new ApiError(provErr(p,401,d.msg||d.code),401,d.msg||'');const k=d.data||{};res={ok:true,msg:'Clé valide · '+(k.remaining??'?')+' tokens restants sur '+(k.total??'?'),quota:null};
-        const st=store.get('provTest',{});st[pid]={ok:true,msg:res.msg,t:Date.now(),models:null,quota:null};store.set('provTest',st);return Object.assign(res,{t:Date.now(),ms:Date.now()-t0})}
       let url=p.base+p.test.path;if(pid==='minimax')url=p.base+'/v1/models';if(pid==='zai'&&c.keytype==='coding')url='https://api.z.ai/api/coding/paas/v4/models';
       const d=await provJSON(p,url,{method:'GET',key:c.key,ms:20000,direct:!!p.test.direct});
       res={ok:true,msg:pid==='cloudflare'?'Jeton valide':'Connexion OK'};

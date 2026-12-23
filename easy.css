@@ -41,3 +41,4 @@ html[data-edition="easy"] #chatList,html[data-edition="easy"] #chatCopyAll,html[
 .estudio b{display:block;font-size:19px}.estudio small{display:block;color:var(--mut);margin-top:2px;line-height:1.35}
 .estudio .etag{margin-left:auto;flex:none}
 @media(max-width:420px){.estudio .etag{display:none}}
+.estudio{font:inherit;width:100%;text-align:left;cursor:pointer}.estudio.efun{background:linear-gradient(135deg,rgba(6,182,212,.22),rgba(250,204,21,.16),rgba(236,72,153,.2))}.estudio.efun .ei{background:linear-gradient(135deg,#06b6d4,#facc15,#ec4899)}

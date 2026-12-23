@@ -3,7 +3,7 @@
    Sources des modèles : documentation officielle wiki.agnes-ai.com (llms-full.txt, vérifiée le 21/12/2026) :
    Agnes 3.0 Flash, Agnes Image 2.5 Flash, Agnes Video 2.5 / 2.5 Flash / 3.0 Preview, page Tarifs. */
 "use strict";
-const APP_VERSION='3.2.0';
+const APP_VERSION='3.3.0';
 
 /* ================= CONFIG ================= */
 const API='https://apihub.agnes-ai.com/v1';
@@ -945,3 +945,4 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(p=>log('Stockage persistant',p?'oui':'non'))}catch(e){}
 
 /* ================= DÉMARRAGE : voir ui3.js (bootV3) ================= */
+{let gsT=0;const gs=document.getElementById('galSearch');if(gs)gs.addEventListener('input',()=>{clearTimeout(gsT);gsT=setTimeout(renderGallery,150)})} // recherche dans la galerie

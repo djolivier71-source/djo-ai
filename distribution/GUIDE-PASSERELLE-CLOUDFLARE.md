@@ -1,5 +1,20 @@
 # Passerelle personnelle ORIA sur Cloudflare Workers — guide de déploiement
 
+> **Mise à jour ORIA FUN STUDIO (PRO 3.3 / EASY 4.2, 23/12/2026)** : la passerelle relaie aussi **Replicate**
+> (caricatures IA : Nano Banana, FLUX Kontext, FLUX + LoRA caricature), parce que l'API Replicate refuse les appels
+> directs depuis une page web. Deux routes ajoutées, testées en local (37/37 essais simulés) :
+> - `replicate` → `api.replicate.com` : création de prédiction **seulement** pour les modèles officiels `google/…`,
+>   `black-forest-labs/…`, `qwen/…`, `bytedance/…` ; suivi `GET /v1/predictions/{id}` ; annulation ; test de clé `GET /v1/account`.
+>   Entraînements, déploiements, fichiers et autres propriétaires de modèles : refusés.
+> - `replicate-files` → `replicate.delivery` : **téléchargement** des images produites (GET d'images seulement), **sans
+>   transmettre aucune clé**. Utilisée seulement si le navigateur ne peut pas lire l'image directement.
+>
+> Si ta passerelle est déjà déployée : remplace son code par le nouveau `worker.js` (méthode A : « Edit code », coller,
+> « Deploy » ; méthode B : `npx wrangler deploy`). Tes jetons (`USER_TOKENS`) et réglages ne changent pas.
+> Pour l'essai sur téléphone, ajoute aussi l'adresse d'aperçu à `ALLOWED_ORIGINS` :
+> `https://oria-pro.pages.dev,https://oria-easy.pages.dev,https://essai-fun.oria-pro.pages.dev` (et `http://localhost:8643` pour l'essai sur l'ordinateur).
+> Dans ORIA : **Mes fournisseurs IA → Replicate** : ton jeton Replicate (`r8_…`), l'adresse de la passerelle et ton jeton de passerelle.
+
 **État au 22/12/2026 : NON déployée.** Le code est prêt et testé en local :
 - 26 essais simulés : `node outils/passerelle/test-passerelle.mjs` ;
 - un essai dans le **vrai moteur Cloudflare Workers (workerd, via `wrangler dev`, en local)**. Résultats : sans jeton → 401, mauvaise origine → 403, destination ou hôte arbitraire → 404, paramètres d'URL → 400, contenu non JSON → 415, dépassement de débit → 429, et relais réel réussi vers la liste publique des modèles NVIDIA.
@@ -16,7 +31,7 @@ Ces trois fournisseurs refusent les appels faits directement depuis une page web
 |---|---|
 | Authentification par utilisateur | Chaque personne a **son propre jeton**. La passerelle ne stocke que son empreinte SHA-256 (secret `USER_TOKENS`). Pour révoquer quelqu'un, retire sa ligne. |
 | Aucun secret dans l'application | ORIA ne contient ni jeton ni clé. Chaque utilisateur colle son jeton et **sa propre clé** fournisseur. |
-| Pas de proxy ouvert | 4 destinations fixes. Chemins validés par expressions strictes (ex. `/v1/chat/completions`). Méthodes contrôlées. Paramètres d'URL refusés. `..` et encodages suspects refusés. Redirections refusées. |
+| Pas de proxy ouvert | 6 destinations fixes (dont Replicate et ses images résultats). Chemins validés par expressions strictes (ex. `/v1/chat/completions`). Méthodes contrôlées. Paramètres d'URL refusés. `..` et encodages suspects refusés. Redirections refusées. |
 | Validation des requêtes | JSON obligatoire, 2 Mo maximum (12 Mo pour fal.ai). En-tête `Authorization` bien formé. Seuls 3 en-têtes sont transmis. |
 | Limitation de débit | 30 requêtes par minute et par utilisateur (réglable), plus la liaison « Rate Limiting » de Cloudflare si tu l'actives. |
 | Interrupteur d'urgence | Variable `DISABLED = 1` : tout est refusé (503). |

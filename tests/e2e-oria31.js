@@ -39,7 +39,7 @@ async function newCtx(browser, opts = {}, sw = false) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::/.test(m.text())) errors.push(m.text()); });
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|net::|TensorFlow Lite XNNPACK/.test(m.text())) errors.push(m.text()); });
   return { context, page, S, errors };
 }
 async function closeSheets(p) { for (let i = 0; i < 4; i++) { const n = await p.$('#sheet.on #sNo'); if (!n) break; await n.click(); await p.waitForTimeout(250); } }
@@ -63,7 +63,7 @@ async function answer(p, yes) { await p.waitForSelector('#sheet.on', { timeout: 
     ok('Manifeste ' + f + ' : plus de raccourci Musique, icônes présentes', !JSON.stringify(m).includes('music') && m.icons.every(i => fs.existsSync(path.join(REPO, path.dirname(f), i.src))) && m.id === './' && m.scope === './');
   }
   const sw = fs.readFileSync(path.join(REPO, 'sw.js'), 'utf8'), esw = fs.readFileSync(path.join(REPO, 'easy/sw.js'), 'utf8');
-  ok('Service workers : PRO 3.2.0, EASY 4.1.0, caricature.js mis en cache (hors connexion)', /BUILD='3\.2\.0'/.test(sw) && /BUILD='4\.1\.0'/.test(esw) && sw.includes("'caricature.js'") && esw.includes("'../caricature.js'"));
+  ok('Service workers : PRO 3.3.0, EASY 4.2.0, caricature.js mis en cache (hors connexion)', /BUILD='3\.3\.0'/.test(sw) && /BUILD='4\.2\.0'/.test(esw) && sw.includes("'caricature.js'") && esw.includes("'../caricature.js'"));
 
   // ===== 2. Détection d'intention (fonction réelle extraite d'app.js) =====
   const a = app.indexOf('const IMG_NOUN='), b = app.indexOf('const IMG_INTENT={');
@@ -111,24 +111,26 @@ async function answer(p, yes) { await p.waitForSelector('#sheet.on', { timeout: 
     if (ed === 'EASY') ok('EASY : grand bouton « Caricature et portrait » à l\'accueil', await page.isVisible('.eb[data-emod=caric]'));
     else ok('PRO : tuile Caricature à l\'accueil (favoris par défaut)', await page.isVisible('#homeFav [data-mod=caric], #homeAll [data-mod=caric]'));
     await page.click(ed === 'EASY' ? '.eb[data-emod=caric]' : 'nav [data-v=caric]'); await page.waitForTimeout(300);
-    ok(`${ed} : 3.2 — « Caricature artiste » (Fotor) proposé par défaut, sans clé : bouton désactivé`, (await page.textContent('#caricMode button.on')).includes('Caricature artiste') && await page.$eval('#caricGo', b => b.disabled));
-    await page.click('#caricMode [data-k=local]'); await page.waitForTimeout(200);
-    ok(`${ed} : 9 styles prédéfinis, 7 locaux, Caricature 3D et Montmartre marqués « nécessite le mode IA »`,
-      (await page.$$('#caricStyles .cst')).length === 9 && JSON.stringify(await page.$$eval('#caricStyles .cst.off', x => x.map(e => e.dataset.st))) === '["3d","montmartre"]');
-    ok(`${ed} : intensité ${ed === 'EASY' ? 'en 3 niveaux (léger, moyen, prononcé)' : 'au curseur précis'}`, ed === 'EASY' ? (await page.$$eval('#caricLv button', x => x.map(e => e.textContent).join())) === 'Léger,Moyen,Prononcé' : !!(await page.$('#caricRange')));
+    // ORIA FUN STUDIO (3.3 / 4.2) : 10 styles, choix du moteur, Fotor retiré
+    ok(`${ed} : 3.3 — Caricatures IA : 10 styles, moteur Replicate proposé par défaut, sans clé : bouton désactivé`,
+      (await page.$$('#caricStyles .cst')).length === 10 && (await page.getAttribute('[data-eng="rep-nano"]', 'aria-pressed')) === 'true' && await page.$eval('#caricGo', b => b.disabled));
+    await page.click('[data-eng=local]'); await page.waitForTimeout(200);
+    ok(`${ed} : moteur « Sans IA, sur l'appareil » : 8 styles, Caricature 3D et Couple/famille marqués « nécessite l'IA »`,
+      JSON.stringify(await page.$$eval('#caricStyles .cst.off', x => x.map(e => e.dataset.st))) === '["3d","famille"]' && !(await page.$eval('#caricGo', b => b.disabled)));
+    ok(`${ed} : exagération en 3 niveaux (Légère, Prononcée, Extrême)`, (await page.$$eval('#caricLv button', x => x.map(e => e.textContent).join())) === 'Légère,Prononcée,Extrême');
     ok(`${ed} : import et prise de photo (caméra) proposés`, !!(await page.$('#caricFile[accept="image/*"]')) && !!(await page.$('#caricCam[capture]')));
     await page.setInputFiles('#caricFile', PHOTO); await page.waitForTimeout(1500);
-    ok(`${ed} : aperçu de la photo d'origine et vignettes des styles`, !!(await page.$('#caricOrig canvas')) && (await page.$$('#caricStyles .cth canvas')).length === 7);
+    ok(`${ed} : aperçu de la photo d'origine et aperçus visuels des 10 styles`, !!(await page.$('#caricOrig canvas')) && (await page.$$('#caricStyles .cth svg, #caricStyles .cth img')).length === 10);
     await page.click('[data-st="3d"]', { force: true }); await page.waitForTimeout(200);
-    ok(`${ed} : style IA refusé en mode local (pas de faux résultat)`, (await page.getAttribute('[data-st="3d"]', 'aria-pressed')) === 'false');
+    ok(`${ed} : style IA refusé sans IA (pas de faux résultat)`, (await page.getAttribute('[data-st="3d"]', 'aria-pressed')) === 'false');
     const made = [];
-    for (const st of ['graphite', 'aquarelle', 'huile', 'couleur', 'encre', 'popart', 'fusain']) {
+    for (const st of ['graphite', 'aquarelle', 'huile', 'crayons', 'presse', 'humour', 'montmartre']) {
       await page.click(`[data-st="${st}"]`); await page.click('#caricGo');
-      await page.waitForSelector('#caricOut:not([hidden])', { timeout: 15000 }); await page.waitForFunction(() => !document.querySelector('#caricGo').disabled);
+      await page.waitForSelector('#caricOut:not([hidden])', { timeout: 90000 }); await page.waitForFunction(() => !document.querySelector('#caricGo').disabled, null, { timeout: 90000 });
       made.push(st);
     }
-    ok(`${ed} : les 7 filtres locaux produisent une image, sans aucune requête réseau`, made.length === 7 && S.img.length === 0 && !S.external.length);
-    ok(`${ed} : résultat local étiqueté « filtre artistique local (pas une caricature IA) »`, /pas une caricature IA/.test(await page.textContent('#caricKind')));
+    ok(`${ed} : 7 styles sans IA produisent une image (traits exagérés + filtre), sans aucune requête réseau`, made.length === 7 && S.img.length === 0 && !S.external.length);
+    ok(`${ed} : résultat local étiqueté « Sur l'appareil, sans IA »`, /Sur l'appareil, sans IA/.test(await page.textContent('#caricKind')));
     ok(`${ed} : comparaison avant/après avec curseur`, !!(await page.$('#caricCmp .ca')) && !!(await page.$('#caricCmp .cb img')) && !!(await page.$('#caricCmp .cr')));
     const [d1] = await Promise.all([page.waitForEvent('download'), page.click('[data-ca=jpg]')]);
     const [d2] = await Promise.all([page.waitForEvent('download'), page.click('[data-ca=png]')]);
@@ -136,22 +138,22 @@ async function answer(p, yes) { await p.waitForSelector('#sheet.on', { timeout: 
     ok(`${ed} : export JPG et PNG (vrais formats)`, h1 === 'ffd8ff' && h2 === '89504e47' && /\.jpg$/.test(d1.suggestedFilename()) && /\.png$/.test(d2.suggestedFilename()), h1 + ' ' + h2);
     const gal = await page.evaluate(async () => (await dbAll()).filter(i => i.caric === 'local').length);
     ok(`${ed} : enregistrement dans la galerie`, gal === 7, 'n=' + gal);
-    await page.click('[data-ca=again]'); ok(`${ed} : bouton Recommencer`, await page.isHidden('#caricOut'));
-    // Mode IA sans clé : bloqué proprement
-    await page.click('#caricMode [data-k=ai]'); await page.waitForTimeout(200);
-    ok(`${ed} : Caricature IA sans clé Agnès → indisponible, aucun envoi`, (await page.isDisabled('#caricGo')) && /indisponible/.test(await page.textContent('#caricInfo')));
-    // Mode IA avec clé (simulée)
-    await addAgnes(page); await page.click('#caricMode [data-k=local]'); await page.click('#caricMode [data-k=ai]'); await page.waitForTimeout(200);
-    ok(`${ed} : statut tarifaire affiché avant génération (Agnès, gratuit temporairement)`, /Gratuit temporairement/.test(await page.textContent('#caricInfo')));
+    await page.click('[data-ca=again]'); ok(`${ed} : bouton « Autre style »`, await page.isHidden('#caricOut'));
+    // Agnès sans clé : bloqué proprement
+    await page.click('[data-eng=agnes]'); await page.waitForTimeout(200);
+    ok(`${ed} : Caricature IA Agnès sans clé → indisponible, aucun envoi`, (await page.isDisabled('#caricGo')) && /clé Agnès/.test(await page.textContent('[data-eng=agnes]')));
+    // Agnès avec clé (simulée)
+    await addAgnes(page); await page.click('[data-eng=local]'); await page.click('[data-eng=agnes]'); await page.waitForTimeout(200);
+    ok(`${ed} : statut tarifaire affiché avant génération (Agnès, gratuit temporairement)`, /gratuit temporairement/.test(await page.textContent('[data-eng=agnes]')));
     await page.click('[data-st="montmartre"]'); await page.click('#caricGo');
     const t1 = await answer(page, false);
-    ok(`${ed} : confirmation obligatoire (photo envoyée à Agnès seulement) ; annuler = aucun envoi`, /Agnès/.test(t1) && /aucun autre fournisseur/.test(t1) && S.img.length === 0, t1.slice(0, 200));
+    ok(`${ed} : confirmation obligatoire (photo envoyée à Agnès seulement) ; annuler = aucun envoi`, /Agnès/.test(t1) && /uniquement/.test(t1) && S.img.length === 0, t1.slice(0, 200));
     await page.click('#caricGo'); await answer(page, true);
-    await page.waitForSelector('#caricOut:not([hidden])', { timeout: 15000 });
+    await page.waitForSelector('#caricOut:not([hidden])', { timeout: 60000 });
     const body = S.img[0] || {};
     ok(`${ed} : caricature IA simulée — UNE requête, photo en data URI dans extra_body.image, prompt intégré au style`,
-      S.img.length === 1 && Array.isArray(body.extra_body && body.extra_body.image) && /^data:image\/jpeg;base64,/.test(body.extra_body.image[0]) && /Montmartre/.test(body.prompt) && /likeness/.test(body.prompt) && body.ratio === '3:4', JSON.stringify({ n: S.img.length, ratio: body.ratio }));
-    ok(`${ed} : résultat IA étiqueté « Caricature IA · Agnès » et gardé dans la galerie`, /Caricature IA/.test(await page.textContent('#caricKind')) && (await page.evaluate(async () => (await dbAll()).filter(i => i.caric === 'ai').length)) === 1);
+      S.img.length === 1 && Array.isArray(body.extra_body && body.extra_body.image) && /^data:image\/jpeg;base64,/.test(body.extra_body.image[0]) && /Montmartre/.test(body.prompt) && /recognizable/.test(body.prompt) && body.ratio === '3:4', JSON.stringify({ n: S.img.length, ratio: body.ratio }));
+    ok(`${ed} : résultat IA étiqueté « Caricature IA · Agnès » et gardé dans la galerie`, /Caricature IA/.test(await page.textContent('#caricKind')) && (await page.evaluate(async () => (await dbAll()).filter(i => i.caric === 'agnes').length)) === 1);
     await page.click('#caricGo'); await page.click('#caricGo').catch(() => {}); await answer(page, false); await page.waitForTimeout(300);
     ok(`${ed} : double clic ou annulation → aucune requête en double`, S.img.length === 1);
     ok(`${ed} : aucune erreur JavaScript, aucune requête hors simulation`, !errors.length && !S.external.length, errors.concat(S.external).join(' | '));
@@ -192,7 +194,7 @@ async function answer(p, yes) { await p.waitForSelector('#sheet.on', { timeout: 
     await context.setOffline(true);
     await page.reload(); await page.waitForTimeout(1000); await closeSheets(page);
     await page.evaluate(() => openModule('caric')); await page.setInputFiles('#caricFile', PHOTO); await page.waitForTimeout(1200);
-    await page.click('#caricMode [data-k=local]'); await page.click('[data-st="encre"]'); await page.click('#caricGo');
+    await page.click('[data-eng=local]'); await page.click('[data-st="presse"]'); await page.click('#caricGo');
     const done = await page.waitForSelector('#caricOut:not([hidden])', { timeout: 15000 }).then(() => true).catch(() => false);
     ok(`${ed} hors connexion : application rechargée depuis le cache et filtre local appliqué`, done);
     await page.goto(url + '?v=caric').catch(() => {}); await page.waitForTimeout(900);

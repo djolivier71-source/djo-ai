@@ -1,0 +1,7 @@
+MediaPipe Tasks Vision 1.5.0 (npm @mediapipe/tasks-vision, Google, licence Apache 2.0 : LICENSE, NOTICE)
+  vision_bundle.mjs, vision_wasm_internal.js, vision_wasm_internal.wasm
+Modèle Face Landmarker float16 (Google, Apache 2.0, carte du modèle « MediaPipe Face Mesh V2 ») :
+  https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task
+Maillage canonique (triangles + coordonnées UV) extrait de mediapipe/modules/face_geometry/data/canonical_face_model.obj
+  (dépôt google-ai-edge/mediapipe, Apache 2.0) -> fun-mesh.js
+Copie locale pour un fonctionnement hors connexion. Aucune modification.
