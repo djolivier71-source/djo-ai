@@ -556,7 +556,8 @@ def principal():
     m = moteurs(inv)
 
     # Klein "base" seul : chercher aussi la version distillee, plus rapide et plus fidele dans nos essais.
-    base_seule = "klein" in m and "base" in m["klein"]["unet"][1].lower()
+    nom_klein = m["klein"]["unet"][1].lower() if "klein" in m else ""
+    base_seule = "base" in nom_klein or "4b" in nom_klein
     if len(m) < 2 or base_seule:
         dire("== 4. Recherche des modeles manquants sur le disque")
         utiles = []
@@ -586,6 +587,12 @@ def principal():
         else:
             besoin = {"klein": ("klein-9b", "enc-klein-9b", "vae-klein"), "qwen": ("qwen-edit", "enc-qwen-edit", "vae-qwen-edit")}[k]
             dire(f"  NON {k} : il manque", ", ".join(b for b in besoin if b not in inv))
+    if inv.get("klein-9b") and not inv.get("enc-klein-9b"):
+        dire("  >>> Klein 9B est la, mais il lui manque son encodeur de texte (celui du 4B ne convient pas) :")
+        dire("      fichier : qwen_3_8b_fp8mixed.safetensors (8,7 Go)")
+        dire("      page    : https://huggingface.co/Comfy-Org/Flux-2-Klein-9B/tree/main/split_files/text_encoders")
+        dire("      dossier :", " ou ".join(dossiers.get("text_encoders", [])[:2]))
+        dire("      Relance LANCER ensuite : en attendant, le workflow Klein garde l'ancien modele.")
     if a.diagnostic or not m:
         return
     if not all(x in oi for x in ("Flux2Scheduler", "TextEncodeQwenImageEditPlus", "ReferenceLatent")):
