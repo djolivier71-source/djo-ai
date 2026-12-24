@@ -283,7 +283,7 @@ def relier(fichiers, dossiers):
 # ----------------------------------------------------------------- Workflows
 # Un graphe est decrit une seule fois au format API ; la version affichable en
 # est deduite avec le vrai object_info, donc adaptee a la version installee.
-def graphe(m, photo, style="2 - Caricature humoristique", intensite="Forte", personnes="Automatique",
+def graphe(m, photo, style="2 - Caricature humoristique", intensite="Prononcée", personnes="Automatique",
            graine=1, mpx=1.0, moteurs_=("klein",), suffixe=False):
     g = {
         "1": ("LoadImage", {"image": photo}),
@@ -433,7 +433,7 @@ def essayer(c, oi, m, k, photo, style, personnes, graine):
     for unet, mpx in plans:
         essai = {k: {**m[k], "unet": unet}}
         try:
-            g = en_api(graphe(essai, photo, style, "Forte", personnes, graine, mpx, (k,)), oi)
+            g = en_api(graphe(essai, photo, style, "Prononcée", personnes, graine, mpx, (k,)), oi)
             images, s = c.generer(g)
             if not images:
                 raise RuntimeError("aucune image produite")

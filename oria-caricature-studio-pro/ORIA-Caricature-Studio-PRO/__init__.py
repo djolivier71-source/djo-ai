@@ -13,19 +13,29 @@ STYLES = {
     ),
     "2 - Caricature humoristique": (
         "humoristique",
-        "Redraw this photo as a professional humorous caricature illustration: bold black ink outlines, glossy "
-        "digital painting, saturated colors, big head on a smaller body, comically exaggerated facial features, "
-        "a mischievous playful expression, voluminous lively hair drawn strand by strand in its original color, rosy cheeks, "
-        "softly blurred version of the original background.",
+        "Redraw this photo as a hand-made caricature by a master caricature artist, the kind sold as a commissioned "
+        "portrait: confident ink contours of varying thickness, rich digital paint with sculpted light and shadow on "
+        "the faces, saturated but natural colors, hair drawn strand by strand, softly painted version of the original "
+        "background. This is an observed portrait, not a generic cartoon character: stretch the real proportions of "
+        "each face asymmetrically, so that what is long becomes longer, what is wide becomes wider, what is small "
+        "becomes smaller, and keep the real outline of the face. Fresh, smooth, flattering skin; nobody looks older "
+        "than in the photo. Even natural skin color over the whole face, the nose having the same skin color as the "
+        "forehead. Each person keeps their own expression from the photo, only pushed further and made funnier: a "
+        "small closed smile becomes a bigger, crooked closed smile, a slightly raised eyebrow shoots up, a squint "
+        "becomes a sly squint.",
     ),
     "3 - Folie totale": (
         "folie",
-        "Redraw this photo as a completely crazy, hilarious cartoon caricature: gigantic heads on tiny bodies, "
-        "wacky faces with one eye wide open and the other winking, tongue sticking out, goofy grin, wild bouncing "
-        "hair, bold black ink outlines, explosive neon colors, comic doodles such as hearts, stars and action lines "
-        "bursting around, dynamic tilted composition.",
+        "Redraw this photo as a wild, hilarious caricature by a master caricature artist at the height of madness: "
+        "rubbery elastic faces, one eye bulging wide open while the other one winks, tongue sticking out of a huge "
+        "lopsided grin, wildly flying hair, dynamic wide-angle selfie perspective, bold ink contours, explosive "
+        "saturated colors, hand-drawn hearts, stars and action lines bursting around. Still an observed portrait: "
+        "stretch the real proportions of each face, never replace a face by a generic cartoon face, and keep a round "
+        "face round and a thin face thin. Fresh, smooth skin with very few lines; nobody looks older than in the photo. "
+        "Even natural skin color, the nose having the same skin color as the forehead. Bare neck wherever the neck is "
+        "bare in the photo, same framing as the photo. Every person pulls a different crazy face.",
     ),
-    "4 - Bande dessinee semi-realiste": (
+    "4 - Bande dessinée semi-réaliste": (
         "bande-dessinee",
         "Redraw this photo as a semi-realistic European comic book panel: confident inked contour lines, "
         "hatching in the shadows, rich painted comic colors, near-natural proportions with a slightly enlarged head "
@@ -47,25 +57,36 @@ STYLES = {
 }
 
 INTENSITES = {
-    "Legere": "Keep the exaggeration subtle: features only slightly amplified.",
-    "Moyenne": "Use a clearly visible but balanced exaggeration of the head size and of the most distinctive features.",
-    "Forte": "Use strong exaggeration: a clearly oversized head, and each person's own distinctive nose, eyes, "
-             "smile, chin, cheeks and hair pushed far beyond reality.",
-    "Extreme": "Push the exaggeration to the extreme: an enormous head, and each person's own distinctive nose, eyes, "
-               "smile, chin, cheeks and hair hugely distorted for comic effect, yet recognizable at first glance.",
+    "Légère": (
+        "legere",
+        "Light exaggeration: the head is slightly larger than in reality, and only the one or two most distinctive "
+        "traits of each face are gently amplified.",
+    ),
+    "Prononcée": (
+        "prononcee",
+        "Pronounced exaggeration: change the proportions of the photo, with each head twice its natural size and wider "
+        "than the shoulders, on a clearly shrunken little body with short arms, and the two or three most distinctive traits of each face are strongly amplified.",
+    ),
+    "Extrême": (
+        "extreme",
+        "Extreme exaggeration: change the proportions of the photo completely, with each enormous head three times its "
+        "natural size, filling most of the picture, on a tiny doll-sized body with tiny shoulders and tiny arms, and the most distinctive traits of each face are stretched and inflated to an "
+        "absurd degree, while the person remains recognizable at first glance.",
+    ),
 }
 
 PERSONNES = ["Automatique"] + [str(n) for n in range(1, 13)]
 
 
 def construire_consigne(style, intensite, personnes, details=""):
-    morceaux = [STYLES[style][1], INTENSITES[intensite]]
+    morceaux = [STYLES[style][1], INTENSITES[intensite][1]]
     if personnes == "1":
         morceaux.append("There is exactly 1 person in the image; do not add anyone.")
     elif personnes != "Automatique":
         morceaux.append(
             f"There are exactly {personnes} people: draw all {personnes}, each one with their own distinct face, "
-            "in the same positions. Do not add, remove, merge or duplicate anyone."
+            f"in the same positions, and enlarge all {personnes} heads equally so that they fill the picture. "
+            "Do not add, remove, merge or duplicate anyone."
         )
     else:
         morceaux.append(
@@ -73,12 +94,14 @@ def construire_consigne(style, intensite, personnes, details=""):
             "distinct face. Do not add, remove, merge or duplicate anyone."
         )
     morceaux.append(
-        # Ne jamais citer ici un attribut que la personne n'a peut-etre pas (barbe, bijou, lunettes) :
-        # le modele l'ajoute. Constate en test avec Klein 9B.
+        # Ne jamais citer ici un attribut que la personne n'a peut-etre pas (barbe, bijou, lunettes,
+        # cheveux blancs) : le modele l'ajoute, meme a la forme negative. Constate en test avec Klein 9B.
+        # Ces precisions vont dans le champ details, photo par photo.
         "Each person must stay instantly recognizable: exaggerate only the features they really have. "
         "Copy from the photo, without changing them: the exact hair color, the curl pattern and volume of the hair, "
         "the eye color, the skin texture, the gender, the age, the body type, and every accessory with its original "
-        "color. Keep the same clothes with the same coverage. Add nothing to the face, neck or body that is not "
+        "color. "
+        "Keep the same clothes with the same coverage. Add nothing to the face, neck or body that is not "
         "visible in the photo. No text, no caption, no watermark."
     )
     details = (details or "").strip()
@@ -93,11 +116,11 @@ class OriaCaricatureStyle:
         return {
             "required": {
                 "style": (list(STYLES), {"default": "2 - Caricature humoristique"}),
-                "intensite": (list(INTENSITES), {"default": "Forte"}),
+                "intensite": (list(INTENSITES), {"default": "Prononcée"}),
                 "personnes": (PERSONNES, {"default": "Automatique",
                                           "tooltip": "Pour une photo de groupe, indique le nombre exact."}),
                 "details": ("STRING", {"default": "", "multiline": True,
-                                       "placeholder": "Facultatif. Ex. : lunettes rouges, barbe grise courte"}),
+                                       "placeholder": "Facultatif, pour cette photo seulement. Ex. : lunettes rouges, barbe grise courte"}),
             }
         }
 
@@ -107,7 +130,7 @@ class OriaCaricatureStyle:
     CATEGORY = "ORIA Caricature Studio PRO"
 
     def executer(self, style, intensite, personnes, details):
-        nom = f"ORIA Caricature Studio PRO/{STYLES[style][0]}-{intensite.lower()}"
+        nom = f"ORIA Caricature Studio PRO/{STYLES[style][0]}-{INTENSITES[intensite][0]}"
         return (construire_consigne(style, intensite, personnes, details), nom)
 
 
