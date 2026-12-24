@@ -284,10 +284,10 @@ def relier(fichiers, dossiers):
 # Un graphe est decrit une seule fois au format API ; la version affichable en
 # est deduite avec le vrai object_info, donc adaptee a la version installee.
 def graphe(m, photo, style="2 - Caricature humoristique", intensite="Prononcée", personnes="Automatique",
-           graine=1, mpx=1.0, moteurs_=("klein",), suffixe=False):
+           graine=1, mpx=1.0, moteurs_=("klein",), suffixe=False, folie=False):
     g = {
         "1": ("LoadImage", {"image": photo}),
-        "2": ("OriaCaricatureStyle", {"style": style, "intensite": intensite, "personnes": personnes, "details": ""}),
+        "2": ("OriaCaricatureStyle", {"style": style, "intensite": intensite, "folie": folie, "personnes": personnes, "details": ""}),
     }
     for k in moteurs_:
         c = m[k]
@@ -463,7 +463,7 @@ def tester(c, oi, m, photos, sortie):
         shutil.copyfile(photo, avant)
         cellules = [f'<figure><img src="{avant.name}"><figcaption>Photo d\'origine</figcaption></figure>']
         for k in m:
-            for style, (court, _) in mod.STYLES.items():
+            for style, (court, *_) in mod.STYLES.items():
                 dire(f"  {m[k]['titre']} | {style} ...")
                 r = essayer(c, oi, m, k, nom, style, personnes, 1000 + np)
                 if r["ok"]:

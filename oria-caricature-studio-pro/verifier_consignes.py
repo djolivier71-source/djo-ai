@@ -13,9 +13,9 @@ spec.loader.exec_module(n)
 INTERDITS = (r"beard|mustache|moustache|goatee|facial hair|shaven|bald|glasses|earring|necklace|jewel|tattoo|freckle|"
              r"(red|white|gr[ae]y|blond|brown|black|curly) hair|(blue|green|brown) eyes|\b(man|woman|boy|girl)\b")
 total = 0
-for s, i, p in itertools.product(n.STYLES, n.INTENSITES, n.PERSONNES):
-    t = n.construire_consigne(s, i, p)
+for s, i, p, f in itertools.product(n.STYLES, n.INTENSITES, n.PERSONNES, (False, True)):
+    t = n.construire_consigne(s, i, p, folie=f)
     trouve = re.search(INTERDITS, t, re.I)
-    assert not trouve, (s, i, p, trouve.group())
+    assert not trouve, (s, i, p, f, trouve.group())
     total += 1
 print(f"{total} consignes verifiees, aucun trait individuel.")

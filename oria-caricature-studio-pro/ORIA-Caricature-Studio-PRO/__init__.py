@@ -4,57 +4,68 @@ Aucune dependance, aucun modele : le node ne fabrique que du texte. L'image est
 entierement realisee par le modele d'edition (FLUX.2 Klein ou Qwen Image Edit).
 """
 
+# Chaque style : nom de fichier, consigne de rendu, expression.
+OBSERVE = (
+    "This is an observed portrait, not a generic cartoon character: stretch the real proportions of each face "
+    "asymmetrically, so that what is long becomes longer, what is wide becomes wider, what is small becomes smaller, "
+    "and keep the real outline of the face. Fresh, smooth, flattering skin; nobody looks older than in the photo. "
+    "Even natural skin color over the whole face, the nose having the same skin color as the forehead."
+)
+ARTISTE = (
+    "Redraw this photo as a hand-made caricature by a master caricature artist, the kind sold as a commissioned "
+    "portrait: confident ink contours of varying thickness, rich digital paint with sculpted light and shadow on the "
+    "faces, saturated but natural colors, hair drawn strand by strand, softly painted version of the original "
+    "background. " + OBSERVE
+)
+EXPRESSION_FIDELE = (
+    "Each person keeps their own expression from the photo, only pushed further and made funnier: a small closed "
+    "smile becomes a bigger, crooked closed smile, a slightly raised eyebrow shoots up, a squint becomes a sly squint."
+)
 STYLES = {
     "1 - Caricature douce": (
         "douce",
-        "Redraw this photo as a gentle, flattering hand-drawn caricature portrait: soft clean ink lines, "
-        "delicate watercolor and colored-pencil shading, warm light, tender friendly smile, slightly larger head "
-        "and eyes, simplified soft pastel background.",
+        "Redraw this photo as a gentle, flattering hand-drawn caricature portrait: soft clean ink lines, delicate "
+        "watercolor and colored-pencil shading, warm light, simplified soft pastel background. " + OBSERVE,
+        "Each person has a tender, friendly version of their own expression from the photo.",
     ),
-    "2 - Caricature humoristique": (
-        "humoristique",
-        "Redraw this photo as a hand-made caricature by a master caricature artist, the kind sold as a commissioned "
-        "portrait: confident ink contours of varying thickness, rich digital paint with sculpted light and shadow on "
-        "the faces, saturated but natural colors, hair drawn strand by strand, softly painted version of the original "
-        "background. This is an observed portrait, not a generic cartoon character: stretch the real proportions of "
-        "each face asymmetrically, so that what is long becomes longer, what is wide becomes wider, what is small "
-        "becomes smaller, and keep the real outline of the face. Fresh, smooth, flattering skin; nobody looks older "
-        "than in the photo. Even natural skin color over the whole face, the nose having the same skin color as the "
-        "forehead. Each person keeps their own expression from the photo, only pushed further and made funnier: a "
-        "small closed smile becomes a bigger, crooked closed smile, a slightly raised eyebrow shoots up, a squint "
-        "becomes a sly squint.",
-    ),
+    "2 - Caricature humoristique": ("humoristique", ARTISTE, EXPRESSION_FIDELE),
     "3 - Folie totale": (
         "folie",
         "Redraw this photo as a wild, hilarious caricature by a master caricature artist at the height of madness: "
-        "rubbery elastic faces, one eye bulging wide open while the other one winks, tongue sticking out of a huge "
-        "lopsided grin, wildly flying hair, dynamic wide-angle selfie perspective, bold ink contours, explosive "
-        "saturated colors, hand-drawn hearts, stars and action lines bursting around. Still an observed portrait: "
-        "stretch the real proportions of each face, never replace a face by a generic cartoon face, and keep a round "
-        "face round and a thin face thin. Fresh, smooth skin with very few lines; nobody looks older than in the photo. "
-        "Even natural skin color, the nose having the same skin color as the forehead. Bare neck wherever the neck is "
-        "bare in the photo, same framing as the photo. Every person pulls a different crazy face.",
+        "bold ink contours, explosive saturated colors. " + OBSERVE,
+        None,  # toujours en folie
     ),
-    "4 - Bande dessinée semi-réaliste": (
-        "bande-dessinee",
-        "Redraw this photo as a semi-realistic European comic book panel: confident inked contour lines, "
-        "hatching in the shadows, rich painted comic colors, accentuated characteristic "
-        "features, expressive face, detailed illustrated background based on the "
-        "original scene. It must clearly be a drawing, not a photograph.",
-    ),
+    # Rendu valide par l'utilisateur sur une photo de groupe : ne pas retoucher sans comparer.
+    "4 - Bande dessinée": ("bande-dessinee", ARTISTE, EXPRESSION_FIDELE),
     "5 - Cartoon 3D": (
         "cartoon-3d",
-        "Turn this photo into a high-end 3D animated movie character render: stylized sculpted face with big "
-        "expressive eyes, large head, smooth soft skin shading, detailed groomed 3D hair, soft studio lighting, "
-        "warm colors, shallow depth of field, cheerful expression, simplified 3D version of the original background.",
+        "Turn this photo into a high-end 3D animated movie character render: stylized sculpted faces with big "
+        "expressive eyes, smooth soft skin shading, detailed groomed 3D hair, soft studio lighting, warm colors, "
+        "shallow depth of field, simplified 3D version of the original background. " + OBSERVE,
+        EXPRESSION_FIDELE,
     ),
     "6 - Artistique haut de gamme": (
         "artistique",
         "Repaint this photo as a museum-quality painted caricature portrait by a master editorial illustrator: "
-        "visible refined oil brushwork, sculptural exaggeration of the most characteristic features, subtle witty "
-        "expression, dramatic rim lighting, elegant limited color palette, dark painterly background.",
+        "visible refined oil brushwork, dramatic rim lighting, elegant limited color palette, dark painterly "
+        "background. " + OBSERVE,
+        "Each person has a subtle, witty version of their own expression from the photo.",
     ),
 }
+
+# Le bouton FOLIE : garde le rendu du style choisi et remplace expressions et proportions.
+FOLIE_SOLO = (
+    "Go completely crazy: rubbery elastic face, one eye bulging wide open while the other one winks, tongue sticking "
+    "out of a huge lopsided grin, wildly flying hair, dynamic wide-angle selfie perspective, hand-drawn hearts, stars "
+    "and action lines bursting around."
+)
+FOLIE_GROUPE = (
+    "Go completely crazy: rubbery elastic faces, and every person pulls a different crazy face. One has one eye "
+    "bulging wide open while the other one winks with the tongue sticking out, one is cross-eyed with a gigantic toothy "
+    "grin, one puffs out the cheeks with wide popping eyes, one screams with laughter with the eyes squeezed shut. "
+    "Wildly flying hair, dynamic wide-angle selfie perspective, hand-drawn hearts, stars and action lines bursting "
+    "around."
+)
 
 INTENSITES = {
     "Légère": (
@@ -76,25 +87,39 @@ INTENSITES = {
         "inflated to an absurd degree, while the person remains recognizable at first glance.",
     ),
 }
-
-# Styles 1 et 4 : les memes trois crans, mais sans proportions de figurine, contraires a leur esprit.
-STYLES_SAGES = ("1 - ", "4 - ")
+# Styles 1 et 4 : trois crans aussi, mais sans proportions de figurine, contraires a leur esprit.
 INTENSITES_SAGES = {
     "Légère": INTENSITES["Légère"][1],
-    "Prononcée": "Moderate exaggeration: every head is clearly larger than in reality, about one and a half times its "
-                 "natural size, and the two most distinctive traits of each face are visibly amplified.",
-    "Extrême": "Strong exaggeration: every head is twice its natural size on a smaller body, and the most distinctive "
-               "traits of each face are strongly amplified.",
+    "Prononcée": "Moderate exaggeration: every head is a little larger than in reality, and the two or three most "
+                 "distinctive traits of each face are amplified.",
+    "Extrême": "Strong exaggeration: every head is clearly larger than in reality on a smaller body, and the most "
+               "distinctive traits of each face are strongly amplified.",
 }
+
+# Formulation exacte de l'image validee : avec le style 4, le modele reste proche des proportions reelles.
+VALIDEE_BD = (
+    "Pronounced exaggeration: change the proportions of the photo, with each head twice its natural size and wider "
+    "than the shoulders, on a clearly shrunken little body with short arms, and the two or three most distinctive "
+    "traits of each face are strongly amplified."
+)
 
 PERSONNES = ["Automatique"] + [str(n) for n in range(1, 13)]
 
 
-def construire_consigne(style, intensite, personnes, details=""):
-    # Proportions en tete : placees plus loin, le modele garde celles de la photo.
-    debut, reste = STYLES[style][1].split(": ", 1)
-    force = INTENSITES_SAGES[intensite] if style.startswith(STYLES_SAGES) else INTENSITES[intensite][1]
-    morceaux = [debut + ".", force, "Rendering: " + reste]
+def construire_consigne(style, intensite, personnes, details="", folie=False):
+    _, rendu, expression = STYLES[style]
+    folie = folie or expression is None
+    if style.startswith(("1 - ", "4 - ")) and not folie:
+        force = INTENSITES_SAGES[intensite]
+        if style.startswith("4 - ") and intensite == "Prononcée":
+            force = VALIDEE_BD
+        morceaux = [rendu, expression, force]
+    else:
+        # Proportions et grimaces en tete : placees plus loin, le modele garde celles de la photo.
+        debut, reste = rendu.split(": ", 1)
+        if folie:
+            expression = FOLIE_SOLO if personnes == "1" else FOLIE_GROUPE
+        morceaux = [debut + ".", expression, INTENSITES[intensite][1], "Rendering: " + reste]
     if personnes == "1":
         morceaux.append("There is exactly 1 person in the image; do not add anyone.")
     elif personnes != "Automatique":
@@ -132,6 +157,8 @@ class OriaCaricatureStyle:
             "required": {
                 "style": (list(STYLES), {"default": "2 - Caricature humoristique"}),
                 "intensite": (list(INTENSITES), {"default": "Prononcée"}),
+                "folie": ("BOOLEAN", {"default": False, "label_on": "OUI, FOLIE TOTALE !", "label_off": "non",
+                                      "tooltip": "Garde le style choisi, mais tout le monde devient dingue."}),
                 "personnes": (PERSONNES, {"default": "Automatique",
                                           "tooltip": "Pour une photo de groupe, indique le nombre exact."}),
                 "details": ("STRING", {"default": "", "multiline": True,
@@ -144,9 +171,9 @@ class OriaCaricatureStyle:
     FUNCTION = "executer"
     CATEGORY = "ORIA Caricature Studio PRO"
 
-    def executer(self, style, intensite, personnes, details):
-        nom = f"ORIA Caricature Studio PRO/{STYLES[style][0]}-{INTENSITES[intensite][0]}"
-        return (construire_consigne(style, intensite, personnes, details), nom)
+    def executer(self, style, intensite, folie, personnes, details):
+        nom = f"ORIA Caricature Studio PRO/{STYLES[style][0]}-{INTENSITES[intensite][0]}{'-folie' if folie else ''}"
+        return (construire_consigne(style, intensite, personnes, details, folie), nom)
 
 
 NODE_CLASS_MAPPINGS = {"OriaCaricatureStyle": OriaCaricatureStyle}
