@@ -18,7 +18,8 @@ STYLES = {
     "2 - Caricature humoristique": (
         "humoristique",
         "Turn this photo into a professional caricature by a master caricature artist, finely drawn with confident ink "
-        "lines and rich, natural-colored digital painting.",
+        "lines and rich, natural-colored digital painting, in front of a softly painted version of the original "
+        "background.",
         FIDELE,
     ),
     "3 - Folie totale": (
@@ -100,7 +101,7 @@ class OriaCaricatureStyle:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "style": (list(STYLES), {"default": "2 - Caricature humoristique"}),
+                "style": (list(STYLES), {"default": "4 - Bande dessinée"}),
                 "intensite": (list(INTENSITES), {"default": "Prononcée"}),
                 "folie": ("BOOLEAN", {"default": False, "label_on": "OUI, FOLIE TOTALE !", "label_off": "non",
                                       "tooltip": "Garde le style choisi, mais tout le monde devient dingue."}),

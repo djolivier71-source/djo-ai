@@ -283,7 +283,7 @@ def relier(fichiers, dossiers):
 # ----------------------------------------------------------------- Workflows
 # Un graphe est decrit une seule fois au format API ; la version affichable en
 # est deduite avec le vrai object_info, donc adaptee a la version installee.
-def graphe(m, photo, style="2 - Caricature humoristique", intensite="Prononcée", personnes="Automatique",
+def graphe(m, photo, style="4 - Bande dessinée", intensite="Prononcée", personnes="Automatique",
            graine=1, mpx=1.0, moteurs_=("klein",), suffixe=False, folie=False):
     g = {
         "1": ("LoadImage", {"image": photo}),
@@ -343,7 +343,7 @@ def en_api(g, oi):
 
 
 WIDGETS = {"INT", "FLOAT", "STRING", "BOOLEAN", "COMBO"}
-TITRES = {"1": "1. TA PHOTO", "2": "2. TON STYLE", "22": "3. TA CARICATURE (enregistree automatiquement)"}
+TITRES = {"1": "1. TA PHOTO", "2": "2. TON STYLE", "22": "3. TA CARICATURE (enregistrée automatiquement)"}
 
 
 def en_ui(g, oi, titre):
@@ -402,8 +402,8 @@ def en_ui(g, oi, titre):
             x.update(color="#232", bgcolor="#353")
         noeuds.append(x)
     groupes = [{"title": "PHOTO ET STYLE", "bounding": [20, 10, 830, 580], "color": "#3f789e", "font_size": 24},
-               {"title": "MOTEUR (rien a regler)", "bounding": [865, 10, 555, 640 + 760 * rangee], "color": "#444", "font_size": 24},
-               {"title": "RESULTAT", "bounding": [1435, 10, 650, 750 + 760 * rangee], "color": "#8A8", "font_size": 24}]
+               {"title": "MOTEUR (rien à régler)", "bounding": [865, 10, 555, 640 + 760 * rangee], "color": "#444", "font_size": 24},
+               {"title": "RÉSULTAT", "bounding": [1435, 10, 650, 750 + 760 * rangee], "color": "#8A8", "font_size": 24}]
     return {"id": str(uuid.uuid5(uuid.NAMESPACE_URL, "oria/" + titre)), "revision": 0,
             "last_node_id": max(map(int, g)), "last_link_id": len(liens), "nodes": noeuds, "links": liens,
             "groups": groupes, "config": {}, "extra": {}, "version": 0.4}
@@ -463,7 +463,7 @@ def tester(c, oi, m, photos, sortie):
         shutil.copyfile(photo, avant)
         cellules = [f'<figure><img src="{avant.name}"><figcaption>Photo d\'origine</figcaption></figure>']
         for k in m:
-            for style, (court, *_) in mod.STYLES.items():
+            for style, (court, *_) in [x for x in mod.STYLES.items() if x[0][0] in "34"]:
                 dire(f"  {m[k]['titre']} | {style} ...")
                 r = essayer(c, oi, m, k, nom, style, personnes, 1000 + np)
                 if r["ok"]:

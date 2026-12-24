@@ -1,0 +1,2295 @@
+{
+ "id": "387de6ee-c760-5546-baf5-ee43854b0d25",
+ "revision": 0,
+ "last_node_id": 222,
+ "last_link_id": 47,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "LoadImage",
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "image"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      1,
+      27
+     ],
+     "slot_index": 0
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [],
+     "slot_index": 1
+    }
+   ],
+   "widgets_values": [
+    "example.png",
+    "image"
+   ],
+   "pos": [
+    40,
+    80
+   ],
+   "size": [
+    360,
+    480
+   ],
+   "title": "1. TA PHOTO",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 2,
+   "type": "OriaCaricatureStyle",
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "style",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "style"
+     }
+    },
+    {
+     "name": "intensite",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "intensite"
+     }
+    },
+    {
+     "name": "folie",
+     "type": "BOOLEAN",
+     "link": null,
+     "widget": {
+      "name": "folie"
+     }
+    },
+    {
+     "name": "personnes",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "personnes"
+     }
+    },
+    {
+     "name": "details",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "details"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "OriaCaricatureStyle"
+   },
+   "outputs": [
+    {
+     "name": "consigne",
+     "type": "STRING",
+     "links": [
+      4,
+      31
+     ],
+     "slot_index": 0
+    },
+    {
+     "name": "nom_fichier",
+     "type": "STRING",
+     "links": [],
+     "slot_index": 1
+    }
+   ],
+   "widgets_values": [
+    "4 - Bande dessinée",
+    "Prononcée",
+    false,
+    "Automatique",
+    ""
+   ],
+   "pos": [
+    430,
+    80
+   ],
+   "size": [
+    400,
+    320
+   ],
+   "title": "2. TON STYLE",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 101,
+   "type": "UNETLoader",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 2,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "unet_name",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "unet_name"
+     }
+    },
+    {
+     "name": "weight_dtype",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "weight_dtype"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader"
+   },
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      16
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    "flux-2-klein-9b-fp8.safetensors",
+    "default"
+   ],
+   "pos": [
+    880,
+    90
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 102,
+   "type": "CLIPLoader",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip_name",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "clip_name"
+     }
+    },
+    {
+     "name": "type",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "type"
+     }
+    },
+    {
+     "name": "device",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "device"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader"
+   },
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      5
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    "qwen_3_8b_fp8mixed.safetensors",
+    "flux2",
+    "default"
+   ],
+   "pos": [
+    880,
+    138
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 103,
+   "type": "VAELoader",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "vae_name",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "vae_name"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader"
+   },
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      3,
+      25
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    "full_encoder_small_decoder.safetensors"
+   ],
+   "pos": [
+    880,
+    186
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 104,
+   "type": "ImageScaleToTotalPixels",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 5,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 1
+    },
+    {
+     "name": "upscale_method",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "upscale_method"
+     }
+    },
+    {
+     "name": "megapixels",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "megapixels"
+     }
+    },
+    {
+     "name": "resolution_steps",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "resolution_steps"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageScaleToTotalPixels"
+   },
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      2,
+      11
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    "lanczos",
+    1.0,
+    16
+   ],
+   "pos": [
+    880,
+    234
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 105,
+   "type": "VAEEncode",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "pixels",
+     "type": "IMAGE",
+     "link": 2
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 3
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEEncode"
+   },
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      8,
+      10
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [],
+   "pos": [
+    880,
+    282
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 106,
+   "type": "CLIPTextEncode",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 7,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "text",
+     "type": "STRING",
+     "link": 4,
+     "widget": {
+      "name": "text"
+     }
+    },
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 5
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      6,
+      7
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    ""
+   ],
+   "pos": [
+    880,
+    330
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 107,
+   "type": "ConditioningZeroOut",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 8,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 6
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ConditioningZeroOut"
+   },
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      9
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [],
+   "pos": [
+    880,
+    378
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 108,
+   "type": "ReferenceLatent",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 9,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 7
+    },
+    {
+     "name": "latent",
+     "type": "LATENT",
+     "link": 8
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ReferenceLatent"
+   },
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      17
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [],
+   "pos": [
+    880,
+    426
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 109,
+   "type": "ReferenceLatent",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 10,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 9
+    },
+    {
+     "name": "latent",
+     "type": "LATENT",
+     "link": 10
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ReferenceLatent"
+   },
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      18
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [],
+   "pos": [
+    880,
+    474
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 110,
+   "type": "GetImageSize",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 11,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 11
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "GetImageSize"
+   },
+   "outputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "links": [
+      12,
+      14
+     ],
+     "slot_index": 0
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "links": [
+      13,
+      15
+     ],
+     "slot_index": 1
+    },
+    {
+     "name": "batch_size",
+     "type": "INT",
+     "links": [],
+     "slot_index": 2
+    }
+   ],
+   "widgets_values": [],
+   "pos": [
+    880,
+    522
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 111,
+   "type": "EmptyFlux2LatentImage",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 12,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "width",
+     "type": "INT",
+     "link": 12,
+     "widget": {
+      "name": "width"
+     }
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "link": 13,
+     "widget": {
+      "name": "height"
+     }
+    },
+    {
+     "name": "batch_size",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "batch_size"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "EmptyFlux2LatentImage"
+   },
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      23
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    1024,
+    1024,
+    1
+   ],
+   "pos": [
+    880,
+    570
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 112,
+   "type": "Flux2Scheduler",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 13,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "steps",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "steps"
+     }
+    },
+    {
+     "name": "width",
+     "type": "INT",
+     "link": 14,
+     "widget": {
+      "name": "width"
+     }
+    },
+    {
+     "name": "height",
+     "type": "INT",
+     "link": 15,
+     "widget": {
+      "name": "height"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "Flux2Scheduler"
+   },
+   "outputs": [
+    {
+     "name": "SIGMAS",
+     "type": "SIGMAS",
+     "links": [
+      22
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    4,
+    1024,
+    1024
+   ],
+   "pos": [
+    1150,
+    90
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 113,
+   "type": "CFGGuider",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 14,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 16
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 17
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 18
+    },
+    {
+     "name": "cfg",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "cfg"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CFGGuider"
+   },
+   "outputs": [
+    {
+     "name": "GUIDER",
+     "type": "GUIDER",
+     "links": [
+      20
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    1.0
+   ],
+   "pos": [
+    1150,
+    138
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 114,
+   "type": "KSamplerSelect",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 15,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "sampler_name",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "sampler_name"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSamplerSelect"
+   },
+   "outputs": [
+    {
+     "name": "SAMPLER",
+     "type": "SAMPLER",
+     "links": [
+      21
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    "euler"
+   ],
+   "pos": [
+    1150,
+    186
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 115,
+   "type": "RandomNoise",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 16,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "noise_seed",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "noise_seed"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RandomNoise"
+   },
+   "outputs": [
+    {
+     "name": "NOISE",
+     "type": "NOISE",
+     "links": [
+      19
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    1,
+    "randomize"
+   ],
+   "pos": [
+    1150,
+    234
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 120,
+   "type": "SamplerCustomAdvanced",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 17,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "noise",
+     "type": "NOISE",
+     "link": 19
+    },
+    {
+     "name": "guider",
+     "type": "GUIDER",
+     "link": 20
+    },
+    {
+     "name": "sampler",
+     "type": "SAMPLER",
+     "link": 21
+    },
+    {
+     "name": "sigmas",
+     "type": "SIGMAS",
+     "link": 22
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 23
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SamplerCustomAdvanced"
+   },
+   "outputs": [
+    {
+     "name": "output",
+     "type": "LATENT",
+     "links": [
+      24
+     ],
+     "slot_index": 0
+    },
+    {
+     "name": "denoised_output",
+     "type": "LATENT",
+     "links": [],
+     "slot_index": 1
+    }
+   ],
+   "widgets_values": [],
+   "pos": [
+    1150,
+    282
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 121,
+   "type": "VAEDecode",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 18,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 24
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 25
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode"
+   },
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      26
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [],
+   "pos": [
+    1150,
+    330
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 122,
+   "type": "SaveImage",
+   "flags": {},
+   "order": 19,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 26
+    },
+    {
+     "name": "filename_prefix",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "filename_prefix"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage"
+   },
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    "ORIA Caricature Studio PRO/comparaison-klein"
+   ],
+   "pos": [
+    1450,
+    80
+   ],
+   "size": [
+    620,
+    660
+   ],
+   "title": "3. TA CARICATURE (enregistrée automatiquement) - KLEIN",
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 201,
+   "type": "UNETLoader",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 20,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "unet_name",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "unet_name"
+     }
+    },
+    {
+     "name": "weight_dtype",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "weight_dtype"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "UNETLoader"
+   },
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      39
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    "qwen_image_edit_2511_fp8mixed.safetensors",
+    "default"
+   ],
+   "pos": [
+    880,
+    850
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 202,
+   "type": "CLIPLoader",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 21,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip_name",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "clip_name"
+     }
+    },
+    {
+     "name": "type",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "type"
+     }
+    },
+    {
+     "name": "device",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "device"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPLoader"
+   },
+   "outputs": [
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      30,
+      34
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+    "qwen_image",
+    "default"
+   ],
+   "pos": [
+    880,
+    898
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 203,
+   "type": "VAELoader",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 22,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "vae_name",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "vae_name"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAELoader"
+   },
+   "outputs": [
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      29,
+      32,
+      35,
+      46
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    "qwen_image_vae.safetensors"
+   ],
+   "pos": [
+    880,
+    946
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 204,
+   "type": "ImageScaleToTotalPixels",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 23,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 27
+    },
+    {
+     "name": "upscale_method",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "upscale_method"
+     }
+    },
+    {
+     "name": "megapixels",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "megapixels"
+     }
+    },
+    {
+     "name": "resolution_steps",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "resolution_steps"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageScaleToTotalPixels"
+   },
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      28,
+      33,
+      36
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    "lanczos",
+    1.0,
+    16
+   ],
+   "pos": [
+    880,
+    994
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 205,
+   "type": "VAEEncode",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 24,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "pixels",
+     "type": "IMAGE",
+     "link": 28
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 29
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEEncode"
+   },
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      44
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [],
+   "pos": [
+    880,
+    1042
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 206,
+   "type": "TextEncodeQwenImageEditPlus",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 25,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 30
+    },
+    {
+     "name": "prompt",
+     "type": "STRING",
+     "link": 31,
+     "widget": {
+      "name": "prompt"
+     }
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 32
+    },
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 33
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": null
+    },
+    {
+     "name": "image3",
+     "type": "IMAGE",
+     "link": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "TextEncodeQwenImageEditPlus"
+   },
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      37
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    ""
+   ],
+   "pos": [
+    880,
+    1090
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 207,
+   "type": "TextEncodeQwenImageEditPlus",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 26,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 34
+    },
+    {
+     "name": "prompt",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "prompt"
+     }
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 35
+    },
+    {
+     "name": "image1",
+     "type": "IMAGE",
+     "link": 36
+    },
+    {
+     "name": "image2",
+     "type": "IMAGE",
+     "link": null
+    },
+    {
+     "name": "image3",
+     "type": "IMAGE",
+     "link": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "TextEncodeQwenImageEditPlus"
+   },
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      38
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    ""
+   ],
+   "pos": [
+    880,
+    1138
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 208,
+   "type": "FluxKontextMultiReferenceLatentMethod",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 27,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 37
+    },
+    {
+     "name": "reference_latents_method",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "reference_latents_method"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "FluxKontextMultiReferenceLatentMethod"
+   },
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      42
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    "index_timestep_zero"
+   ],
+   "pos": [
+    880,
+    1186
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 209,
+   "type": "FluxKontextMultiReferenceLatentMethod",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 28,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "conditioning",
+     "type": "CONDITIONING",
+     "link": 38
+    },
+    {
+     "name": "reference_latents_method",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "reference_latents_method"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "FluxKontextMultiReferenceLatentMethod"
+   },
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      43
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    "index_timestep_zero"
+   ],
+   "pos": [
+    880,
+    1234
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 210,
+   "type": "ModelSamplingAuraFlow",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 29,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 39
+    },
+    {
+     "name": "shift",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "shift"
+     }
+    },
+    {
+     "name": "sampling",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "sampling"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ModelSamplingAuraFlow"
+   },
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      40
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    3.1,
+    "flow"
+   ],
+   "pos": [
+    880,
+    1282
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 211,
+   "type": "CFGNorm",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 30,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 40
+    },
+    {
+     "name": "strength",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "strength"
+     }
+    },
+    {
+     "name": "pre_cfg",
+     "type": "BOOLEAN",
+     "link": null,
+     "widget": {
+      "name": "pre_cfg"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CFGNorm"
+   },
+   "outputs": [
+    {
+     "name": "patched_model",
+     "type": "MODEL",
+     "links": [
+      41
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    1.0,
+    false
+   ],
+   "pos": [
+    880,
+    1330
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 220,
+   "type": "KSampler",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 31,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 41
+    },
+    {
+     "name": "seed",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "seed"
+     }
+    },
+    {
+     "name": "steps",
+     "type": "INT",
+     "link": null,
+     "widget": {
+      "name": "steps"
+     }
+    },
+    {
+     "name": "cfg",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "cfg"
+     }
+    },
+    {
+     "name": "sampler_name",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "sampler_name"
+     }
+    },
+    {
+     "name": "scheduler",
+     "type": "COMBO",
+     "link": null,
+     "widget": {
+      "name": "scheduler"
+     }
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 42
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 43
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 44
+    },
+    {
+     "name": "denoise",
+     "type": "FLOAT",
+     "link": null,
+     "widget": {
+      "name": "denoise"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler"
+   },
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      45
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    1,
+    "randomize",
+    20,
+    4.0,
+    "euler",
+    "simple",
+    1.0
+   ],
+   "pos": [
+    1150,
+    850
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 221,
+   "type": "VAEDecode",
+   "flags": {
+    "collapsed": true
+   },
+   "order": 32,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 45
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 46
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode"
+   },
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      47
+     ],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [],
+   "pos": [
+    1150,
+    898
+   ],
+   "size": [
+    260,
+    80
+   ]
+  },
+  {
+   "id": 222,
+   "type": "SaveImage",
+   "flags": {},
+   "order": 33,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 47
+    },
+    {
+     "name": "filename_prefix",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "filename_prefix"
+     }
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SaveImage"
+   },
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": [],
+     "slot_index": 0
+    }
+   ],
+   "widgets_values": [
+    "ORIA Caricature Studio PRO/comparaison-qwen"
+   ],
+   "pos": [
+    1450,
+    840
+   ],
+   "size": [
+    620,
+    660
+   ],
+   "title": "3. TA CARICATURE (enregistrée automatiquement) - QWEN",
+   "color": "#232",
+   "bgcolor": "#353"
+  }
+ ],
+ "links": [
+  [
+   1,
+   1,
+   0,
+   104,
+   0,
+   "IMAGE"
+  ],
+  [
+   2,
+   104,
+   0,
+   105,
+   0,
+   "IMAGE"
+  ],
+  [
+   3,
+   103,
+   0,
+   105,
+   1,
+   "VAE"
+  ],
+  [
+   4,
+   2,
+   0,
+   106,
+   0,
+   "STRING"
+  ],
+  [
+   5,
+   102,
+   0,
+   106,
+   1,
+   "CLIP"
+  ],
+  [
+   6,
+   106,
+   0,
+   107,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   7,
+   106,
+   0,
+   108,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   8,
+   105,
+   0,
+   108,
+   1,
+   "LATENT"
+  ],
+  [
+   9,
+   107,
+   0,
+   109,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   10,
+   105,
+   0,
+   109,
+   1,
+   "LATENT"
+  ],
+  [
+   11,
+   104,
+   0,
+   110,
+   0,
+   "IMAGE"
+  ],
+  [
+   12,
+   110,
+   0,
+   111,
+   0,
+   "INT"
+  ],
+  [
+   13,
+   110,
+   1,
+   111,
+   1,
+   "INT"
+  ],
+  [
+   14,
+   110,
+   0,
+   112,
+   1,
+   "INT"
+  ],
+  [
+   15,
+   110,
+   1,
+   112,
+   2,
+   "INT"
+  ],
+  [
+   16,
+   101,
+   0,
+   113,
+   0,
+   "MODEL"
+  ],
+  [
+   17,
+   108,
+   0,
+   113,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   18,
+   109,
+   0,
+   113,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   19,
+   115,
+   0,
+   120,
+   0,
+   "NOISE"
+  ],
+  [
+   20,
+   113,
+   0,
+   120,
+   1,
+   "GUIDER"
+  ],
+  [
+   21,
+   114,
+   0,
+   120,
+   2,
+   "SAMPLER"
+  ],
+  [
+   22,
+   112,
+   0,
+   120,
+   3,
+   "SIGMAS"
+  ],
+  [
+   23,
+   111,
+   0,
+   120,
+   4,
+   "LATENT"
+  ],
+  [
+   24,
+   120,
+   0,
+   121,
+   0,
+   "LATENT"
+  ],
+  [
+   25,
+   103,
+   0,
+   121,
+   1,
+   "VAE"
+  ],
+  [
+   26,
+   121,
+   0,
+   122,
+   0,
+   "IMAGE"
+  ],
+  [
+   27,
+   1,
+   0,
+   204,
+   0,
+   "IMAGE"
+  ],
+  [
+   28,
+   204,
+   0,
+   205,
+   0,
+   "IMAGE"
+  ],
+  [
+   29,
+   203,
+   0,
+   205,
+   1,
+   "VAE"
+  ],
+  [
+   30,
+   202,
+   0,
+   206,
+   0,
+   "CLIP"
+  ],
+  [
+   31,
+   2,
+   0,
+   206,
+   1,
+   "STRING"
+  ],
+  [
+   32,
+   203,
+   0,
+   206,
+   2,
+   "VAE"
+  ],
+  [
+   33,
+   204,
+   0,
+   206,
+   3,
+   "IMAGE"
+  ],
+  [
+   34,
+   202,
+   0,
+   207,
+   0,
+   "CLIP"
+  ],
+  [
+   35,
+   203,
+   0,
+   207,
+   2,
+   "VAE"
+  ],
+  [
+   36,
+   204,
+   0,
+   207,
+   3,
+   "IMAGE"
+  ],
+  [
+   37,
+   206,
+   0,
+   208,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   38,
+   207,
+   0,
+   209,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   39,
+   201,
+   0,
+   210,
+   0,
+   "MODEL"
+  ],
+  [
+   40,
+   210,
+   0,
+   211,
+   0,
+   "MODEL"
+  ],
+  [
+   41,
+   211,
+   0,
+   220,
+   0,
+   "MODEL"
+  ],
+  [
+   42,
+   208,
+   0,
+   220,
+   6,
+   "CONDITIONING"
+  ],
+  [
+   43,
+   209,
+   0,
+   220,
+   7,
+   "CONDITIONING"
+  ],
+  [
+   44,
+   205,
+   0,
+   220,
+   8,
+   "LATENT"
+  ],
+  [
+   45,
+   220,
+   0,
+   221,
+   0,
+   "LATENT"
+  ],
+  [
+   46,
+   203,
+   0,
+   221,
+   1,
+   "VAE"
+  ],
+  [
+   47,
+   221,
+   0,
+   222,
+   0,
+   "IMAGE"
+  ]
+ ],
+ "groups": [
+  {
+   "title": "PHOTO ET STYLE",
+   "bounding": [
+    20,
+    10,
+    830,
+    580
+   ],
+   "color": "#3f789e",
+   "font_size": 24
+  },
+  {
+   "title": "MOTEUR (rien à régler)",
+   "bounding": [
+    865,
+    10,
+    555,
+    1400
+   ],
+   "color": "#444",
+   "font_size": 24
+  },
+  {
+   "title": "RÉSULTAT",
+   "bounding": [
+    1435,
+    10,
+    650,
+    1510
+   ],
+   "color": "#8A8",
+   "font_size": 24
+  }
+ ],
+ "config": {},
+ "extra": {},
+ "version": 0.4
+}
