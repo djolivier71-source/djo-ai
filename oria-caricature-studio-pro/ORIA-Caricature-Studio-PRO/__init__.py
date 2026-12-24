@@ -38,8 +38,8 @@ STYLES = {
     "4 - Bande dessinée semi-réaliste": (
         "bande-dessinee",
         "Redraw this photo as a semi-realistic European comic book panel: confident inked contour lines, "
-        "hatching in the shadows, rich painted comic colors, near-natural proportions with a slightly enlarged head "
-        "and accentuated characteristic features, expressive face, detailed illustrated background based on the "
+        "hatching in the shadows, rich painted comic colors, accentuated characteristic "
+        "features, expressive face, detailed illustrated background based on the "
         "original scene. It must clearly be a drawing, not a photograph.",
     ),
     "5 - Cartoon 3D": (
@@ -64,22 +64,37 @@ INTENSITES = {
     ),
     "Prononcée": (
         "prononcee",
-        "Pronounced exaggeration: change the proportions of the photo, with each head twice its natural size and wider "
-        "than the shoulders, on a clearly shrunken little body with short arms, and the two or three most distinctive traits of each face are strongly amplified.",
+        "Pronounced exaggeration with big-head caricature proportions, like a bobblehead: change the proportions of the "
+        "photo, every head twice its natural size and wider than the shoulders, on a clearly shrunken little body with "
+        "short arms. The two or three most distinctive traits of each face are strongly amplified.",
     ),
     "Extrême": (
         "extreme",
-        "Extreme exaggeration: change the proportions of the photo completely, with each enormous head three times its "
-        "natural size, filling most of the picture, on a tiny doll-sized body with tiny shoulders and tiny arms, and the most distinctive traits of each face are stretched and inflated to an "
-        "absurd degree, while the person remains recognizable at first glance.",
+        "Extreme exaggeration with giant-head caricature proportions, like a bobblehead: change the proportions of the "
+        "photo completely, every head three times its natural size and filling most of the picture, on a tiny "
+        "doll-sized body with tiny shoulders and tiny arms. The most distinctive traits of each face are stretched and "
+        "inflated to an absurd degree, while the person remains recognizable at first glance.",
     ),
+}
+
+# Styles 1 et 4 : les memes trois crans, mais sans proportions de figurine, contraires a leur esprit.
+STYLES_SAGES = ("1 - ", "4 - ")
+INTENSITES_SAGES = {
+    "Légère": INTENSITES["Légère"][1],
+    "Prononcée": "Moderate exaggeration: every head is clearly larger than in reality, about one and a half times its "
+                 "natural size, and the two most distinctive traits of each face are visibly amplified.",
+    "Extrême": "Strong exaggeration: every head is twice its natural size on a smaller body, and the most distinctive "
+               "traits of each face are strongly amplified.",
 }
 
 PERSONNES = ["Automatique"] + [str(n) for n in range(1, 13)]
 
 
 def construire_consigne(style, intensite, personnes, details=""):
-    morceaux = [STYLES[style][1], INTENSITES[intensite][1]]
+    # Proportions en tete : placees plus loin, le modele garde celles de la photo.
+    debut, reste = STYLES[style][1].split(": ", 1)
+    force = INTENSITES_SAGES[intensite] if style.startswith(STYLES_SAGES) else INTENSITES[intensite][1]
+    morceaux = [debut + ".", force, "Rendering: " + reste]
     if personnes == "1":
         morceaux.append("There is exactly 1 person in the image; do not add anyone.")
     elif personnes != "Automatique":
