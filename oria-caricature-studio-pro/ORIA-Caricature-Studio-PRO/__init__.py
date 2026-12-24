@@ -15,7 +15,7 @@ STYLES = {
         "humoristique",
         "Redraw this photo as a professional humorous caricature illustration: bold black ink outlines, glossy "
         "digital painting, saturated colors, big head on a smaller body, comically exaggerated facial features, "
-        "a mischievous playful expression, lively hair drawn strand by strand with bright highlights, rosy cheeks, "
+        "a mischievous playful expression, voluminous lively hair drawn strand by strand in its original color, rosy cheeks, "
         "softly blurred version of the original background.",
     ),
     "3 - Folie totale": (
@@ -73,10 +73,13 @@ def construire_consigne(style, intensite, personnes, details=""):
             "distinct face. Do not add, remove, merge or duplicate anyone."
         )
     morceaux.append(
-        "Each person must stay instantly recognizable: exaggerate the features they really have instead of inventing "
-        "new ones, and keep their face shape, age, skin tone, eye color, hair color, hair length and hairstyle, "
-        "hairline, beard or mustache, glasses, jewelry and accessories. Keep the same clothes with the same coverage "
-        "and the same body type. No text, no caption, no watermark."
+        # Ne jamais citer ici un attribut que la personne n'a peut-etre pas (barbe, bijou, lunettes) :
+        # le modele l'ajoute. Constate en test avec Klein 9B.
+        "Each person must stay instantly recognizable: exaggerate only the features they really have. "
+        "Copy from the photo, without changing them: the exact hair color, the curl pattern and volume of the hair, "
+        "the eye color, the skin texture, the gender, the age, the body type, and every accessory with its original "
+        "color. Keep the same clothes with the same coverage. Add nothing to the face, neck or body that is not "
+        "visible in the photo. No text, no caption, no watermark."
     )
     details = (details or "").strip()
     if details:
