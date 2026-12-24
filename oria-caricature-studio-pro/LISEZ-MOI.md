@@ -24,11 +24,11 @@ Diagnostic seul, sans rien installer : `LANCER.bat -Diagnostic`
 
 ## Utiliser
 
-Dans ComfyUI : Workflows > ORIA CARICATURE STUDIO PRO
+Dans ComfyUI : Workflows > ORIA CARICATURE STUDIO PRO > ORIA CARTOON (le bon)
 
 1. TA PHOTO : charge la photo.
 2. TON STYLE :
-   - `style` : l'un des six ;
+   - `style` : « 0 - Cartoon ORIA » (celui à utiliser), ou l'un des six anciens ;
    - `intensite` : légère, prononcée ou extrême ;
    - `folie` : OUI, et tout le monde fait une grimace différente ;
    - `personnes` : le nombre exact pour un groupe, 1 pour un portrait ;

@@ -283,7 +283,7 @@ def relier(fichiers, dossiers):
 # ----------------------------------------------------------------- Workflows
 # Un graphe est decrit une seule fois au format API ; la version affichable en
 # est deduite avec le vrai object_info, donc adaptee a la version installee.
-def graphe(m, photo, style="4 - Bande dessinée", intensite="Prononcée", personnes="1",
+def graphe(m, photo, style="0 - Cartoon ORIA", intensite="Prononcée", personnes="1",
            graine=1, mpx=1.0, moteurs_=("klein",), suffixe=False, folie=False):
     g = {
         "1": ("LoadImage", {"image": photo}),
@@ -412,7 +412,7 @@ def en_ui(g, oi, titre):
 def fichiers_workflows(m, oi, photo):
     r = {}
     if "klein" in m:
-        t = "ORIA Caricature - FLUX2 Klein"
+        t = "ORIA CARTOON (le bon)"
         r[t] = en_ui(graphe(m, photo, moteurs_=("klein",)), oi, t)
     if "qwen" in m:
         t = "ORIA Caricature - Qwen Image Edit"
@@ -463,7 +463,7 @@ def tester(c, oi, m, photos, sortie):
         shutil.copyfile(photo, avant)
         cellules = [f'<figure><img src="{avant.name}"><figcaption>Photo d\'origine</figcaption></figure>']
         for k in m:
-            for style, (court, *_) in [x for x in mod.STYLES.items() if x[0][0] in "34"]:
+            for style, (court, *_) in [x for x in mod.STYLES.items() if x[0][0] in "0"]:
                 dire(f"  {m[k]['titre']} | {style} ...")
                 r = essayer(c, oi, m, k, nom, style, personnes, 1000 + np)
                 if r["ok"]:
@@ -598,6 +598,8 @@ def principal():
     if not all(x in oi for x in ("Flux2Scheduler", "TextEncodeQwenImageEditPlus", "ReferenceLatent")):
         sys.exit("Cette version de ComfyUI est trop ancienne pour ces moteurs : mise a jour necessaire.")
 
+    if "klein" in m:  # moteur valide : un seul workflow, les anciens restent comme ils sont
+        m = {"klein": m["klein"]}
     dire("== 6. Installation")
     oi = installer_node(c, oi, dossiers)
     photos = []

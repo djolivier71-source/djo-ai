@@ -8,7 +8,9 @@ entierement realisee par le modele d'edition (FLUX.2 Klein ou Qwen Image Edit).
 # personne sur les autres (memes boucles, memes cheveux), une consigne courte garde l'identite de chacun.
 # Chaque style : nom de fichier, rendu, expression.
 FIDELE = "Push each person's own expression from the photo further so that it becomes funny."
+CARTOON = "0 - Cartoon ORIA"  # le style valide sur photo : construit a part par consigne_cartoon()
 STYLES = {
+    CARTOON: ("cartoon-oria", "", ""),
     "1 - Caricature douce": (
         "douce",
         "Turn this photo into a gentle hand-drawn caricature with fine clean lines, delicate watercolor shading and a "
@@ -93,7 +95,40 @@ SINGULIER = {
 PERSONNES = [str(n) for n in range(1, 13)] + ["Automatique"]
 
 
+def consigne_cartoon(intensite, personnes, details="", folie=False):
+    """Peinture brillante + mimique + decor reel flou : le visage est a peine deforme, d'ou la ressemblance."""
+    solo = personnes == "1"
+    rendu = (f"Turn this photo into a hand-painted cartoon {'portrait' if solo else 'group portrait'}, like a premium "
+             "digital caricature illustration. Thin dark outlines, soft warm airbrushed shading, matte natural skin with "
+             "gentle rosy cheeks, saturated colors, any visible hair painted strand by strand in glossy light.")
+    decor = ("The background stays the real place from the photo, softly blurred, with one pink heart outline and a few "
+             "small pink action lines.")
+    if solo:
+        mimique = FOLIE_SOLO if folie else (
+            "The person makes a playful silly face: a closed-mouth smirk with the tongue sticking out, one eye winking, "
+            "the other eye wide open and sparkling. One arm from the photo is moved up to make a V sign; the person has "
+            "two arms in total, no other hand is visible.")
+        taille = {"Légère": "Closer framing on the head and shoulders, natural proportions.",
+                  "Prononcée": "Closer framing on the head and shoulders, slightly bigger head and eyes.",
+                  "Extrême": "Closer framing on the head and shoulders, much bigger head and eyes."}[intensite]
+        garder = ("Keep the same face shape, the same eye color, the same hair, the same accessories, the same clothes "
+                  "and the same age, recognizable at first glance. Only one single person in the picture.")
+    else:
+        mimique = FOLIE_GROUPE if folie else (
+            "Every person makes a different playful face: one winks with the tongue out, one laughs, one makes a big "
+            "cheeky grin, one raises the eyebrows in surprise.")
+        taille = {"Légère": "Natural proportions.", "Prononcée": "Slightly bigger heads and eyes.",
+                  "Extrême": "Much bigger heads and eyes."}[intensite]
+        nombre = ("Same number of people as in the photo, nobody added." if personnes == "Automatique"
+                  else f"There are exactly {personnes} people.")
+        garder = (f"{nombre} Everyone keeps their own face shape, eye color, hair, accessories, clothes, age and "
+                  "position from the photo, recognizable at first glance.")
+    return " ".join(x for x in (rendu, mimique, taille, decor, garder, (details or "").strip()) if x)
+
+
 def construire_consigne(style, intensite, personnes, details="", folie=False):
+    if style == CARTOON:
+        return consigne_cartoon(intensite, personnes, details, folie)
     _, rendu, expression = STYLES[style]
     folie = folie or expression is None
     if folie:
@@ -123,7 +158,7 @@ class OriaCaricatureStyle:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "style": (list(STYLES), {"default": "4 - Bande dessinée"}),
+                "style": (list(STYLES), {"default": CARTOON}),
                 "intensite": (list(INTENSITES), {"default": "Prononcée"}),
                 "folie": ("BOOLEAN", {"default": False, "label_on": "OUI, FOLIE TOTALE !", "label_off": "non",
                                       "tooltip": "Garde le style choisi, mais tout le monde devient dingue."}),
