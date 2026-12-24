@@ -73,7 +73,24 @@ INTENSITES_SAGES = {
     "Extrême": INTENSITES["Prononcée"][1],
 }
 
-PERSONNES = ["Automatique"] + [str(n) for n in range(1, 13)]
+# Portrait : tout au singulier. Le pluriel ("heads", "everyone") fait dessiner une deuxieme personne.
+SINGULIER = {
+    "Make the heads slightly bigger and gently exaggerate the distinctive features of each face.":
+        "Make the head slightly bigger and gently exaggerate the distinctive features of the face.",
+    "Huge heads on small bodies, with the distinctive features of each face funnily exaggerated.":
+        "Make the head much bigger than the shoulders, with the distinctive features of the face funnily exaggerated.",
+    "Gigantic heads filling the picture on tiny bodies, with the distinctive features of each face stretched to an "
+    "absurd degree.":
+        "Make the head gigantic, filling the picture, on tiny shoulders, with the distinctive features of the face "
+        "stretched to an absurd degree.",
+    "Push each person's own expression from the photo further so that it becomes funny.":
+        "Push the expression from the photo further so that it becomes funny.",
+    "Everyone has a tender, friendly expression.": "The expression is tender and friendly.",
+    "Everyone keeps their own expression from the photo, slightly more playful.":
+        "The expression is the same as in the photo, slightly more playful.",
+}
+
+PERSONNES = [str(n) for n in range(1, 13)] + ["Automatique"]
 
 
 def construire_consigne(style, intensite, personnes, details="", folie=False):
@@ -85,15 +102,20 @@ def construire_consigne(style, intensite, personnes, details="", folie=False):
     force = INTENSITES_SAGES[intensite] if sage else INTENSITES[intensite][1]
     # Ne jamais citer ici un trait que la personne n'a peut-etre pas (barbe, bijou, lunettes, cheveux blancs) :
     # le modele l'ajoute. Ces precisions vont dans le champ details, photo par photo.
+    cadre = "Same framing and same camera angle as the photo."
     if personnes == "1":
+        force, expression = SINGULIER.get(force, force), SINGULIER.get(expression, expression)
         garder = "Keep this person exactly who they are: the same hairstyle, the same natural hair color, the same face, " \
-                 "the same age, the same clothes in the same colors, the same pose. Only one person."
+                 "the same age, the same clothes in the same colors, the same pose. Only one single person in the picture."
+    elif personnes == "Automatique":
+        garder = "Same number of people as in the photo, nobody added. Keep the same identity, hairstyle, natural hair " \
+                 "color, face, age, clothes and position as in the photo."
     else:
-        combien = "" if personnes == "Automatique" else f"There are exactly {personnes} people. "
-        garder = combien + "Keep everyone exactly who they are: the same hairstyles, the same natural hair colors, the " \
-                 "same faces, the same ages, the same clothes in the same colors, the same positions."
+        garder = f"There are exactly {personnes} people. Keep everyone exactly who they are: the same hairstyles, the " \
+                 "same natural hair colors, the same faces, the same ages, the same clothes in the same colors, the " \
+                 "same positions."
     details = (details or "").strip()
-    return " ".join(x for x in (rendu, force, expression, garder, details) if x)
+    return " ".join(x for x in (rendu, force, expression, garder, cadre, details) if x)
 
 
 class OriaCaricatureStyle:
@@ -105,8 +127,8 @@ class OriaCaricatureStyle:
                 "intensite": (list(INTENSITES), {"default": "Prononcée"}),
                 "folie": ("BOOLEAN", {"default": False, "label_on": "OUI, FOLIE TOTALE !", "label_off": "non",
                                       "tooltip": "Garde le style choisi, mais tout le monde devient dingue."}),
-                "personnes": (PERSONNES, {"default": "Automatique",
-                                          "tooltip": "Pour une photo de groupe, indique le nombre exact."}),
+                "personnes": (PERSONNES, {"default": "1",
+                                          "tooltip": "Le nombre exact de personnes sur la photo."}),
                 "details": ("STRING", {"default": "", "multiline": True,
                                        "placeholder": "Facultatif, pour cette photo seulement. Ex. : lunettes rouges, barbe grise courte"}),
             }

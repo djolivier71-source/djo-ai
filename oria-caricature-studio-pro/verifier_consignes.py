@@ -17,5 +17,8 @@ for s, i, p, f in itertools.product(n.STYLES, n.INTENSITES, n.PERSONNES, (False,
     t = n.construire_consigne(s, i, p, folie=f)
     trouve = re.search(INTERDITS, t, re.I)
     assert not trouve, (s, i, p, f, trouve.group())
+    if p == "1":
+        pluriel = re.search(r"\b(heads|bodies|everyone|every person|each)\b", t, re.I)
+        assert not pluriel, (s, i, f, pluriel.group())
     total += 1
 print(f"{total} consignes verifiees, aucun trait individuel.")

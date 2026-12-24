@@ -283,7 +283,7 @@ def relier(fichiers, dossiers):
 # ----------------------------------------------------------------- Workflows
 # Un graphe est decrit une seule fois au format API ; la version affichable en
 # est deduite avec le vrai object_info, donc adaptee a la version installee.
-def graphe(m, photo, style="4 - Bande dessinée", intensite="Prononcée", personnes="Automatique",
+def graphe(m, photo, style="4 - Bande dessinée", intensite="Prononcée", personnes="1",
            graine=1, mpx=1.0, moteurs_=("klein",), suffixe=False, folie=False):
     g = {
         "1": ("LoadImage", {"image": photo}),
@@ -555,7 +555,9 @@ def principal():
         dire(f"  {r:14}", ", ".join(x[1] for x in l))
     m = moteurs(inv)
 
-    if len(m) < 2:
+    # Klein "base" seul : chercher aussi la version distillee, plus rapide et plus fidele dans nos essais.
+    base_seule = "klein" in m and "base" in m["klein"]["unet"][1].lower()
+    if len(m) < 2 or base_seule:
         dire("== 4. Recherche des modeles manquants sur le disque")
         utiles = []
         for f in scanner([r for r in a.scan if os.path.isdir(r)]):
@@ -576,6 +578,9 @@ def principal():
     for k in ("klein", "qwen"):
         if k in m:
             dire(f"  OK  {m[k]['titre']} : {m[k]['unet'][1]} + {m[k]['enc'][1]} + {m[k]['vae'][1]}")
+            if k == "klein" and "base" in m[k]["unet"][1].lower():
+                dire("      Attention : c'est la version BASE de Klein. Les essais valides ont ete faits avec la version")
+                dire("      distillee (flux-2-klein-9b, sans le mot base) : 4 etapes au lieu de 20, meilleure ressemblance.")
             if k == "qwen" and m[k]["enc"][1].lower().endswith(".gguf"):
                 dire("      Attention : un encodeur GGUF a besoin de son fichier mmproj a cote de lui pour voir la photo.")
         else:
@@ -594,7 +599,7 @@ def principal():
         if chemin:
             if not os.path.isfile(chemin):
                 sys.exit(f"Photo introuvable : {chemin}")
-            photos.append((chemin, nb or "Automatique"))
+            photos.append((chemin, nb or input("Combien de personnes sur cette photo ? ").strip() or "1"))
 
     def publier():
         exemple = (choix_listes(oi, "LoadImage", "image") or ["example.png"])[0]
