@@ -127,3 +127,11 @@ label.check.locked{opacity:.85}
 #qSplash .link{white-space:normal;text-align:left;max-width:100%}
 .s-zone-pick{flex-direction:row!important;align-items:center}.s-zone-pick input[type=radio]{width:18px;height:18px;margin:0}
 .s-zone .s-range{flex-direction:row}.splash-layout .actions+label{margin-top:10px}
+
+/* 2.2 — réinitialisations par module, âge, mèche unique */
+.reset-link{font-size:.78rem;margin-left:auto;opacity:.85;white-space:nowrap}
+.panel-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.quick-step h2{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.q-age{margin-top:.6rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.q-lock{margin:.5rem 0;padding:.6rem;border:1px dashed var(--accent,#ff3cac);border-radius:12px}
+.q-creative{display:block;margin:.5rem 0}

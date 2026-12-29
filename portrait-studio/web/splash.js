@@ -34,6 +34,8 @@ const API={
   const z=addZone("eyes",{mode:"color",hex,intensity:85});z.mode="color";z.hex=hex;S.active=z.id;S.method="local";
   save();go("splash");render();draw();$("sStatus").textContent="Choisis une photo ou la dernière création. Peins uniquement les deux iris ; laisse les pupilles et le blanc de l’œil intacts. Les autres masques existants restent inchangés.";
  },
+ // 2.2 — réinitialisation du module seul (les photos et exports déjà enregistrés ne sont pas touchés).
+ reset:()=>{S={enabled:false,method:"prompt",auto:true,zones:[],active:null};M.masks={};M.undo=[];save();render();try{draw()}catch{};if(typeof toast==="function")toast("Color Splash réinitialisé. Les autres réglages sont conservés.")},
  renderQuick,
  masks:()=>M
 };

@@ -55,10 +55,10 @@ function buildQuick(){
  button("qGenerate",quickGenerate);button("qStop",()=>C()?.stopSeries());button("qStopNow",()=>C()?.stopNow());
  button("qEditPro",()=>go("prompts"));button("qZip",()=>zipResults());
  button("qLevelRules",()=>window.oriaPrompt?.setLevel("rules",{switchMode:false}));button("qLevelOllama",()=>window.oriaPrompt?.setLevel("ollama",{switchMode:false}));
- buildQuickHair();buildQuickAppearance();button("qMaskIris",()=> $("maskIris").click());
+ buildQuickHair();buildQuickAppearance();buildQuickAge();button("qMaskIris",()=> $("maskIris").click());
 }
 /* 2.1 : coiffure en mode rapide (mêmes réglages que le panneau PRO « Coiffure & couleurs »). */
-const Q_HAIR=[["hair","Coupe",["Préserver","Court","Mi-longs","Long","Crête courte","Crête longue","Rasé","Crâne chauve","Dégradé","Coupe asymétrique","Tresses","Dreadlocks"]],["hairTexture","Texture",null],["hairColor","Couleur",null]];
+const Q_HAIR=[["hair","Coupe",["Préserver","Court","Mi-longs","Long","Crête courte","Crête longue","Crâne rasé + mèche unique","Rasé","Crâne chauve","Dégradé","Coupe asymétrique","Tresses","Dreadlocks"]],["hairTexture","Texture",null],["hairColor","Couleur",null]];
 const SWATCH={"Noirs":"#151515","Bruns foncés":"#3b2416","Châtains":"#6a4428","Blonds":"#d8b45c","Blond platine":"#ece6d4","Roux":"#b4471c","Auburn":"#8a3b1c","Gris":"#9a9a9a","Poivre et sel":"#7a7a7a","Blancs":"#f0f0f0","Rouge vif":"#e01a1a","Rose":"#f2a0c8","Violet":"#7a2fd0","Bleu électrique":"#1f6bff","Vert":"#14905a","Turquoise":"#18c0b0","Orange":"#f07818","Argent":"#c0c4cc","Arc-en-ciel":"linear-gradient(90deg,#e01a1a,#f2c80f,#1f9a3a,#1f6bff,#7a2fd0)"};
 function buildQuickHair(){
  const box=$("qHair");box.replaceChildren();
@@ -69,28 +69,42 @@ function buildQuickHair(){
  const row=el("div",{class:"form-grid q-hair-more"});
  for(const id of ["hairHighlights","hairOmbre"]){const sel=el("select",{"aria-label":id==="hairHighlights"?"Mèches":"Dégradé de couleur","data-mirror":id,onchange:e=>{setField(id,e.target.value);fire($("p_"+id))}});for(const v of optionsOf(id))sel.append(el("option",{value:v,text:v}));row.append(el("label",{},id==="hairHighlights"?"Mèches":"Dégradé de couleur",sel))}
  row.append(el("label",{"data-show":"accent"},"Couleur des mèches",el("input",{type:"color",value:$("hairColor2").value,"aria-label":"Couleur des mèches ou du dégradé",oninput:e=>{$("hairColor2").value=e.target.value;fire($("hairColor2"),"input")}})));
- box.append(row,el("p",{id:"qHairHint",class:"small muted"}));
+ const CREATIVE=optionsOf("hair").slice(optionsOf("hair").indexOf("Undercut")).filter(v=>v!=="Personnalisée");
+ const cre=el("select",{"aria-label":"Coupes créatives","data-creative":"",onchange:e=>{if(!e.target.value)return;setField("hair",e.target.value);identityPrompt=false;fire($("p_hair"))}},el("option",{value:"",text:"Coupes créatives…"}),...CREATIVE.map(v=>el("option",{value:v,text:v})));
+ const lockRow=el("div",{class:"form-grid q-lock","data-show":"lock"});
+ for(const [id,title] of [["lockPosition","Position de la mèche"],["lockLength","Longueur de la mèche"],["lockColor","Couleur de la mèche"]]){const sel=el("select",{"aria-label":title,"data-mirror":id,onchange:e=>{setField(id,e.target.value);fire($("p_"+id))}});for(const v of optionsOf(id))sel.append(el("option",{value:v,text:v}));lockRow.append(el("label",{},title,sel))}
+ box.append(el("label",{class:"q-creative"},"Autres coupes",cre),lockRow,row,el("p",{id:"qHairHint",class:"small muted"}));
+}
+function buildQuickAge(){
+ const box=$("qAge");if(!box)return;box.replaceChildren();
+ for(const [id,title] of [["ageGroup","Âge (sujet fictif)"],["ageExact","Âge précis"]]){const sel=el("select",{"aria-label":title,"data-mirror":id,onchange:e=>{setField(id,e.target.value);fire($("p_"+id))}});for(const v of optionsOf(id))sel.append(el("option",{value:v,text:id==="ageExact"&&v!=="Libre"?v+" ans":v}));box.append(el("label",{},title,sel))}
+ box.append(el("p",{id:"qAgeHint",class:"small muted"}));
 }
 function buildQuickAppearance(){
  const box=$("qAppearance");box.replaceChildren();
- for(const [id,title] of [["origin","Origine du sujet fictif"],["eyeColor","Couleur des iris"],["skinFinish","Finition de la peau"],["skin","Texture de base"]]){
+ for(const [id,title] of [["origin","Origine du sujet fictif"],["eyeColor","Couleur des iris"],["eyeIntensity","Intensité des iris"],["skinFinish","Finition de la peau"],["skinIntensity","Intensité de la finition"],["skin","Texture de base"]]){
   const sel=el("select",{"aria-label":title,"data-mirror":id,onchange:e=>{setField(id,e.target.value);fire($("p_"+id))}});
   for(const v of optionsOf(id))sel.append(el("option",{value:v,text:v}));
   box.append(el("label",{},title,sel));
  }
 }
 function renderQuickAppearance(){
- for(const sel of $$("#qAppearance [data-mirror]")){const p=$("p_"+sel.dataset.mirror);sel.value=p.value;sel.disabled=p.disabled;}
+ for(const sel of $$("#qAppearance [data-mirror]")){const p=$("p_"+sel.dataset.mirror);sel.value=p.value;sel.disabled=p.disabled;if(/Intensity$/.test(sel.dataset.mirror))sel.parentElement.hidden=p.disabled;}
+ for(const sel of $$("#qAge [data-mirror]")){const p=$("p_"+sel.dataset.mirror);sel.value=p.value;sel.disabled=p.disabled}
+ const ah=$("qAgeHint");if(ah)ah.textContent=reference?"Photo réelle : l’âge n’est jamais modifié.":"Facultatif, pour un sujet fictif. Ta description reste prioritaire.";
  $("qMaskIris").disabled=$("maskIris").disabled;
  $("qAppearanceHint").textContent=(reference?"Photo réelle : origine conservée. ":"Origine facultative, sujet fictif. ")+($("p_eyeColor").disabled?"Yeux fermés : couleur des iris non visible. ":"Noir et blanc + iris colorés : Color Splash automatique si activé.");
 }
 function renderQuickHair(){
+ const lock=val("hair")==="Crâne rasé + mèche unique";const lr=$("qHair").querySelector('[data-show="lock"]');if(lr)lr.hidden=!lock;const mr=$("qHair").querySelector(".q-hair-more");if(mr)mr.hidden=lock;
+ const cr=$("qHair").querySelector("[data-creative]");if(cr)cr.value=[...cr.options].some(o=>o.value===val("hair"))?val("hair"):"";
+ const colG=$("qHair").querySelector('[data-field="hairColor"]');if(colG){colG.hidden=lock;colG.previousElementSibling.hidden=lock}
  for(const g of $$("#qHair [data-field]"))for(const b of g.querySelectorAll("[data-value]")){const on=b.dataset.value===val(g.dataset.field);b.classList.toggle("selected",on);if(b.tagName==="BUTTON")b.setAttribute("aria-pressed",String(on))}
  for(const s2 of $$("#qHair [data-mirror]"))s2.value=val(s2.dataset.mirror);
  const pk=$("qHair").querySelector('input[type=color][aria-label="Couleur personnalisée"]');if(pk&&document.activeElement!==pk)pk.value=$("hairColor1").value;
  const acc=$("qHair").querySelector('[data-show="accent"]');if(acc)acc.hidden=!(val("hairHighlights")==="Mèches de couleur"||val("hairOmbre")==="Vers une 2e couleur");
  const bald=val("hair")==="Crâne chauve";for(const id of ["hairTexture","hairColor"]){const g=$("qHair").querySelector('[data-field="'+id+'"]');if(g)g.classList.toggle("disabled",bald)}
- const sp=oriaHairSpec({...hairMenus()});if($("qHairHint"))$("qHairHint").textContent=bald?"Crâne chauve : texture et couleur ne s’appliquent pas.":sp.en?"Dans le prompt : "+sp.en:"Libre : la coiffure n’est pas imposée (ta description reste prioritaire).";
+ const sp=oriaHairSpec({...hairMenus()});if($("qHairHint"))$("qHairHint").textContent=lock?"Mèche unique isolée (pas une crête) : "+sp.en+".":bald?"Crâne chauve : texture et couleur ne s’appliquent pas.":sp.en?"Dans le prompt : "+sp.en:"Libre : la coiffure n’est pas imposée (ta description reste prioritaire).";
 }
 function chooseTask(id){
  if(id==="improve"||id==="restore"){applyRestorePreset(id==="improve"?"improve":"old");go("restore");return}
@@ -153,6 +167,7 @@ async function quickGenerate(){
 }
 
 /* ---------- 4. Notes du prompt, prompt exact, modification ---------- */
+V2.renderQuick=()=>{if($("rapide")?.classList.contains("active"))renderQuick()};
 V2.splashForPrompt=()=>window.oriaSplash?.forPrompt()||null;
 V2.onPromptUpdate=ctx=>{
  const notes=[];const quickOnly=promptMode!=="smart";if(!ctx&&window.oriaPrompt)ctx=window.oriaPrompt.context();
@@ -323,11 +338,12 @@ async function checkActiveWorkflow(){
 if($("checkModels")){button("checkModels",checkModels);button("checkWorkflow",checkActiveWorkflow)}
 
 /* ---------- 8. Données : sauvegarde, import, retour à l'état 1.9 ---------- */
-function oriaKeys(){const out={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("oria.")&&!/^oria\.backupV(19|20)$/.test(k))out[k]=localStorage.getItem(k)}return out}
-function refreshDataCard(){try{const k=oriaKeys(),size=Object.values(k).reduce((s,v)=>s+v.length,0),b=localStorage.getItem("oria.backupV19");const meta=b?JSON.parse(b):null;$("dataSummary").textContent=Object.keys(k).length+" éléments · "+(size/1024).toFixed(0)+" Ko"+(meta?" · copie 1.9 du "+new Date(meta.date).toLocaleDateString("fr-FR"):"");$("restoreV19").hidden=!meta;const b20=localStorage.getItem("oria.backupV20");const m20=b20?JSON.parse(b20):null;$("restoreV20").hidden=!m20;if(m20)$("dataSummary").textContent+=" · copie 2.0 du "+new Date(m20.date).toLocaleDateString("fr-FR")}catch{$("dataSummary").textContent="Stockage du navigateur inaccessible."}}
-button("exportData",()=>{const blob=new Blob([JSON.stringify({app:"ORIA Portrait Studio",version:"2.1",date:new Date().toISOString(),data:oriaKeys()},null,1)],{type:"application/json"});const url=URL.createObjectURL(blob),a=el("a",{href:url,download:timedName("ORIA_Sauvegarde_donnees","json")});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);toast("Sauvegarde exportée.")});
+function oriaKeys(){const out={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("oria.")&&!/^oria\.backupV(19|20|21)$/.test(k))out[k]=localStorage.getItem(k)}return out}
+function refreshDataCard(){try{const k=oriaKeys(),size=Object.values(k).reduce((s,v)=>s+v.length,0),b=localStorage.getItem("oria.backupV19");const meta=b?JSON.parse(b):null;$("dataSummary").textContent=Object.keys(k).length+" éléments · "+(size/1024).toFixed(0)+" Ko"+(meta?" · copie 1.9 du "+new Date(meta.date).toLocaleDateString("fr-FR"):"");$("restoreV19").hidden=!meta;const b20=localStorage.getItem("oria.backupV20");const m20=b20?JSON.parse(b20):null;$("restoreV20").hidden=!m20;if(m20)$("dataSummary").textContent+=" · copie 2.0 du "+new Date(m20.date).toLocaleDateString("fr-FR");const b21=localStorage.getItem("oria.backupV21");const m21=b21?JSON.parse(b21):null;$("restoreV21").hidden=!m21;if(m21)$("dataSummary").textContent+=" · copie 2.1 du "+new Date(m21.date).toLocaleDateString("fr-FR")}catch{$("dataSummary").textContent="Stockage du navigateur inaccessible."}}
+button("exportData",()=>{const blob=new Blob([JSON.stringify({app:"ORIA Portrait Studio",version:"2.2",date:new Date().toISOString(),data:oriaKeys()},null,1)],{type:"application/json"});const url=URL.createObjectURL(blob),a=el("a",{href:url,download:timedName("ORIA_Sauvegarde_donnees","json")});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);toast("Sauvegarde exportée.")});
 button("importData",()=>$("importDataFile").click());
 $("importDataFile").addEventListener("change",async()=>{const f=$("importDataFile").files[0];$("importDataFile").value="";if(!f)return;try{const d=JSON.parse(await f.text());if(d?.app!=="ORIA Portrait Studio"||!d.data||typeof d.data!=="object")throw Error("Ce fichier n’est pas une sauvegarde ORIA.");const entries=Object.entries(d.data).filter(([k,v])=>k.startsWith("oria.")&&typeof v==="string");if(!entries.length)throw Error("Sauvegarde vide.");if(!confirm("Remplacer les réglages actuels par cette sauvegarde ("+entries.length+" éléments) ? Les images de Mes portraits ne sont pas touchées."))return;for(const [k,v] of entries)localStorage.setItem(k,v);location.reload()}catch(e){toast("Import impossible : "+e.message)}});
+button("restoreV21",()=>{try{const b=JSON.parse(localStorage.getItem("oria.backupV21"));if(!b?.keys)throw Error("Aucune copie disponible.");if(!confirm("Revenir aux réglages tels qu’ils étaient au premier lancement de la 2.2 ? Les workflows ajoutés depuis sont conservés."))return;for(const [k,v] of Object.entries(b.keys)){if(k==="oria.workflowLibrary"&&localStorage.getItem(k))continue;localStorage.setItem(k,v)}location.reload()}catch(e){toast(e.message)}});
 button("restoreV20",()=>{try{const b=JSON.parse(localStorage.getItem("oria.backupV20"));if(!b?.keys)throw Error("Aucune copie disponible.");if(!confirm("Revenir aux réglages tels qu’ils étaient au premier lancement de la 2.1 ? Les workflows ajoutés depuis sont conservés."))return;for(const [k,v] of Object.entries(b.keys)){if(k==="oria.workflowLibrary"&&localStorage.getItem(k))continue;localStorage.setItem(k,v)}location.reload()}catch(e){toast(e.message)}});
 button("restoreV19",()=>{try{const b=JSON.parse(localStorage.getItem("oria.backupV19"));if(!b?.keys)throw Error("Aucune copie disponible.");if(!confirm("Revenir aux réglages tels qu’ils étaient au premier lancement de la 2.0 ? Les workflows ajoutés depuis sont conservés."))return;for(const [k,v] of Object.entries(b.keys)){if(k==="oria.workflowLibrary"&&localStorage.getItem(k))continue;localStorage.setItem(k,v)}localStorage.setItem("oria.v2PromptMigrated","true");location.reload()}catch(e){toast(e.message)}});
 

@@ -111,6 +111,10 @@ const fields=[
 ["origin","Origine du sujet fictif",Object.entries(ORIA_APPEARANCE.ORIGINS)],
 ["eyeColor","Couleur des iris",Object.entries(ORIA_APPEARANCE.EYE_COLORS).map(([k,v])=>[k,v[0]])],
 ["skinFinish","Finition de la peau",Object.entries(ORIA_APPEARANCE.SKIN_FINISH)],
+["skinIntensity","Intensité de la finition",Object.entries(ORIA_APPEARANCE.SKIN_INTENSITY)],
+["eyeIntensity","Intensité des iris",Object.entries(ORIA_APPEARANCE.EYE_INTENSITY)],
+["ageGroup","Âge du sujet fictif",Object.keys(ORIA_APPEARANCE.AGE_GROUPS).map(k=>[k,k])],
+["ageExact","Âge précis",[["Libre",""],...Array.from({length:101},(_,i)=>[String(i),i+" ans"])]],
 ["place","Environnement",[["Studio professionnel","professional photography studio"],["Studio maison","simple home studio"],["Intérieur intimiste","intimate indoor setting"],["Fenêtre","beside a window"],["Parc","outdoor park"],["Forêt","forest setting"],["Plage","seaside setting"],["Montagne","mountain setting"],["Désert","desert setting at sunset"],["Ville nocturne","nighttime city street"],["Fond noir","seamless black background"],["Fond gris","plain grey background"]]],
 ["light","Éclairage",[["Éclairage sculpté","sculpted directional tungsten lighting"],["Rembrandt","Rembrandt lighting"],["Softbox","large diffused softbox"],["Papillon","butterfly lighting"],["Split","split lighting"],["Contre-jour","backlighting with rim light"],["Lumière réfléchie","bounced soft light"],["Lumière naturelle","natural daylight"],["Lumière filtrée","dappled filtered light"],["Tamisée","dim soft lighting"],["Projection","projected patterned light"],["Lumière UV","blacklight-inspired ultraviolet light"],["Clamshell","clamshell beauty lighting"]]],
 ["frame","Cadrage",ORIA_FRAMES.map(f=>f.slice(0,2))],
@@ -124,18 +128,21 @@ const fields=[
 ["effect","Effet principal",ORIA_EFFECTS],
 ["effect2","Effet secondaire",ORIA_EFFECTS],
 ["skin","Peau",[["Naturelle","natural unretouched skin texture, realistic pores"],["Douce","subtle natural skin smoothing, preserved texture"],["Éditoriale","refined editorial skin texture, no plastic effect"]]],
-["hair","Coupe",[["Préserver","preserve the existing hairstyle"],["Court","short hair"],["Mi-longs","shoulder-length hair"],["Long","long flowing hair"],["Crête courte","short mohawk with shaved sides"],["Crête longue","tall long mohawk with shaved sides"],["Rasé","buzz-cut shaved hair"],["Crâne chauve","completely bald clean-shaven head"],["Dégradé","skin fade haircut with short sides"],["Coupe asymétrique","asymmetrical haircut"],["Tresses","braided hair"],["Dreadlocks","dreadlocks"],["Ondulé","wavy hair"],["Bouclé","curly hair"],["Attaché","tied-back hair"],["Coiffé en arrière","slicked-back hair"],["Frange","hair with bangs"],["Au naturel","natural hairstyle"],["Personnalisée",""]]],
+["hair","Coupe",[["Préserver","preserve the existing hairstyle"],["Court","short hair"],["Mi-longs","shoulder-length hair"],["Long","long flowing hair"],["Crête courte","short mohawk with shaved sides"],["Crête longue","tall long mohawk with shaved sides"],["Rasé","buzz-cut shaved hair"],["Crâne chauve","completely bald clean-shaven head"],["Dégradé","skin fade haircut with short sides"],["Coupe asymétrique","asymmetrical haircut"],["Tresses","braided hair"],["Dreadlocks","dreadlocks"],["Ondulé","wavy hair"],["Bouclé","curly hair"],["Attaché","tied-back hair"],["Coiffé en arrière","slicked-back hair"],["Frange","hair with bangs"],["Au naturel","natural hairstyle"],...Object.keys(ORIA_HAIR.HAIR_STYLE).slice(Object.keys(ORIA_HAIR.HAIR_STYLE).indexOf("Crâne rasé + mèche unique"),-1).map(k=>[k,ORIA_HAIR.HAIR_STYLE[k]]),["Personnalisée",""]]],
 ["hairTexture","Texture",Object.keys(ORIA_HAIR.HAIR_TEXTURE).map(k=>[k,ORIA_HAIR.HAIR_TEXTURE[k]])],
 ["hairColor","Couleur des cheveux",Object.keys(ORIA_HAIR.HAIR_COLOR).map(k=>[k,ORIA_HAIR.HAIR_COLOR[k][0]])],
 ["hairHighlights","Mèches",Object.keys(ORIA_HAIR.HAIR_HIGHLIGHT).map(k=>[k,ORIA_HAIR.HAIR_HIGHLIGHT[k]])],
 ["hairOmbre","Dégradé de couleur",Object.keys(ORIA_HAIR.HAIR_OMBRE).map(k=>[k,ORIA_HAIR.HAIR_OMBRE[k]])],
+["lockPosition","Position de la mèche",Object.entries(ORIA_HAIR.LOCK_POS)],
+["lockLength","Longueur de la mèche",[["Longue",""],...Object.entries(ORIA_HAIR.LOCK_LEN).filter(([k])=>k!=="Longue")]],
+["lockColor","Couleur de la mèche",Object.keys(ORIA_HAIR.HAIR_COLOR).map(k=>[k,ORIA_HAIR.HAIR_COLOR[k][0]])],
 ["ratio","Format",Object.keys(ORIA_RATIOS).map(r=>[r,r+" composition"])]
 ];
 fields.push(...ORIA_POSE_FIELDS);
 let guideReady=false,customSize=false,translated=null;
 const poseIds=["head","eyes","gaze","orientation","expression","body","camera","mouth","frame"];
-const APPEARANCE_IDS=["origin","eyeColor","skinFinish"];
-const HAIR_IDS=["hair","hairTexture","hairColor","hairHighlights","hairOmbre"];
+const APPEARANCE_IDS=["origin","eyeColor","skinFinish","skinIntensity","eyeIntensity","ageGroup","ageExact"];
+const HAIR_IDS=["hair","hairTexture","hairColor","hairHighlights","hairOmbre","lockPosition","lockLength","lockColor"];
 // 2.1 : réglages complémentaires de la coiffure (texte libre et couleurs du sélecteur).
 function hairExtra(){return {custom:$("hairCustom")?.value||"",color1:$("hairColor1")?.value||"#d01c1c",color2:$("hairColor2")?.value||"#1f6bff"}}
 function hairMenus(){const h={...hairExtra()};for(const id of HAIR_IDS)h[id]=$("p_"+id)?.value;return h}
@@ -336,12 +343,26 @@ function refreshAppearanceUI(){
  const closed=(active.eyes||val("eyes"))==="Fermés";
  $("p_origin").disabled=reference;
  $("p_eyeColor").disabled=closed;
- const msg=reference?"Photo réelle : origine conservée. ":"Origine facultative, pour un sujet fictif. ";
+ $("p_ageGroup").disabled=$("p_ageExact").disabled=reference;
+ $("p_eyeIntensity").disabled=closed||val("eyeColor")==="Préserver";
+ $("p_skinIntensity").disabled=val("skinFinish")==="Libre";
+ const msg=reference?"Photo réelle : origine et âge conservés. ":"Origine et âge facultatifs, pour un sujet fictif. ";
  const eye=closed?"Yeux fermés : les iris ne seront pas visibles. ":"Noir et blanc + couleur des iris : Color Splash automatique (si activé). ";
  $("maskIris").disabled=closed||val("eyeColor")==="Préserver"||!window.oriaSplash;
  $("appearanceHint").textContent=msg+eye+(promptMode==="free"?"Mode libre : ces menus ne modifient pas ton texte.":"La peau conserve ses détails naturels.");
 }
-function refreshHairUI(){const h=hairMenus();$("hairCustomLabel").hidden=h.hair!=="Personnalisée";$("hairColor1Label").hidden=h.hairColor!=="Personnalisée";$("hairColor2Label").hidden=!(h.hairHighlights==="Mèches de couleur"||h.hairOmbre==="Vers une 2e couleur");const bald=h.hair==="Crâne chauve";for(const id of ["hairTexture","hairColor","hairHighlights","hairOmbre"])$("p_"+id).disabled=bald;const sp=oriaHairSpec(h);$("hairHint").textContent=bald?"Crâne chauve : texture et couleur ne s’appliquent pas.":sp.en?"Prompt : "+sp.en+(sp.chromatic&&val("primary")==="Monochrome"?" — noir et blanc actif : la couleur sera gardée en couleur sélective.":""):"Facultatif : ce que tu écris dans la description reste prioritaire."}
+// 2.2 — réinitialisation individuelle des modules (seuls les réglages du module sont remis à zéro).
+const RESET_GROUPS={pose:["head","eyes","gaze","orientation","expression","body","camera","mouth"],hair:HAIR_IDS,appearance:[...APPEARANCE_IDS,"skin"],photo:["place","light","primary","secondary","lens","aperture","effect","effect2"]};
+function resetModule(name){
+ const ids=RESET_GROUPS[name];if(!ids)return;
+ for(const id of ids){const f=fields.find(x=>x[0]===id);if(f){setField(id,f[2][0][0])}}
+ if(name==="hair"){$("hairCustom").value="";}
+ identityPrompt=false;updatePrompt();window.oriaV2?.renderQuick?.();
+ toast("Module réinitialisé : "+({pose:"pose",hair:"coiffure",appearance:"visage & peau",photo:"lumière & effets"}[name])+". Les autres réglages sont conservés.");
+}
+window.oriaReset=resetModule;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-reset]");if(!b)return;if(b.dataset.reset==="splash")window.oriaSplash?.reset?.();else resetModule(b.dataset.reset)});
+function refreshHairUI(){const h=hairMenus();const lock=h.hair==="Crâne rasé + mèche unique";for(const id of ["lockPosition","lockLength","lockColor"])$("p_"+id).parentElement.hidden=!lock;for(const id of ["hairColor","hairHighlights","hairOmbre"])$("p_"+id).parentElement.hidden=lock;$("hairCustomLabel").hidden=h.hair!=="Personnalisée";$("hairColor1Label").hidden=!(lock?h.lockColor==="Personnalisée":h.hairColor==="Personnalisée");$("hairColor2Label").hidden=!(h.hairHighlights==="Mèches de couleur"||h.hairOmbre==="Vers une 2e couleur");const bald=h.hair==="Crâne chauve";if(lock){const sp=oriaHairSpec(h);$("hairHint").textContent="Mèche unique (pas une crête) : "+sp.en+".";return}for(const id of ["hairTexture","hairColor","hairHighlights","hairOmbre"])$("p_"+id).disabled=bald;const sp=oriaHairSpec(h);$("hairHint").textContent=bald?"Crâne chauve : texture et couleur ne s’appliquent pas.":sp.en?"Prompt : "+sp.en+(sp.chromatic&&val("primary")==="Monochrome"?" — noir et blanc actif : la couleur sera gardée en couleur sélective.":""):"Facultatif : ce que tu écris dans la description reste prioritaire."}
 for(const id of HAIR_IDS)$("p_"+id).addEventListener("change",refreshHairUI);
 button("maskIris",()=>{const c=ORIA_APPEARANCE.EYE_COLORS[val("eyeColor")];if(c?.[1])window.oriaSplash?.prepareEyeMask(c[1])});
 button("modeSmart",()=>changePromptMode("smart"));button("modeGuided",()=>changePromptMode("guided"));button("modeFree",()=>changePromptMode("free"));

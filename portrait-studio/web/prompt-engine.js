@@ -42,7 +42,16 @@ function oriaColorName(hex){
 }
 
 // ---------- Coiffures ----------
-const HAIR_STYLE={"Préserver":"","Court":"short hair","Mi-longs":"shoulder-length hair","Long":"long flowing hair","Crête courte":"short mohawk with shaved sides","Crête longue":"tall long mohawk with shaved sides","Rasé":"buzz-cut shaved hair","Crâne chauve":"completely bald clean-shaven head","Dégradé":"skin fade haircut with short sides","Coupe asymétrique":"asymmetrical haircut","Tresses":"braided hair","Dreadlocks":"dreadlocks","Attaché":"tied-back hair","Coiffé en arrière":"slicked-back hair","Frange":"hair with bangs","Au naturel":"natural hairstyle","Ondulé":"wavy hair","Bouclé":"curly hair","Personnalisée":""};
+const HAIR_STYLE={"Préserver":"","Court":"short hair","Mi-longs":"shoulder-length hair","Long":"long flowing hair","Crête courte":"short mohawk with shaved sides","Crête longue":"tall long mohawk with shaved sides","Rasé":"buzz-cut shaved hair","Crâne chauve":"completely bald clean-shaven head","Dégradé":"skin fade haircut with short sides","Coupe asymétrique":"asymmetrical haircut","Tresses":"braided hair","Dreadlocks":"dreadlocks","Attaché":"tied-back hair","Coiffé en arrière":"slicked-back hair","Frange":"hair with bangs","Au naturel":"natural hairstyle","Ondulé":"wavy hair","Bouclé":"curly hair",
+ // 2.2 — coiffures créatives
+ "Crâne rasé + mèche unique":"LOCK","Undercut":"undercut with shaved sides and longer top","Pompadour":"voluminous pompadour","Chignon haut":"high top-knot bun","Macarons":"two space buns","Afro volumineux":"voluminous rounded afro","Tresses collées":"neat cornrow braids","Queue de cheval haute":"sleek high ponytail","Mulet":"modern mullet haircut","Coupe géométrique":"sharp geometric bob haircut","Pixie":"short textured pixie cut","Coupe wolf":"shaggy layered wolf cut","Personnalisée":""};
+// 2.2 — mèche unique sur crâne rasé (à ne pas confondre avec une crête : une seule mèche isolée).
+const LOCK_POS={"Frontale":"at the front hairline, falling over the forehead","Sommet":"at the crown of the head","Côté gauche":"on the left side of the head","Côté droit":"on the right side of the head","Arrière":"at the back of the head"};
+const LOCK_LEN={"Courte":"short","Mi-longue":"chin-length","Longue":"long shoulder-length","Très longue":"very long waist-length"};
+// 2.2 — âge des sujets fictifs : [min, max, adjectif, nom].
+const AGE_GROUPS={"Libre":null,"Bébé (0-2 ans)":[0,2,"infant","baby"],"Enfant (3-12 ans)":[3,12,"young","child"],"Adolescent (13-17 ans)":[13,17,"teenage","teenager"],"Jeune adulte (18-29 ans)":[18,29,"young adult","young adult"],"Adulte (30-49 ans)":[30,49,"adult","adult"],"Âge mûr (50-64 ans)":[50,64,"middle-aged","middle-aged person"],"Senior (65 ans et +)":[65,110,"elderly","senior person"]};
+const SKIN_INTENSITY={"Naturelle":"","Légère":"subtle light","Prononcée":"pronounced","Très marquée":"strongly emphasized"};
+const EYE_INTENSITY={"Naturelle":"","Douce":"soft muted","Vive":"vivid saturated","Lumineuse":"luminous bright"};
 const HAIR_TEXTURE={"Libre":"","Lisses":"straight","Ondulés":"wavy","Bouclés":"curly","Frisés":"tightly curled","Crépus":"coily afro-textured"};
 const HAIR_COLOR={"Libre":["",0],"Noirs":["jet-black",0],"Bruns foncés":["dark brown",0],"Châtains":["chestnut brown",0],"Blonds":["golden blond",0],"Blond platine":["platinum blond",0],"Roux":["natural copper-red",1],"Auburn":["auburn",1],"Gris":["grey",0],"Poivre et sel":["salt-and-pepper",0],"Blancs":["white",0],
  "Rouge vif":["vivid red",1],"Rose":["pastel pink",1],"Violet":["violet",1],"Bleu électrique":["electric blue",1],"Vert":["emerald green",1],"Turquoise":["turquoise",1],"Orange":["bright orange",1],"Argent":["metallic silver",0],"Arc-en-ciel":["rainbow multicolored",1],"Personnalisée":["",1]};
@@ -51,6 +60,15 @@ const HAIR_OMBRE={"Aucun":"","Racines foncées":"dark roots fading to lighter en
 const BALD=v=>v==="Crâne chauve";
 // h : {hair, hairTexture, hairColor, hairHighlights, hairOmbre, custom, color1, color2}
 function oriaHairSpec(h={}){
+ if(h.hair==="Crâne rasé + mèche unique"){
+  let [c,ch]=HAIR_COLOR[h.lockColor]||["",0];
+  if(h.lockColor==="Personnalisée"){const n=oriaColorName(h.color1);c=n.en;ch=n.chromatic?1:0}
+  const tex=HAIR_TEXTURE[h.hairTexture]||"",len=LOCK_LEN[h.lockLength]||LOCK_LEN["Longue"],pos=LOCK_POS[h.lockPosition]||LOCK_POS["Frontale"];
+  const en="clean-shaven head and a single isolated "+[len,tex,c].filter(Boolean).join(" ")+" lock of hair "+pos+", the rest of the scalp completely shaved, not a mohawk";
+  const keep=["single isolated","lock of hair"];if(c&&ch)keep.push(c.split(" ").pop());
+  return {en,lock:true,color:c?{en:c,chromatic:!!ch,hex:h.lockColor==="Personnalisée"?h.color1:null}:null,chromatic:!!ch,parts:[h.hair,h.lockLength,h.lockColor].filter(v=>v&&v!=="Libre"),mustKeep:keep,negative:"mohawk, crest of hair, strip of hair along the scalp, full head of hair",
+   ignored:[h.hairHighlights&&h.hairHighlights!=="Aucune"?"Mèches":"",h.hairOmbre&&h.hairOmbre!=="Aucun"?"Dégradé de couleur":"",h.hairColor&&!["Libre",""].includes(h.hairColor)?"Couleur des cheveux":""].filter(Boolean)};
+ }
  const style=h.hair==="Personnalisée"?String(h.custom||"").trim():HAIR_STYLE[h.hair]||"";
  if(BALD(h.hair))return {en:HAIR_STYLE["Crâne chauve"],color:null,chromatic:false,parts:["Crâne chauve"],mustKeep:["bald"]};
  const tex=HAIR_TEXTURE[h.hairTexture]||"";
@@ -71,7 +89,7 @@ function oriaHairSpec(h={}){
  en=en.replace(/\bwavy wavy\b/,"wavy").replace(/\bcurly curly\b/,"curly").replace(/\s+/g," ").trim();
  if(hl)en+=" with "+hl;if(om)en+=(hl?" and ":" with ")+om;
  const keep=[];if(colorEN&&chrom)keep.push(colorEN.split(" ").pop());if(/mohawk/.test(en))keep.push("mohawk");
- return {en,color:colorEN?{en:colorEN,chromatic:!!chrom,hex:h.hairColor==="Personnalisée"?h.color1:null}:null,chromatic:!!chrom||accentChromatic,parts:[h.hair,h.hairTexture,h.hairColor].filter(v=>v&&!["Préserver","Libre"].includes(v)),mustKeep:keep};
+ return {negative:/mohawk/.test(en)?"single isolated lock of hair, bald scalp on top":"",en,color:colorEN?{en:colorEN,chromatic:!!chrom,hex:h.hairColor==="Personnalisée"?h.color1:null}:null,chromatic:!!chrom||accentChromatic,parts:[h.hair,h.hairTexture,h.hairColor].filter(v=>v&&!["Préserver","Libre"].includes(v)),mustKeep:keep};
 }
 
 // 2.1 Plus — choix indépendants de l'origine, des iris et de la finition photographique.
@@ -89,6 +107,24 @@ function oriaAppearance(m={},opt={}){
  const eye=(!opt.closed&&!opt.identity&&!explicitEye)?chosen[0]:"";
  const finish=(!opt.identity&&!explicitSkin)?SKIN_FINISH[m.skinFinish]||"":"";
  return {origin,eye,hex:eye?chosen[1]:null,finish,explicitEye,explicitOrigin,explicitSkin};
+}
+
+const ART_RE=/\b(double exposure|surreal|gold leaf|stained glass|butterfl(?:y|ies)|colou?red smoke|smoke|holi powder|prism(?:atic)?|neon|hologra(?:m|phic)|glitter|petals|paint splash(?:es)?|splash(?:es)?|ink|watercolou?r|kintsugi|origami|fractal|mirror|reflections?|bubbles|feathers|flower crown|crown|mask|face paint|tattoos?|freckles|vitiligo|scars?|gold paint|chrome|liquid metal|light painting|bokeh|silhouette|levitating|floating|underwater|fire|flames|ice|frost|snowflakes)\b/gi;
+// 2.2 — âge : la description prime ; photo réelle : l'âge n'est jamais modifié.
+function oriaAge(m={},text="",opt={}){
+ const t=FOLD(text),notes=[],g=AGE_GROUPS[m.ageGroup]||null,exact=/^\d+$/.test(String(m.ageExact||""))?Number(m.ageExact):null;
+ if(!g&&exact===null)return {phrase:"",noun:"",minor:false,notes};
+ if(opt.reference||opt.identity){notes.push({type:"auto",text:"Photo réelle : l’âge n’est jamais modifié ; le choix d’âge est ignoré."});return {phrase:"",noun:"",minor:false,notes}}
+ const txtAge=/\b(\d{1,3})\s*(?:ans|an|years?[- ]old|yo)\b/.exec(t);
+ if(txtAge){notes.push({type:"priorite",text:"Ta description indique déjà un âge ("+txtAge[1]+" ans) : le menu Âge est ignoré."});return {phrase:"",noun:"",minor:Number(txtAge[1])<18,notes,textAge:Number(txtAge[1])}}
+ let age=exact,minor;
+ if(g&&exact!==null&&(exact<g[0]||exact>g[1]))notes.push({type:"conflit",text:"⚠ Contradiction possible : âge précis "+exact+" ans hors de la catégorie « "+m.ageGroup+" ». L’âge précis est utilisé ; vérifie ton choix."});
+ minor=age!==null?age<18:g[1]<18;
+ const adultWord=/\b(homme|femme|monsieur|madame|dame|man|woman|gentleman|lady|grand-?pere|grand-?mere|grandfather|grandmother|mari|epouse)\b/.test(t),childWord=/\b(bebe|enfant|garcon|fillette|petite fille|petit garcon|ado|adolescente?|baby|child|boy|girl|kid|teenager)\b/.test(t);
+ if(minor&&adultWord){notes.push({type:"conflit",text:"⚠ Contradiction possible : ta description parle d’un adulte, mais l’âge choisi est celui d’un mineur. Ta description est prioritaire : le menu Âge est ignoré."});return {phrase:"",noun:"",minor:false,notes}}
+ if(!minor&&childWord&&/\b(bebe|enfant|garcon|fillette|petite fille|petit garcon|baby|child|boy|kid)\b/.test(t)){notes.push({type:"conflit",text:"⚠ Contradiction possible : ta description parle d’un enfant, mais l’âge choisi est adulte. Ta description est prioritaire : le menu Âge est ignoré."});return {phrase:"",noun:"",minor:true,notes}}
+ if(age!==null)return {phrase:age===0?"newborn":age+"-year-old",noun:age<3?"baby":age<13?"child":age<18?"teenager":"person",minor,notes,age};
+ return {phrase:g[2],noun:g[3],minor,notes};
 }
 
 // ---------- Analyse de la description ----------
@@ -124,6 +160,7 @@ function oriaColorRequests(text){
 }
 function textHairStyle(text){
  const t=FOLD(text||"");
+ if(/\b(meche unique|une seule meche|meche isolee|single (isolated )?lock|crane rase avec (une )?meche)\b/.test(t))return "lock";
  if(/\b(crete|iroquoise|mohawk)\b/.test(t))return "mohawk";
  if(/\b(chauve|crane rase|crane lisse|bald)\b/.test(t))return "bald";
  if(/\b(dreadlocks?|dreads|locks)\b/.test(t))return "dreadlocks";
@@ -150,7 +187,7 @@ function oriaBuildPrompt(s){
  // 1. Intentions explicites (pose, cadrage, noir et blanc…) : prioritaires sur les menus.
  const res=V.oriaResolve(text,menus);for(const n of res.notes)notes.push(n);const ov=res.overrides;const eff=k=>ov[k]!==undefined?ov[k]:menus[k];
  // 2. Coiffure : le texte prime sur les menus.
- const hairText=textHairStyle(text),hairMenu=oriaHairSpec({...(s.hair||{}),hair:menus.hair,hairTexture:menus.hairTexture,hairColor:menus.hairColor,hairHighlights:menus.hairHighlights,hairOmbre:menus.hairOmbre});
+ const hairText=textHairStyle(text),hairMenu=oriaHairSpec({...(s.hair||{}),hair:menus.hair,hairTexture:menus.hairTexture,hairColor:menus.hairColor,hairHighlights:menus.hairHighlights,hairOmbre:menus.hairOmbre,lockPosition:menus.lockPosition,lockLength:menus.lockLength,lockColor:menus.lockColor});
  // 3. Analyse clause par clause : ce qui est rendu par une section dédiée est retiré du texte libre.
  const requests=oriaColorRequests(text);
  const rules=(V.ORIA_TEXT_RULES||[]).map(r=>new RegExp(r[3].source,"g"));
@@ -162,7 +199,7 @@ function oriaBuildPrompt(s){
  }else{
   for(const field of [subjectFR,extraFR]){
    // Les segments sont traduits séparément pour garder le sens de chaque détail.
-   const segs=String(field).split(/[,;\n]+|\s(?=(?:avec|with)\s)/i).map(x=>x.trim().replace(/^(?:avec|with)\s+/i,"").replace(/^(?:(?:un|une|le|la|a|an|the)\s+)?(?:portrait|photo|photographie|image|picture)(?:\s+(?:en\s+)?(?:noir et blanc|noir & blanc|couleur|black and white))?(?:\s+(?:de|d'|d’|of))?\s*/i,"")).filter(Boolean);
+   const segs=String(field).split(/[,;\n]+|(?<!\b(?:double exposition|double exposure|surimpression|fusion|fusionne|melange|melangee|mélange|mélangée|entoure|entouré|entourée|couronne|composition|collage)\s*(?:\S+\s+){0,2})\s(?=(?:avec|with)\s)/i).map(x=>x.trim().replace(/^(?:avec|with)\s+/i,"").replace(/^(?:(?:un|une|le|la|a|an|the)\s+)?(?:portrait|photo|photographie|image|picture)(?:\s+(?:en\s+)?(?:noir et blanc|noir & blanc|couleur|black and white))?(?:\s+(?:de|d'|d’|of))?\s*/i,"")).filter(Boolean);
    for(const seg of segs){
     let f=" "+FOLD(seg)+" ";
     // Yeux fermés : un regard demandé ailleurs est incompatible → retiré et signalé (jamais en silence).
@@ -181,7 +218,15 @@ function oriaBuildPrompt(s){
   }
  }
  if(gazeDrop.length)notes.push({type:"priorite",text:"Yeux fermés : « "+gazeDrop.join(" », « ")+" » retiré (regard et yeux fermés sont incompatibles)."});
+ // 2.2 — contradictions involontaires sur la coiffure (signalées, jamais corrigées en silence).
+ if(hairText==="lock"&&/\b(crete|iroquoise|mohawk)\b/.test(FOLD(text)))notes.push({type:"conflit",text:"⚠ Contradiction possible : ta description parle à la fois d’une mèche unique et d’une crête. Une crête est une bande de cheveux du front à la nuque ; une mèche unique est isolée. Précise ton choix."});
+ else if(hairText==="mohawk"&&menus.hair==="Crâne rasé + mèche unique")notes.push({type:"conflit",text:"⚠ Contradiction possible : la description demande une crête, le menu une mèche unique. Ta description est prioritaire (crête)."});
+ else if(hairText==="lock"&&/^Crête/.test(menus.hair||""))notes.push({type:"conflit",text:"⚠ Contradiction possible : la description demande une mèche unique, le menu une crête. Ta description est prioritaire (mèche unique)."});
+ if(!hairText&&hairMenu.lock&&hairMenu.ignored.length)notes.push({type:"conflit",text:"Crâne rasé + mèche unique : « "+hairMenu.ignored.join(" », « ")+" » ne s’applique pas (le reste du crâne est rasé). Choisis la couleur dans « Couleur de la mèche »."});
+ if(!hairText&&BALD(menus.hair)&&(!EMPTY(menus.hairColor)||!EMPTY(menus.hairTexture)))notes.push({type:"conflit",text:"⚠ Contradiction possible : crâne chauve avec une couleur ou une texture de cheveux. Ces menus sont ignorés."});
  if(hairText&&!EMPTY(menus.hair)&&hairMenu.parts.length)notes.push({type:"priorite",text:"Ta description précise la coiffure : les menus « Coiffure » sont ignorés."});
+ // 2.2 — demandes artistiques complexes : leurs éléments clés sont protégés (contrôle final et reformulation Ollama).
+ for(const o of parts.other){const m=o.match(ART_RE);if(m)for(const k of m)must.add(k.toLowerCase())}
  const hairEN=parts.hair.length?parts.hair.join(", "):hairText?"":hairMenu.en;
  for(const k of hairMenu.mustKeep)if(!parts.hair.length&&!hairText)must.add(k);
  // 4. Noir et blanc + couleurs demandées → couleur sélective (jamais de suppression silencieuse).
@@ -195,6 +240,13 @@ function oriaBuildPrompt(s){
  if(ap.explicitEye&&menus.eyeColor&&menus.eyeColor!=="Préserver")notes.push({type:"priorite",text:"La couleur des yeux écrite dans ta description prime sur le menu."});
  if(ap.explicitOrigin&&menus.origin&&menus.origin!=="Libre"&&!s.reference)notes.push({type:"priorite",text:"L’origine écrite dans ta description prime sur le menu."});
  if(ap.explicitSkin&&menus.skinFinish&&menus.skinFinish!=="Libre")notes.push({type:"priorite",text:"La finition de peau écrite dans ta description prime sur le menu."});
+ // 2.2 — âge du sujet fictif.
+ const age=oriaAge(menus,text,{reference:s.reference,identity:s.identity});for(const n of age.notes)notes.push(n);
+ if(age.minor&&ap.finish&&!["Hydratée / fraîche","Mate","Texturée / pores visibles"].includes(menus.skinFinish)){notes.push({type:"conflit",text:"Sujet mineur : la finition « "+menus.skinFinish+" » n’est pas appliquée (finitions naturelles uniquement)."});ap.finish=""}
+ // 2.2 — intensités de la finition de peau et des iris.
+ const skinInt=SKIN_INTENSITY[menus.skinIntensity]||"",eyeInt=EYE_INTENSITY[menus.eyeIntensity]||"";
+ if(skinInt&&ap.finish)ap.finish=skinInt+" "+ap.finish;else if(skinInt&&!ap.finish&&!ap.explicitSkin&&!s.identity)notes.push({type:"conflit",text:"Intensité de finition choisie sans finition de peau : elle n’a aucun effet."});
+ ap.eyeShown=eyeInt&&ap.eye?eyeInt+" "+ap.eye:ap.eye;if(eyeInt&&ap.eye){}else if(eyeInt&&!ap.eye&&!closed&&!s.identity)notes.push({type:"conflit",text:"Intensité des iris choisie sans couleur d’iris : elle n’a aucun effet."});
  const chromatic=requests.filter(r=>r.color.chromatic&&!(closed&&r.zone==="eyes"));
  if(ap.eye)chromatic.push({zone:"eyes",zoneFR:"iris",item:"irises",color:{en:ap.eye,fr:menus.eyeColor,hex:ap.hex,chromatic:true},menuEye:true});
  if(!parts.hair.length&&!hairText&&hairMenu.chromatic)chromatic.push({zone:"hair",zoneFR:"cheveux",item:"hair",color:{en:hairMenu.color?.en||"colored",chromatic:true},menu:true});
@@ -205,7 +257,7 @@ function oriaBuildPrompt(s){
  }
  if((mono||zones.length)&&chromatic.length){
   if(splash.auto===false&&!zones.length){monoNote={type:"auto",text:"Tout en noir et blanc demandé : les couleurs ("+chromatic.map(c=>c.zoneFR+" "+c.color.fr).join(", ")+") seront rendues en nuances de gris."}}
-  else for(const c of chromatic){if(selective.some(x=>x.zone===c.zone))continue;const nm=c.menuEye?"irises":c.zone==="hair"?((/(mohawk|dreadlocks|braids|bun|ponytail|highlights|fringe|bangs)/.exec(hairEN||c.item||"")||["hair"])[0]):c.zone==="clothing"||c.zone==="accessory"?(V.oriaTranslateFR(c.item).text||zoneName[c.zone]):zoneName[c.zone];selective.push({zone:c.zone,name:nm,colorEN:c.color.en,hex:c.color.hex,level:c.menuEye?"natural":"vivid saturated",auto:true})}
+  else for(const c of chromatic){if(selective.some(x=>x.zone===c.zone))continue;const nm=c.menuEye?"irises":c.zone==="hair"?((/(lock of hair|mohawk|dreadlocks|braids|bun|ponytail|highlights|fringe|bangs)/.exec(hairEN||c.item||"")||["hair"])[0]):c.zone==="clothing"||c.zone==="accessory"?(V.oriaTranslateFR(c.item).text||zoneName[c.zone]):zoneName[c.zone];selective.push({zone:c.zone,name:nm,colorEN:c.color.en,hex:c.color.hex,level:c.menuEye?({"Douce":"subtle muted","Vive":"vivid saturated","Lumineuse":"vivid saturated"}[menus.eyeIntensity]||"natural"):"vivid saturated",auto:true})}
  }
  if(ap.eye&&selective.some(x=>x.zone==="eyes"&&!x.auto))notes.push({type:"auto",text:"La zone Yeux réglée dans Color Splash est prioritaire sur le menu des iris."});
  const autoSel=selective.filter(x=>x.auto);
@@ -225,23 +277,28 @@ function oriaBuildPrompt(s){
  const place=en("place",menus.place),light=en("light",menus.light);
  const colorsLight=mono||selective.length?"":[en("primary",menus.primary),menus.secondary&&menus.secondary!==menus.primary?en("secondary",menus.secondary):""].filter(Boolean).join(" with ");
  const effects=[en("effect",menus.effect),menus.effect2!==menus.effect?en("effect2",menus.effect2):""].filter(Boolean).filter(x=>!(mono||selective.length)||!/\b(color|colour|teal|orange|neon|glow)\b/i.test(x));
+ if((mono||selective.length)&&(!["Neutre","Monochrome",""].includes(menus.primary||"")||!["Aucune","Neutre",""].includes(menus.secondary||"")))notes.push({type:"conflit",text:"Noir et blanc : les lumières colorées des menus (« "+[menus.primary,menus.secondary].filter(x=>x&&!["Neutre","Monochrome","Aucune"].includes(x)).join(" », « ")+" ») ne sont pas transmises."});
+ const droppedFx=[en("effect",menus.effect),en("effect2",menus.effect2)].filter(x=>x&&(mono||selective.length)&&/\b(color|colour|teal|orange|neon|glow)\b/i.test(x));
+ if(droppedFx.length)notes.push({type:"conflit",text:"Noir et blanc : "+droppedFx.length+" effet(s) coloré(s) des menus non transmis."});
  const skin=[en("skin",menus.skin),ap.finish].filter(Boolean).join(", ");
- const appearance=[ap.origin?"fictional subject of "+ap.origin:"",ap.eye&&!selective.some(x=>x.zone==="eyes")&&!mono?ap.eye+" irises, preserve eye shape":"",ap.finish].filter(Boolean);
+ const appearance=[ap.origin?"fictional subject of "+ap.origin:"",ap.eye&&!selective.some(x=>x.zone==="eyes")&&!mono?ap.eyeShown+" irises, preserve eye shape":"",ap.finish].filter(Boolean);
  if(ap.origin)must.add(ap.origin);
- if(ap.eye&&!mono&&!selective.some(x=>x.zone==="eyes"))must.add(ap.eye+" irises");
+ if(ap.eye&&!mono&&!selective.some(x=>x.zone==="eyes"))must.add(ap.eyeShown+" irises");
  if(ap.finish)must.add(ap.finish);
  let signature=String(s.signature||"");
  if(mono||selective.length)signature=signature.replace(/[^.]*\b(amber|golden|blue glow|warm|teal|orange|magenta|cyan|colou?r(ed|ful)?|neon)\b[^.]*\.?/gi,"").trim();
  const excl=V.oriaExclusions(text);
  // Couleur
  let colorLine="";
- if(selective.length){const plural=n=>/s$|hair$/.test(n)&&n!=="hair"||/eyes|lips/.test(n);
+ if(selective.length){const plural=n=>n!=="lock of hair"&&(/s$|hair$/.test(n)&&n!=="hair"||/eyes|lips/.test(n));
   const desc=selective.map(x=>{const v=x.keepOriginal?"natural color":(/^(vivid|deep|pastel|muted|bright|metallic|electric|neon)\b/.test(x.colorEN)?x.colorEN:(x.level==="natural"?"":x.level==="subtle muted"?"muted ":"vivid ")+x.colorEN)+" color";return "the "+x.name+" "+(plural(x.name)?"keep their ":"keeps its ")+v.trim()});
   colorLine="Black-and-white photograph with selective color: the whole image is monochrome greyscale, only "+joinList(desc)+"."+(selective.some(x=>x.name==="irises")?" Color only the irises; keep the pupils, sclera and eyelids monochrome.":"");
  }else if(mono)colorLine="Black-and-white photograph, rich monochrome tonal range, deep blacks and clean highlights.";
  // Sujet
  const art=x=>!x||/^(a|an|the|his|her|their|two|three|four|several|\d+ )\b/i.test(x)||/^(\w+ )?(men|women|people|children|family|couple)\b/i.test(x)&&!/^a /i.test(x)?x:(/^[aeiou]/i.test(x)&&!/^(one|uni|eu)/i.test(x)?"an ":"a ")+x;
- const subjectCore=parts.person[0]?(source==="ollama"?parts.person[0]:art(parts.person[0])):(ref||!(hairEN||parts.other.length)?"":"a person");
+ if(age.phrase&&parts.person[0]&&!/\b\d+-year-old|\b(infant|baby|toddler|child|teenage|teenager|elderly|middle-aged)\b/i.test(parts.person[0]))parts.person[0]=age.phrase+" "+parts.person[0].replace(/^(a|an|the)\s+/i,"");
+ if(age.phrase&&/\d/.test(age.phrase))must.add(age.phrase);
+ const subjectCore=parts.person[0]?(source==="ollama"?parts.person[0]:art(parts.person[0])):(ref?"":age.phrase?art(/\d|newborn/.test(age.phrase)?age.phrase+" "+age.noun:age.noun):!(hairEN||parts.other.length)?"":"a person");
  const hairArt=h=>/^(a|an|the)\b/i.test(h)||!/\b(mohawk|haircut|bun|fade|bob|head|ponytail)\b/.test(h)?h:art(h);
  const subjectBits=[subjectCore];
  if(hairEN)subjectBits.push((subjectCore?"with ":"")+hairArt(hairEN));
@@ -276,6 +333,7 @@ function oriaBuildPrompt(s){
  if(!closed&&!s.identity)negTerms.push("asymmetrical pupils, crossed eyes");
  if(selective.length)negTerms.push("fully colored photo, color bleeding, colored skin, sepia"+(selective.some(x=>x.zone==="background")?"":", colored background"));
  else if(mono)negTerms.push("color, colorful, saturated colors, sepia tint");
+ if(!hairText&&hairMenu.negative&&!parts.hair.length)negTerms.push(hairMenu.negative);
  if(fam==="tags")negTerms.push("cartoon, painting, 3d render, plastic skin, deformed hands, extra fingers");
  negTerms.push("distorted facial anatomy, waxy skin, excessive skin smoothing, low detail, compression artifacts, unwanted text, watermark");
  // Une couleur demandée ne doit jamais se retrouver dans le négatif.
@@ -303,7 +361,7 @@ function oriaRewriteBrief(built,model){
   prompt:"DRAFT:\n"+built.positive+"\n\nESSENTIAL (must appear): "+(built.mustKeep.join(", ")||"none")+"\nTARGET MODEL: "+model};
 }
 
-const api={ORIA_APPEARANCE:{ORIGINS,EYE_COLORS,SKIN_FINISH},oriaAppearance,oriaBuildPrompt,oriaHairSpec,oriaColorName,oriaColorRequests,oriaFamily,oriaEnsureKept,oriaRewriteBrief,ORIA_HAIR:{HAIR_STYLE,HAIR_TEXTURE,HAIR_COLOR,HAIR_HIGHLIGHT,HAIR_OMBRE}};
+const api={ORIA_APPEARANCE:{ORIGINS,EYE_COLORS,SKIN_FINISH,AGE_GROUPS,SKIN_INTENSITY,EYE_INTENSITY},oriaAppearance,oriaAge,oriaBuildPrompt,oriaHairSpec,oriaColorName,oriaColorRequests,oriaFamily,oriaEnsureKept,oriaRewriteBrief,ORIA_HAIR:{HAIR_STYLE,HAIR_TEXTURE,HAIR_COLOR,HAIR_HIGHLIGHT,HAIR_OMBRE,LOCK_POS,LOCK_LEN}};
 Object.assign(root,api);
 if(typeof module!=="undefined")module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
