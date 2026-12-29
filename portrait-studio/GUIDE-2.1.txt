@@ -1,4 +1,53 @@
-﻿ORIA PORTRAIT STUDIO PRO 2.1 — CE QUI CHANGE ET COMMENT S'EN SERVIR
+﻿ORIA PORTRAIT STUDIO PRO 2.1 PLUS
+================================
+Mise à jour de la version 2.1 de Claude Code (29 décembre 2026).
+Même raccourci « ORIA Portrait Studio PRO 2.1 », même dossier d'installation
+PortraitStudio21, même logo, mêmes données et même adresse locale. Aucun
+nouveau fournisseur, aucun téléchargement de modèle. L'installeur conserve
+une sauvegarde de la 2.1 existante.
+
+INSTALLATION
+1. Fermer ORIA et sa console Python (fenêtre noire).
+   ComfyUI et Ollama peuvent rester ouverts.
+2. Extraire entièrement ce ZIP, ouvrir le dossier extrait.
+3. Double-cliquer sur Install-ORIA.cmd. La même icône du bureau est actualisée.
+   L'en-tête et le pied de page affichent désormais 2.1 PLUS.
+Ne pas effacer les anciennes versions ni les données du navigateur avant
+d'avoir vérifié que tout fonctionne.
+
+VISAGE & PEAU : Créer (Rapide) ou Prompts (PRO)
+- Origine : facultative pour une création fictive, désactivée avec référence.
+- Couleur des iris : Préserver par défaut, couleurs naturelles et fantaisie.
+- Texture de base : naturelle, douce, éditoriale ; finition indépendante :
+  hydratée, satinée, humide, mouillée avec gouttes, brume, huilée, mate, texturée.
+- Noir et blanc + iris verts : choisir un style N&B, yeux ouverts, Iris verts.
+  Si l'option automatique de Color Splash est active, le prompt demande
+  que seuls les iris soient colorés (hors autres zones choisies).
+  Les yeux fermés restent prioritaires.
+- Retoucher les iris au masque : choisir une couleur puis cliquer le bouton.
+  Dans Color Splash, choisir la photo ou la dernière création, sélectionner
+  les deux iris au pinceau ou à la baguette ; ajuster intensité/saturation.
+  L'original reste intact ; exporter un nouveau fichier. Les autres zones
+  sont conservées. Pas de reconnaissance automatique du visage.
+- Pour une vraie photo, garder « Préserver » pour les iris et « Libre »
+  pour la finition si aucune transformation n'est souhaitée. Le mode
+  Restauration reste séparé. Pour un effet créatif, utiliser un workflow
+  avec entrée image, comme Qwen Image Edit, et choisir explicitement
+  l'effet voulu. Le modèle peut modifier le visage malgré les consignes :
+  comparer avec l'original.
+- Prompt libre : aucune modification automatique du texte.
+
+VÉRIFICATIONS PLUS
+16 tests du moteur 2.1 + 19 tests 2.0 + 14 tests Plus + test du guide :
+réussis en Node. Test de pont Python simulé réussi. Fichiers JS vérifiés.
+Pas d'exécution de Windows, pas de test visuel Chromium disponible et
+pas d'inférence réelle avec les modèles de l'ASUS dans cet environnement.
+Les choix de peau et d'origine guident le modèle ; la réussite visuelle
+dépend de ComfyUI. La retouche locale des iris utilise un masque manuel.
+
+--- Guide original 2.1 conservé ---
+
+ORIA PORTRAIT STUDIO PRO 2.1 — CE QUI CHANGE ET COMMENT S'EN SERVIR
 Tout ce que tu connais de la 2.0 est conservé (logo, interface, modes
 Rapide/PRO, 400 styles, restauration, ComfyUI, galerie, compositions).
 

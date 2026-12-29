@@ -4,7 +4,7 @@
 $ErrorActionPreference = 'Stop'
 function Step($t) { Write-Host "  - $t" -ForegroundColor Cyan }
 Write-Host ''
-Write-Host '  ORIA PORTRAIT STUDIO PRO 2.1 - installation / mise à jour' -ForegroundColor Magenta
+Write-Host '  ORIA PORTRAIT STUDIO PRO 2.1 PLUS - installation / mise à jour' -ForegroundColor Magenta
 Write-Host ''
 $running = $false
 try {
@@ -63,7 +63,7 @@ $shortcut = $shell.CreateShortcut((Join-Path $desktop 'ORIA Portrait Studio PRO 
 $shortcut.TargetPath = Join-Path $target 'Start-ORIA.cmd'
 $shortcut.WorkingDirectory = $target
 $shortcut.IconLocation = (Join-Path $target 'ORIA_Studio_V12.ico') + ',0'
-$shortcut.Description = 'ORIA Portrait Studio PRO 2.1 - prompts intelligents, coiffures, Color Splash, local'
+$shortcut.Description = 'ORIA Portrait Studio PRO 2.1 - visage, iris, peau, Color Splash, local'
 $shortcut.Save()
 Step 'Raccourci Bureau « ORIA Portrait Studio PRO 2.1 » créé.'
 Write-Host ''

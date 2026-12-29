@@ -6,7 +6,7 @@ const fields=source.slice(source.indexOf("const fields=["),source.indexOf("let g
 const hairFns=source.slice(source.indexOf("const HAIR_IDS="),source.indexOf("function hairMenus(){"))+source.slice(source.indexOf("function hairMenus(){")).split("\n")[0]+"\n";
 const prompt=hairFns+source.slice(source.indexOf("function makePrompt(language"),source.indexOf("function refreshPromptClearButtons"));
 const pure=fs.readFileSync(path.join(root,"portrait-guide.js"),"utf8");
-const presets=fs.readFileSync(path.join(root,"presets.js"),"utf8")+"\n"+fs.readFileSync(path.join(root,"v2-prompt.js"),"utf8").replace(/^"use strict";/,"")+"\n"+fs.readFileSync(path.join(root,"prompt-engine.js"),"utf8").replace(/^"use strict";/,"")+"\nvar ORIA_HAIR=window.ORIA_HAIR,oriaHairSpec=window.oriaHairSpec;";
+const presets=fs.readFileSync(path.join(root,"presets.js"),"utf8")+"\n"+fs.readFileSync(path.join(root,"v2-prompt.js"),"utf8").replace(/^"use strict";/,"")+"\nObject.assign(window,{oriaTranslateFR,oriaResolve,oriaExclusions,ORIA_FOLD,ORIA_TEXT_RULES});\n"+fs.readFileSync(path.join(root,"prompt-engine.js"),"utf8").replace(/^"use strict";/,"")+"\nvar ORIA_HAIR=window.ORIA_HAIR,oriaHairSpec=window.oriaHairSpec,ORIA_APPEARANCE=window.ORIA_APPEARANCE,oriaBuildPrompt=window.oriaBuildPrompt;";
 const test=`
 const data={};
 const $=id=>data[id]||=( {value:""} );
@@ -36,6 +36,9 @@ assert(oriaSize("4:5",1,64).every(x=>x%64===0));
 assert.equal(ORIA_PRESETS.length,400);
 const nodes=oriaDimensionNodes({"13":{class_type:"EmptyLatentImage",inputs:{width:1024,height:1344}},"14":{class_type:"ImageScale",inputs:{width:1024,height:1344}}});
 assert.equal(nodes.length,1);assert.equal(nodes[0][0],"13");
-console.log("PASS : poses, FR/EN, modèles, tailles et détection de nœud");
+reference=false;setField("eyes","Ouverts");setField("origin","Coréenne");setField("eyeColor","Verts");setField("skinFinish","Huilée / gloss");$("subject").value="homme";$("promptModel").value="FLUX";
+const plus=makePrompt("en");assert(plus.includes("Korean heritage"));assert(plus.includes("green color"));assert(plus.includes("oil sheen"));
+reference=true;assert(!makePrompt("en").includes("Korean heritage"));
+console.log("PASS : poses, FR/EN, modèles, tailles, détection de nœud et guidage Plus");
 `;
 vm.runInContext(presets+"\n"+pure+"\n"+fields+"\n"+prompt+"\n"+test,ctx);

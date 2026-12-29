@@ -74,6 +74,23 @@ function oriaHairSpec(h={}){
  return {en,color:colorEN?{en:colorEN,chromatic:!!chrom,hex:h.hairColor==="Personnalisée"?h.color1:null}:null,chromatic:!!chrom||accentChromatic,parts:[h.hair,h.hairTexture,h.hairColor].filter(v=>v&&!["Préserver","Libre"].includes(v)),mustKeep:keep};
 }
 
+// 2.1 Plus — choix indépendants de l'origine, des iris et de la finition photographique.
+const ORIGINS={"Libre":"","Africaine":"African heritage","Ouest-africaine":"West African heritage","Est-africaine":"East African heritage","Nord-africaine":"North African heritage","Européenne":"European heritage","Méditerranéenne":"Mediterranean heritage","Japonaise":"Japanese heritage","Coréenne":"Korean heritage","Chinoise":"Chinese heritage","Sud-asiatique":"South Asian heritage","Sud-est asiatique":"Southeast Asian heritage","Moyen-Orient":"Middle Eastern heritage","Latino-américaine":"Latin American heritage","Océanienne":"Oceanian heritage","Métissée / multiple":"mixed heritage"};
+// [nom anglais, couleur du masque]. Les couleurs sont des options créatives, pas des déductions de l'origine.
+const EYE_COLORS={"Préserver":["",null],"Marron":["brown","#70482e"],"Noisette":["hazel","#99904c"],"Ambre":["amber","#c38a33"],"Verts":["green","#368354"],"Vert émeraude":["emerald green","#168558"],"Bleus":["blue","#357cba"],"Bleu glacier":["ice blue","#9ac8e6"],"Gris":["grey","#8a929a"],"Gris-bleu":["blue-grey","#708ca4"],"Turquoise":["turquoise","#2a9fa1"],"Violets (fantaisie)":["violet","#7854a4"],"Rouges (fantaisie)":["red","#b72c42"]};
+const SKIN_FINISH={"Libre":"","Hydratée / fraîche":"hydrated skin with subtle natural sheen and visible pores","Crème / satinée":"moisturized skin with a delicate satin sheen, no visible cream residue","Humide / rosée":"dewy damp skin, tiny specular highlights, realistic skin texture","Mouillée / gouttes d’eau":"wet facial skin with individual clear water droplets, realistic reflections and pores","Brume fine":"fine mist droplets on the face, fresh natural skin texture","Huilée / gloss":"subtle light oil sheen on facial skin, glossy specular highlights, preserved natural pores","Mate":"matte facial skin, soft diffuse highlights, realistic pores","Texturée / pores visibles":"detailed natural pores and fine skin texture, no smoothing"};
+// Texte explicite prioritaire. Pas d'analyse des photos dans cette fonction.
+function oriaAppearance(m={},opt={}){
+ const chosen=EYE_COLORS[m.eyeColor]||EYE_COLORS["Préserver"],text=FOLD(opt.text||"");
+ const explicitEye=!!opt.eyeText||/\b(?:yeux|iris|eyes?|irises)\s+(?:de couleur |couleur |sont |are )?(?:marron|bruns?|noisette|hazel|ambres?|amber|verts?|green|bleus?|blue|gris|grey|gray|turquoise|violets?|purple|red|rouges?)\b/.test(text)||/\b(?:brown|hazel|amber|green|blue|grey|gray|turquoise|violet|purple|red)\s+(?:eyes?|irises)\b/.test(text);
+ const explicitOrigin=/\b(?:origine|ascendance|heritage|ancestry|africain[e]?|african|europeen[ne]*|european|japonais[e]?|japanese|coreen[ne]*|korean|chinois[e]?|chinese|indien[ne]*|indian|metiss[eé]?|mixed race|latino|latina|asiatique|asian)\b/.test(text);
+ const explicitSkin=/\b(?:peau|visage|skin|face)\s+(?:tres |very )?(?:humide|mouille[e]?|huile[e]?|mate|satine[e]?|hydrat[eé]e?|creme[e]?|dewy|wet|damp|oily|matte|hydrated|glossy)|\b(?:wet|dewy|damp|oily|matte|hydrated)\s+(?:skin|face)\b|\b(?:gouttes d'eau|water droplets)\b/.test(text);
+ const origin=(!opt.reference&&!opt.identity&&!explicitOrigin)?ORIGINS[m.origin]||"":"";
+ const eye=(!opt.closed&&!opt.identity&&!explicitEye)?chosen[0]:"";
+ const finish=(!opt.identity&&!explicitSkin)?SKIN_FINISH[m.skinFinish]||"":"";
+ return {origin,eye,hex:eye?chosen[1]:null,finish,explicitEye,explicitOrigin,explicitSkin};
+}
+
 // ---------- Analyse de la description ----------
 const FEATURES=[
  ["hair","cheveux",/\b(cheveux|chevelure|crete|iroquoise|meches?|frange|tresses?|dreadlocks?|dreads|chignon|queue de cheval|coupe|coiffure|hair|mohawk|braids?|bangs|fringe|ponytail|afro|carre)\b/],
@@ -171,24 +188,33 @@ function oriaBuildPrompt(s){
  const presetMono=/black and white|monochrome/i.test(s.signature||"");
  const mono=eff("primary")==="Monochrome"||presetMono||!!s.artMonochrome;
  const splash=s.splash||{};const zones=(splash.enabled?splash.zones||[]:[]).filter(z=>z&&z.zone);
- const chromatic=requests.filter(r=>r.color.chromatic);
+ const closed=eff("eyes")==="Fermés"&&!s.identity;
+ const ap=oriaAppearance(menus,{reference:s.reference,identity:s.identity,closed,text,eyeText:requests.some(r=>r.zone==="eyes")});
+ if(s.reference&&menus.origin&&menus.origin!=="Libre")notes.push({type:"auto",text:"Photo de référence : le choix d’origine est ignoré ; l’identité et le teint sont conservés."});
+ if(closed&&((menus.eyeColor&&menus.eyeColor!=="Préserver")||zones.some(z=>z.zone==="eyes")))notes.push({type:"conflit",text:"Yeux fermés : les iris ne sont pas visibles. La couleur des yeux n'est pas appliquée ; la pose reste inchangée."});
+ if(ap.explicitEye&&menus.eyeColor&&menus.eyeColor!=="Préserver")notes.push({type:"priorite",text:"La couleur des yeux écrite dans ta description prime sur le menu."});
+ if(ap.explicitOrigin&&menus.origin&&menus.origin!=="Libre"&&!s.reference)notes.push({type:"priorite",text:"L’origine écrite dans ta description prime sur le menu."});
+ if(ap.explicitSkin&&menus.skinFinish&&menus.skinFinish!=="Libre")notes.push({type:"priorite",text:"La finition de peau écrite dans ta description prime sur le menu."});
+ const chromatic=requests.filter(r=>r.color.chromatic&&!(closed&&r.zone==="eyes"));
+ if(ap.eye)chromatic.push({zone:"eyes",zoneFR:"iris",item:"irises",color:{en:ap.eye,fr:menus.eyeColor,hex:ap.hex,chromatic:true},menuEye:true});
  if(!parts.hair.length&&!hairText&&hairMenu.chromatic)chromatic.push({zone:"hair",zoneFR:"cheveux",item:"hair",color:{en:hairMenu.color?.en||"colored",chromatic:true},menu:true});
  let selective=[],monoNote=null;
  const zoneName={hair:"hair",eyes:"eyes",lips:"lips",clothing:"clothing",accessory:"accessory",background:"background",custom:"object"};
  if(zones.length){
-  for(const z of zones){const name=z.zone==="custom"?(V.oriaTranslateFR(z.label||"").text||"selected object"):z.zone==="clothing"&&z.label?V.oriaTranslateFR(z.label).text:zoneName[z.zone];const col=z.mode==="color"?oriaColorName(z.hex).en:"";selective.push({zone:z.zone,name,colorEN:col,level:LEVEL(Number(z.intensity??80)),keepOriginal:z.mode!=="color"})}
+  for(const z of zones){if(closed&&z.zone==="eyes")continue;const name=z.zone==="custom"?(V.oriaTranslateFR(z.label||"").text||"selected object"):z.zone==="clothing"&&z.label?V.oriaTranslateFR(z.label).text:zoneName[z.zone];const col=z.mode==="color"?oriaColorName(z.hex).en:"";selective.push({zone:z.zone,name,colorEN:col,hex:z.hex,level:LEVEL(Number(z.intensity??80)),keepOriginal:z.mode!=="color"})}
  }
  if((mono||zones.length)&&chromatic.length){
   if(splash.auto===false&&!zones.length){monoNote={type:"auto",text:"Tout en noir et blanc demandé : les couleurs ("+chromatic.map(c=>c.zoneFR+" "+c.color.fr).join(", ")+") seront rendues en nuances de gris."}}
-  else for(const c of chromatic){if(selective.some(x=>x.zone===c.zone))continue;const nm=c.zone==="hair"?((/(mohawk|dreadlocks|braids|bun|ponytail|highlights|fringe|bangs)/.exec(hairEN||c.item||"")||["hair"])[0]):c.zone==="clothing"||c.zone==="accessory"?(V.oriaTranslateFR(c.item).text||zoneName[c.zone]):zoneName[c.zone];selective.push({zone:c.zone,name:nm,colorEN:c.color.en,level:"vivid saturated",auto:true})}
+  else for(const c of chromatic){if(selective.some(x=>x.zone===c.zone))continue;const nm=c.menuEye?"irises":c.zone==="hair"?((/(mohawk|dreadlocks|braids|bun|ponytail|highlights|fringe|bangs)/.exec(hairEN||c.item||"")||["hair"])[0]):c.zone==="clothing"||c.zone==="accessory"?(V.oriaTranslateFR(c.item).text||zoneName[c.zone]):zoneName[c.zone];selective.push({zone:c.zone,name:nm,colorEN:c.color.en,hex:c.color.hex,level:c.menuEye?"natural":"vivid saturated",auto:true})}
  }
+ if(ap.eye&&selective.some(x=>x.zone==="eyes"&&!x.auto))notes.push({type:"auto",text:"La zone Yeux réglée dans Color Splash est prioritaire sur le menu des iris."});
  const autoSel=selective.filter(x=>x.auto);
- if(autoSel.length)notes.push({type:"auto",text:"Noir et blanc + couleur demandée : couleur sélective appliquée automatiquement ("+autoSel.map(x=>x.name+" "+(x.colorEN||"")).join(", ")+"). Le reste de l'image reste en noir et blanc. Affinable dans Color Splash.",splash:autoSel.map(x=>({zone:x.zone,colorEN:x.colorEN}))});
+ if(autoSel.length)notes.push({type:"auto",text:"Noir et blanc + couleur demandée : couleur sélective appliquée automatiquement ("+autoSel.map(x=>x.name+" "+(x.colorEN||"")).join(", ")+"). Le reste de l'image reste en noir et blanc. Affinable dans Color Splash.",splash:autoSel.map(x=>({zone:x.zone,colorEN:x.colorEN,hex:x.hex}))});
  if(monoNote)notes.push(monoNote);
  for(const x of selective){if(x.colorEN)must.add(x.colorEN.split(" ").pop());}
  if(selective.length)must.add("selective color");
  // 5. Sections en anglais.
- const ref=!!s.reference,closed=eff("eyes")==="Fermés";
+ const ref=!!s.reference;
  const skipGaze=closed||eff("gaze")==="Libre";
  const pose=["head","eyes","orientation","gaze","body","mouth","expression"].filter(id=>!(id==="gaze"&&skipGaze)&&!(id==="expression"&&eff("mouth")==="Fermée"&&["Joyeuse","Sourire discret"].includes(eff("expression")))).map(id=>EMPTY(eff(id))?"":en(id,eff(id))).filter(Boolean);
  if(closed)must.add("closed");
@@ -199,7 +225,11 @@ function oriaBuildPrompt(s){
  const place=en("place",menus.place),light=en("light",menus.light);
  const colorsLight=mono||selective.length?"":[en("primary",menus.primary),menus.secondary&&menus.secondary!==menus.primary?en("secondary",menus.secondary):""].filter(Boolean).join(" with ");
  const effects=[en("effect",menus.effect),menus.effect2!==menus.effect?en("effect2",menus.effect2):""].filter(Boolean).filter(x=>!(mono||selective.length)||!/\b(color|colour|teal|orange|neon|glow)\b/i.test(x));
- const skin=en("skin",menus.skin);
+ const skin=[en("skin",menus.skin),ap.finish].filter(Boolean).join(", ");
+ const appearance=[ap.origin?"fictional subject of "+ap.origin:"",ap.eye&&!selective.some(x=>x.zone==="eyes")&&!mono?ap.eye+" irises, preserve eye shape":"",ap.finish].filter(Boolean);
+ if(ap.origin)must.add(ap.origin);
+ if(ap.eye&&!mono&&!selective.some(x=>x.zone==="eyes"))must.add(ap.eye+" irises");
+ if(ap.finish)must.add(ap.finish);
  let signature=String(s.signature||"");
  if(mono||selective.length)signature=signature.replace(/[^.]*\b(amber|golden|blue glow|warm|teal|orange|magenta|cyan|colou?r(ed|ful)?|neon)\b[^.]*\.?/gi,"").trim();
  const excl=V.oriaExclusions(text);
@@ -207,7 +237,7 @@ function oriaBuildPrompt(s){
  let colorLine="";
  if(selective.length){const plural=n=>/s$|hair$/.test(n)&&n!=="hair"||/eyes|lips/.test(n);
   const desc=selective.map(x=>{const v=x.keepOriginal?"natural color":(/^(vivid|deep|pastel|muted|bright|metallic|electric|neon)\b/.test(x.colorEN)?x.colorEN:(x.level==="natural"?"":x.level==="subtle muted"?"muted ":"vivid ")+x.colorEN)+" color";return "the "+x.name+" "+(plural(x.name)?"keep their ":"keeps its ")+v.trim()});
-  colorLine="Black-and-white photograph with selective color: the whole image is monochrome greyscale, only "+joinList(desc)+".";
+  colorLine="Black-and-white photograph with selective color: the whole image is monochrome greyscale, only "+joinList(desc)+"."+(selective.some(x=>x.name==="irises")?" Color only the irises; keep the pupils, sclera and eyelids monochrome.":"");
  }else if(mono)colorLine="Black-and-white photograph, rich monochrome tonal range, deep blacks and clean highlights.";
  // Sujet
  const art=x=>!x||/^(a|an|the|his|her|their|two|three|four|several|\d+ )\b/i.test(x)||/^(\w+ )?(men|women|people|children|family|couple)\b/i.test(x)&&!/^a /i.test(x)?x:(/^[aeiou]/i.test(x)&&!/^(one|uni|eu)/i.test(x)?"an ":"a ")+x;
@@ -216,7 +246,7 @@ function oriaBuildPrompt(s){
  const subjectBits=[subjectCore];
  if(hairEN)subjectBits.push((subjectCore?"with ":"")+hairArt(hairEN));
  const wear=x=>source!=="ollama"&&/\b(sweater|shirt|jacket|dress|gown|coat|suit|scarf|tie|skirt|hoodie|vest|t-shirt|turtleneck|blouse|kimono|outfit|uniform|jeans|trousers)\b/i.test(x)&&!/^(wearing|dressed|in |holding|with )/i.test(x)?"wearing "+art(x):x;
- const subject=[subjectBits.filter(Boolean).join(" "),...parts.other.map(wear)].filter(Boolean).join(", ");
+ const subject=[subjectBits.filter(Boolean).join(" "),...parts.other.map(wear),...appearance.filter(x=>x!==ap.finish)].filter(Boolean).join(", ");
  const ratio=s.size?.ratio||menus.ratio||"";const orient=ratio&&ratio.includes(":")?(()=>{const [a,b]=ratio.split(":").map(Number);return a>b?"horizontal":a<b?"vertical":"square"})():"";
  const format=ratio?orient+" "+ratio+" composition":"";
  const task=s.task||null;
@@ -229,13 +259,13 @@ function oriaBuildPrompt(s){
   const w=(t,k)=>t?"("+t+":"+k+")":"";
   const tags=[ref?"same person as reference photo, identical face":"photorealistic portrait photo",
    subject?w(subject,1.15):"",
-   ...(selective.length?["(selective color:1.3)","(monochrome background:1.1)",...selective.map(x=>w(x.keepOriginal?x.name+" in natural color":x.colorEN+" "+x.name,1.3))]:mono?["(black and white photo:1.2)","monochrome"]:[]),
+   ...(selective.length?["(selective color:1.3)","(monochrome background:1.1)",...selective.map(x=>w(x.keepOriginal?x.name+" in natural color":x.colorEN+" "+x.name,1.3)),colorLine]:mono?["(black and white photo:1.2)","monochrome"]:[]),
    ...pose.map(p=>/closed|bowed/.test(p)?w(p,1.2):p),frame,camera,format,place,light,colorsLight,lens,...effects,skin,
    ...(signature?signature.split(/[.;]\s*/).filter(Boolean).slice(0,3):[]),
    task?.text||"","highly detailed, sharp focus, natural skin texture, professional photography"].filter(Boolean);
   positive=tags.join(", ").replace(/\.\s*,/g,",").replace(/\s+/g," ");
  }else if(fam==="edit"&&ref){
-  positive=[lead,task?.text?sentence(task.text):"",[subjectCore,...parts.other].filter(x=>x&&x!=="a person").length?sentence("Subject: "+[subjectCore,...parts.other].filter(x=>x&&x!=="a person").join(", ")):"",hairEN?sentence("Change the hairstyle to "+hairEN):"",colorLine,pose.length?sentence("Set the pose: "+pose.join(", ")):"",sentence([frame,camera,format].filter(Boolean).join(", ")),sentence([place,light,colorsLight].filter(Boolean).join(", ")),withoutLine,"Do not change the person's identity or facial features.",finish].filter(Boolean).join(" ");
+  positive=[lead,task?.text?sentence(task.text):"",[subjectCore,...parts.other].filter(x=>x&&x!=="a person").length?sentence("Subject: "+[subjectCore,...parts.other].filter(x=>x&&x!=="a person").join(", ")):"",sentence(appearance.filter(x=>x!==ap.finish).join(", ")),ap.finish?sentence("Adjust only the skin finish: "+ap.finish):"",hairEN?sentence("Change the hairstyle to "+hairEN):"",colorLine,pose.length?sentence("Set the pose: "+pose.join(", ")):"",sentence([frame,camera,format].filter(Boolean).join(", ")),sentence([place,light,colorsLight].filter(Boolean).join(", ")),withoutLine,"Do not change the person's identity or facial features.",finish].filter(Boolean).join(" ");
  }else{
   positive=[lead,task?.text?sentence(task.text):"",sentence(subject),colorLine,pose.length?sentence(pose.join(", ")):"",sentence([frame,camera,format].filter(Boolean).join(", ")),sentence([place,light,colorsLight].filter(Boolean).join(", ")),sentence([lens,...effects,skin].filter(Boolean).join(", ")),signature?sentence(signature).replace(/([.!?])\s+([a-z])/g,(m,a,b)=>a+" "+b.toUpperCase()):"",withoutLine,finish].filter(Boolean).join(" ");
  }
@@ -256,14 +286,14 @@ function oriaBuildPrompt(s){
  const low=positive.toLowerCase(),missing=[...must].filter(m=>!low.includes(m.toLowerCase()));
  if(missing.length){positive+=" Essential details: "+missing.join(", ")+".";}
  const unknown=[...parts.unknown];
- return {positive,negative,notes,family:fam,source,unknown,partial:unknown.length>0,selective,mono,mustKeep:[...must],overrides:ov,exclusions:excl,hairEN,subject,sections:{lead,subject,colorLine,pose,frame,camera,format,place,light,colorsLight,lens,effects,skin,signature,finish}};
+ return {positive,negative,notes,family:fam,source,unknown,partial:unknown.length>0,selective,mono,mustKeep:[...must],overrides:ov,exclusions:excl,hairEN,subject,sections:{lead,subject,colorLine,pose,frame,camera,format,place,light,colorsLight,lens,effects,skin,appearance,signature,finish}};
 }
 
 // Vérifie qu'un prompt réécrit (Ollama) conserve les éléments essentiels ; complète sinon.
 // Contrôle après reformulation : tout élément essentiel perdu est réintroduit (la couleur sélective par sa phrase complète).
 function oriaEnsureKept(text,mustKeep,colorLine){
  let out=String(text||"").trim();const low=out.toLowerCase();let missing=(mustKeep||[]).filter(m=>!low.includes(String(m).toLowerCase()));
- if(colorLine&&missing.includes("selective color")){out=out.replace(/([^.])$/,"$1.")+" "+colorLine;const l2=out.toLowerCase();missing=missing.filter(m=>!l2.includes(String(m).toLowerCase()));return {text:missing.length?out+" Essential details: "+missing.join(", ")+".":out,missing:[...new Set([...(mustKeep||[]).filter(m=>!low.includes(String(m).toLowerCase()))])]}}
+ if(colorLine&&!low.includes(colorLine.toLowerCase())){out=out.replace(/([^.])$/,"$1.")+" "+colorLine;const l2=out.toLowerCase();missing=missing.filter(m=>!l2.includes(String(m).toLowerCase()));return {text:missing.length?out+" Essential details: "+missing.join(", ")+".":out,missing:[...new Set([...(mustKeep||[]).filter(m=>!low.includes(String(m).toLowerCase()))])]}}
  return {text:missing.length?out.replace(/([^.])$/,"$1.")+" Essential details: "+missing.join(", ")+".":out,missing};
 }
 // Consigne envoyée au modèle de langage local (niveau « Intelligent »).
@@ -273,7 +303,7 @@ function oriaRewriteBrief(built,model){
   prompt:"DRAFT:\n"+built.positive+"\n\nESSENTIAL (must appear): "+(built.mustKeep.join(", ")||"none")+"\nTARGET MODEL: "+model};
 }
 
-const api={oriaBuildPrompt,oriaHairSpec,oriaColorName,oriaColorRequests,oriaFamily,oriaEnsureKept,oriaRewriteBrief,ORIA_HAIR:{HAIR_STYLE,HAIR_TEXTURE,HAIR_COLOR,HAIR_HIGHLIGHT,HAIR_OMBRE}};
+const api={ORIA_APPEARANCE:{ORIGINS,EYE_COLORS,SKIN_FINISH},oriaAppearance,oriaBuildPrompt,oriaHairSpec,oriaColorName,oriaColorRequests,oriaFamily,oriaEnsureKept,oriaRewriteBrief,ORIA_HAIR:{HAIR_STYLE,HAIR_TEXTURE,HAIR_COLOR,HAIR_HIGHLIGHT,HAIR_OMBRE}};
 Object.assign(root,api);
 if(typeof module!=="undefined")module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);

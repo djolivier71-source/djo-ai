@@ -24,7 +24,16 @@ const API={
  state:()=>JSON.parse(JSON.stringify(S)),
  summary:()=>S.enabled&&S.zones.length?S.zones.map(z=>z.zone==="custom"?z.label||"objet":ZONES[z.zone].toLowerCase()).join(", "):"",
  // Reprend une proposition automatique du moteur (ex. noir et blanc + crête rouge).
- adopt:list=>{for(const x of list||[]){const z=addZone(x.zone);const hex=nameToHex(x.colorEN);if(hex){z.mode="color";z.hex=hex}}S.enabled=true;S.method=S.method||"prompt";save();render()},
+ adopt:list=>{for(const x of list||[]){const z=addZone(x.zone);const hex=/^#[0-9a-f]{6}$/i.test(x.hex||"")?x.hex:nameToHex(x.colorEN);if(hex){z.mode="color";z.hex=hex}}S.enabled=true;S.method="prompt";save();render()},
+ syncEyeMenu:value=>{
+  const z=S.zones.find(x=>x.zone==="eyes");if(!z||!S.enabled||S.method==="local")return;
+  const col=ORIA_APPEARANCE.EYE_COLORS[value];if(!col)return;
+  z.mode=col[1]?"color":"keep";if(col[1])z.hex=col[1];storage.set("splash21",S);render();
+ },
+ prepareEyeMask:hex=>{
+  const z=addZone("eyes",{mode:"color",hex,intensity:85});z.mode="color";z.hex=hex;S.active=z.id;S.method="local";
+  save();go("splash");render();draw();$("sStatus").textContent="Choisis une photo ou la dernière création. Peins uniquement les deux iris ; laisse les pupilles et le blanc de l’œil intacts. Les autres masques existants restent inchangés.";
+ },
  renderQuick,
  masks:()=>M
 };
@@ -162,7 +171,7 @@ function init(){
  button("sGenerate",async()=>{const c=window.oriaComfy;if(!c)return toast("ComfyUI n’est pas disponible ici.");if(!S.zones.length)return toast("Ajoute au moins une zone.");S.enabled=true;S.method="prompt";save();render();$("sGenStatus").textContent="Génération en cours…";try{const r=await c.runSeries({smart:true,label:"Color Splash"});$("sGenStatus").textContent=r.images+" image(s) reçue(s). Elles sont dans Créer et Mes portraits ; « Utiliser la dernière création » pour l’affiner au masque."}catch(err){$("sGenStatus").textContent=err.message}});
  render();renderQuick($("qSplash"));
 }
-init();
+init();updatePrompt();
 // Mise à jour quand la page est ouverte.
 const g0=window.go;if(typeof g0==="function"){window.go=go=function(page,...a){const r=g0.call(this,page,...a);if(page==="splash")render();return r}}
 })();

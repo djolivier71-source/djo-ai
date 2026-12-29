@@ -1,0 +1,30 @@
+"use strict";
+const assert=require("node:assert/strict"),path=require("node:path"),fs=require("node:fs"),vm=require("node:vm");
+global.window=global;vm.runInThisContext(fs.readFileSync(path.join(__dirname,"../web/portrait-guide.js"),"utf8"));
+require("../web/v2-prompt.js");const E=require("../web/prompt-engine.js");
+const menus={eyes:"Ouverts",origin:"Japonaise",eyeColor:"Verts",skinFinish:"Mouillée / gouttes d’eau"};
+const phrase=(id,v)=>id==="eyes"?(v==="Fermés"?"both eyes completely closed, no visible irises":"both eyes naturally open"):id==="head"?"head bowed downward":"";
+const build=(o={})=>E.oriaBuildPrompt({model:"FLUX",menus,phrase,...o});
+let n=0;const test=(name,f)=>{f();console.log("PASS "+name);n++};
+test("Création fictive couleur : origine, iris, peau",()=>{const r=build();assert.match(r.positive,/Japanese heritage/);assert.match(r.positive,/green irises/i);assert.match(r.positive,/individual clear water droplets/);assert.equal(r.selective.length,0)});
+test("Noir et blanc : exclusivement iris verts",()=>{const r=build({signature:"Black and white studio portrait"});assert.match(r.positive,/only the irises keep their green color/);assert.match(r.positive,/pupils, sclera and eyelids monochrome/);assert.equal(r.selective.length,1);assert.equal(r.selective[0].hex,"#368354");assert.doesNotMatch(r.negative,/\bgreen\b/)});
+test("SDXL reçoit aussi la consigne sélective",()=>{const r=build({model:"SDXL / RealVisXL",signature:"Black and white"});assert.match(r.positive,/only the irises keep their green color/);assert.match(r.positive,/\(selective color:1.3\)/)});
+test("Qwen référence : identité préservée, origine ignorée, peau appliquée",()=>{const r=build({model:"Qwen Image Edit",reference:true});assert.match(r.positive,/keep exactly the same person/);assert.doesNotMatch(r.positive,/Japanese/);assert.match(r.positive,/Adjust only the skin finish: wet facial skin/);assert.match(r.positive,/green irises/i)});
+test("Réglages neutres : aucune modification des iris ni de l'origine",()=>{const r=build({menus:{eyeColor:"Préserver",origin:"Libre",skinFinish:"Libre"},reference:true});assert.doesNotMatch(r.positive,/heritage|green irises|water droplets/)});
+test("Yeux fermés : iris masqués, aucun color splash automatique",()=>{const r=build({menus:{...menus,eyes:"Fermés",head:"Tête basse"},signature:"Black and white"});assert.match(r.positive,/eyes completely closed/);assert.doesNotMatch(r.positive,/green irises|selective color/);assert.equal(r.selective.length,0);assert.ok(r.notes.some(x=>/iris ne sont pas visibles/.test(x.text)))});
+test("Yeux fermés dans la description prioritaires",()=>{const r=build({subjectFR:"portrait homme, yeux fermés",signature:"Black and white"});assert.doesNotMatch(r.positive,/green irises|selective color/);assert.match(r.positive,/eyes completely closed/)});
+test("Texte couleur des yeux prioritaire",()=>{const r=build({subjectFR:"homme, yeux bleus",signature:"Black and white"});assert.match(r.positive,/blue/);assert.doesNotMatch(r.positive,/green irises/i);assert.equal(r.selective[0].colorEN,"blue")});
+test("Toutes les couleurs d'iris y compris noisette ou gris",()=>{for(const [v,col] of Object.entries(E.ORIA_APPEARANCE.EYE_COLORS)){if(!col[1])continue;const r=build({menus:{...menus,eyeColor:v},signature:"black and white"});assert.equal(r.selective[0].colorEN,col[0]);assert.equal(r.selective[0].hex,col[1])}});
+test("Color Splash désactivé explicitement : portrait monochrome",()=>{const r=build({signature:"Black and white",splash:{auto:false}});assert.doesNotMatch(r.positive,/green irises|selective color/);assert.ok(r.notes.some(x=>/gris/.test(x.text)))});
+test("Couleur choisie dans Color Splash prioritaire sur le menu",()=>{const r=build({splash:{enabled:true,zones:[{zone:"eyes",mode:"color",hex:"#1f4fd0",intensity:85}]}});assert.match(r.positive,/blue color/);assert.doesNotMatch(r.positive,/green irises/i)});
+test("Ollama oublie la consigne : restaurer la phrase complète",()=>{const r=build({signature:"Black and white"});const k=E.oriaEnsureKept("A portrait with selective color, green",r.mustKeep,r.sections.colorLine);assert.match(k.text,/only the irises keep their green color/);assert.match(k.text,/water droplets/)});
+test("Mode identité : pas d'origine, ni iris modifiés ni gouttes",()=>{const r=build({identity:true});assert.doesNotMatch(r.positive,/Japanese|green irises|water droplets/)});
+test("Masque local : un seul pixel recoloré, l'autre reste gris, original intact",()=>{
+ const splash=fs.readFileSync(path.join(__dirname,"../web/splash.js"),"utf8"),fn=splash.slice(splash.indexOf("function blurMask"),splash.indexOf("window.oriaSplashRender"));
+ const c=vm.createContext({Uint8ClampedArray,Float32Array,Math,ImageData:class{constructor(w,h){this.data=new Uint8ClampedArray(w*h*4)}}});
+ vm.runInContext("const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));const M={w:2,h:1};"+fn,c);
+ const original={data:new Uint8ClampedArray([120,120,120,255,170,170,170,255])};
+ const out=c.oriaSplashRender(original,2,1,[{id:"iris",mode:"color",hex:"#368354",intensity:100,saturation:100}],{iris:new Uint8Array([255,0])},{contrast:0,feather:0}).data;
+ assert.ok(out[1]>out[0]);assert.equal(out[4],out[5]);assert.equal(out[5],out[6]);assert.deepEqual([...original.data],[120,120,120,255,170,170,170,255])
+});
+console.log(n+" essais Plus réussis");

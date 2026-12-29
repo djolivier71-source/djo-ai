@@ -55,7 +55,7 @@ function buildQuick(){
  button("qGenerate",quickGenerate);button("qStop",()=>C()?.stopSeries());button("qStopNow",()=>C()?.stopNow());
  button("qEditPro",()=>go("prompts"));button("qZip",()=>zipResults());
  button("qLevelRules",()=>window.oriaPrompt?.setLevel("rules",{switchMode:false}));button("qLevelOllama",()=>window.oriaPrompt?.setLevel("ollama",{switchMode:false}));
- buildQuickHair();
+ buildQuickHair();buildQuickAppearance();button("qMaskIris",()=> $("maskIris").click());
 }
 /* 2.1 : coiffure en mode rapide (mêmes réglages que le panneau PRO « Coiffure & couleurs »). */
 const Q_HAIR=[["hair","Coupe",["Préserver","Court","Mi-longs","Long","Crête courte","Crête longue","Rasé","Crâne chauve","Dégradé","Coupe asymétrique","Tresses","Dreadlocks"]],["hairTexture","Texture",null],["hairColor","Couleur",null]];
@@ -70,6 +70,19 @@ function buildQuickHair(){
  for(const id of ["hairHighlights","hairOmbre"]){const sel=el("select",{"aria-label":id==="hairHighlights"?"Mèches":"Dégradé de couleur","data-mirror":id,onchange:e=>{setField(id,e.target.value);fire($("p_"+id))}});for(const v of optionsOf(id))sel.append(el("option",{value:v,text:v}));row.append(el("label",{},id==="hairHighlights"?"Mèches":"Dégradé de couleur",sel))}
  row.append(el("label",{"data-show":"accent"},"Couleur des mèches",el("input",{type:"color",value:$("hairColor2").value,"aria-label":"Couleur des mèches ou du dégradé",oninput:e=>{$("hairColor2").value=e.target.value;fire($("hairColor2"),"input")}})));
  box.append(row,el("p",{id:"qHairHint",class:"small muted"}));
+}
+function buildQuickAppearance(){
+ const box=$("qAppearance");box.replaceChildren();
+ for(const [id,title] of [["origin","Origine du sujet fictif"],["eyeColor","Couleur des iris"],["skinFinish","Finition de la peau"],["skin","Texture de base"]]){
+  const sel=el("select",{"aria-label":title,"data-mirror":id,onchange:e=>{setField(id,e.target.value);fire($("p_"+id))}});
+  for(const v of optionsOf(id))sel.append(el("option",{value:v,text:v}));
+  box.append(el("label",{},title,sel));
+ }
+}
+function renderQuickAppearance(){
+ for(const sel of $$("#qAppearance [data-mirror]")){const p=$("p_"+sel.dataset.mirror);sel.value=p.value;sel.disabled=p.disabled;}
+ $("qMaskIris").disabled=$("maskIris").disabled;
+ $("qAppearanceHint").textContent=(reference?"Photo réelle : origine conservée. ":"Origine facultative, sujet fictif. ")+($("p_eyeColor").disabled?"Yeux fermés : couleur des iris non visible. ":"Noir et blanc + iris colorés : Color Splash automatique si activé.");
 }
 function renderQuickHair(){
  for(const g of $$("#qHair [data-field]"))for(const b of g.querySelectorAll("[data-value]")){const on=b.dataset.value===val(g.dataset.field);b.classList.toggle("selected",on);if(b.tagName==="BUTTON")b.setAttribute("aria-pressed",String(on))}
@@ -114,7 +127,7 @@ function renderEngine(){
 function renderQuick(){
  if(!$("qTasks").children.length)buildQuick();
  for(const b of $$("#qTasks [data-task]")){const on=b.dataset.task===Q.task;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on))}
- refreshRef();renderStyles();renderQuickHair();window.oriaSplash?.renderQuick($("qSplash"));
+ refreshRef();renderStyles();renderQuickHair();renderQuickAppearance();window.oriaSplash?.renderQuick($("qSplash"));
  const lvl=window.oriaPrompt?.level()||"rules";for(const [id,on] of [["qLevelRules",lvl==="rules"],["qLevelOllama",lvl==="ollama"]]){$(id).classList.toggle("selected",on);$(id).setAttribute("aria-pressed",String(on))}
  if(document.activeElement!==$("qSubject"))$("qSubject").value=$("subject").value;
  for(const b of $$("#qFrames [data-frame]")){const on=b.dataset.frame===val("frame");b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on))}
@@ -126,7 +139,7 @@ function renderQuick(){
  for(const b of $$("#qCount [data-count]")){const on=b.dataset.count===count;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on))}
  if(!COUNTS.includes(Number(count))&&!$("qCount").querySelector('[data-count="'+count+'"]'))$("qCount").append(el("button",{type:"button","data-count":count,class:"selected","aria-pressed":"true"},count));
  const task=TASKS.find(t=>t[0]===Q.task),style=Q.task==="art"?(ART_STYLES.find(a=>a[0]===Q.art)||ART_STYLES[0])[1]:(STYLE_FR[$("promptPreset").value]||ORIA_PRESETS.find(p=>p.id===$("promptPreset").value)?.name);
- $("qSummary").replaceChildren(...[["Création",task?.[2]],["Photo",reference?(source&&!isDemo?"avec ta photo":"avec photo (à choisir)"):"sans photo"],["Style",style],["Cadrage",val("frame")],["Taille",cw+" × "+ch+" px"],["Nombre",count+" image"+(count==="1"?"":"s")],["Prompt",(window.oriaPrompt?.level()==="ollama"?"intelligent · Ollama":"intelligent · règles locales")],["Coiffure",val("hair")==="Préserver"&&val("hairColor")==="Libre"?"libre":[val("hair"),val("hairColor")].filter(v=>!["Préserver","Libre"].includes(v)).join(" · ")],["Couleur sélective",window.oriaSplash?.summary()||"non"]].map(([k,v])=>el("li",{},el("span",{text:k}),el("b",{text:v||"—"}))));
+ $("qSummary").replaceChildren(...[["Création",task?.[2]],["Photo",reference?(source&&!isDemo?"avec ta photo":"avec photo (à choisir)"):"sans photo"],["Style",style],["Cadrage",val("frame")],["Taille",cw+" × "+ch+" px"],["Nombre",count+" image"+(count==="1"?"":"s")],["Prompt",(window.oriaPrompt?.level()==="ollama"?"intelligent · Ollama":"intelligent · règles locales")],["Coiffure",val("hair")==="Préserver"&&val("hairColor")==="Libre"?"libre":[val("hair"),val("hairColor")].filter(v=>!["Préserver","Libre"].includes(v)).join(" · ")],["Origine",reference?"préservée":val("origin")],["Iris",$("p_eyeColor").disabled?"non visibles":val("eyeColor")],["Finition peau",val("skinFinish")],["Couleur sélective",window.oriaSplash?.summary()||(window.oriaPrompt?.context()?.selective.length?"automatique":"non")]].map(([k,v])=>el("li",{},el("span",{text:k}),el("b",{text:v||"—"}))));
  renderEngine();
  const busy=!!C()?.busy();$("qGenerate").disabled=busy||!C();$("qGenerate").textContent=busy?"Génération en cours…":"✨ Générer "+count+" image"+(count==="1"?"":"s");
  const qp=window.oriaPrompt;$("qPrompt").textContent=(qp?qp.smart():activePrompt("en"))+($("negativeNode")?.value?"\n\nNégatif : "+(qp?qp.negative():activeNegative("en")):"\n\n(Ce workflow n’a pas de nœud négatif : aucun négatif transmis.)");
