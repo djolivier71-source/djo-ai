@@ -4,3 +4,5 @@ livraison/
 .wrangler/
 tests/fun-img/*.jpg
 tests/fun-img/mf.html
+__pycache__/
+*.pyc
