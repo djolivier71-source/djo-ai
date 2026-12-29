@@ -1,0 +1,5 @@
+{"1":{"class_type":"SaveText","inputs":{"text":"placeholder","filename_prefix":"oria_test/lent","format":"txt"},"_meta":{"title":"ORIA lent — Prompt positive"}},
+ "3":{"class_type":"EmptyImage","inputs":{"width":2200,"height":2200,"batch_size":1,"color":9055202},"_meta":{"title":"Grande image"}},
+ "7":{"class_type":"ImageBlur","inputs":{"image":["6",0],"blur_radius":31,"sigma":8.0},"_meta":{"title":"Flou lent (CPU)"}},
+ "6":{"class_type":"ImageAddNoise","inputs":{"image":["3",0],"seed":7,"strength":0.4},"_meta":{"title":"Bruit (seed)"}},
+ "4":{"class_type":"SaveImage","inputs":{"images":["7",0],"filename_prefix":"oria_test/lent"},"_meta":{"title":"Sortie"}}}

@@ -27,6 +27,6 @@ try:
     assert post("translate",{"model":"not-installed","subject":"a","extra":""})[0]==400
     assert post("translate",{"model":"qwen3:8b","subject":"un homme","extra":""})==(200,{"subject":"English translation","extra":""})
     assert all(x[0] in ("/api/tags","/api/generate") for x in calls)
-    print("PASS : serveur 1.9, détection locale simulée, traduction simulée, refus modèle non installé et requête sans en-tête.")
+    print("PASS : serveur 2.0, détection locale simulée, traduction simulée, refus modèle non installé et requête sans en-tête.")
 finally:
     server.shutdown();server.server_close();ollama_local.request=orig

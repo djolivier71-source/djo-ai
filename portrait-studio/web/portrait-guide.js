@@ -18,6 +18,8 @@ const ORIA_RATIOS = {
  "4:5":[[640,800],[832,1040],[1024,1280]],
  "3:4":[[576,768],[768,1024],[960,1280]],
  "2:3":[[512,768],[832,1248],[1024,1536]],
+ "3:2":[[768,512],[1248,832],[1536,1024]],
+ "4:3":[[768,576],[1024,768],[1280,960]],
  "9:16":[[576,1024],[720,1280],[864,1536]],
  "16:9":[[1024,576],[1280,720],[1536,864]],
  "21:9":[[1008,432],[1344,576],[1680,720]]
@@ -53,3 +55,18 @@ function oriaPoseNegative(state,fr){
 function oriaDimensionNodes(workflow){
  return Object.entries(workflow||{}).filter(([,n])=>/^(EmptyLatentImage|EmptySD3LatentImage|EmptyFlux2LatentImage|EmptySDXL.*Latent.*|Empty.*LatentImage)$/.test(n.class_type||"")&&Number.isInteger(n.inputs?.width)&&Number.isInteger(n.inputs?.height));
 }
+
+// 2.0 : résolutions conseillées affichées en pastilles (toutes multiples de 16).
+const ORIA_SIZE_PRESETS = {
+ "1:1":[[768,768],[1024,1024],[1280,1280]],
+ "4:5":[[640,800],[832,1040],[1024,1280]],
+ "3:4":[[576,768],[768,1024],[960,1280]],
+ "2:3":[[512,768],[768,1152],[832,1248],[1024,1536]],
+ "3:2":[[768,512],[1152,768],[1248,832],[1536,1024]],
+ "4:3":[[768,576],[1024,768],[1280,960]],
+ "16:9":[[1024,576],[1280,720],[1536,864]],
+ "9:16":[[576,1024],[720,1280],[864,1536]],
+ "21:9":[[1008,432],[1344,576],[1680,720]]
+};
+// Nœud latent appliqué automatiquement seulement s'il est unique (sinon choix explicite).
+function oriaAutoSizeNode(workflow){const n=oriaDimensionNodes(workflow);return n.length===1?n[0][0]:""}

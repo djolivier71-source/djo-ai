@@ -1,0 +1,132 @@
+﻿ORIA PORTRAIT STUDIO PRO 2.0 — RAPPORT D'ESSAIS
+29 décembre 2026
+
+LÉGENDE
+[RÉEL]    exécuté pour de vrai : vrai navigateur Chromium, vrai pont ORIA 2.0
+          (bridge.py) et VRAI ComfyUI 0.50.0 (installation officielle, en
+          processeur seul, sur la machine de développement Linux).
+[SIMULÉ]  reproduit sans le matériel cible (pas d'ASUS, pas de Windows, pas
+          de carte RTX, pas de modèle d'IA).
+[À FAIRE] ne peut être vérifié que sur ton ASUS TUF A16.
+
+IMPORTANT : aucun modèle d'IA n'était installé dans le ComfyUI d'essai et
+aucune génération payante n'a été lancée. Les workflows d'essai
+(tests/workflows) utilisent uniquement des nœuds de base de ComfyUI
+(SaveText reçoit le prompt, EmptyLatentImage les dimensions, ImageAddNoise
+la seed, LoadImage la photo). Ils prouvent que toute la chaîne ORIA ↔
+ComfyUI fonctionne, pas la qualité des portraits, qui dépend de tes modèles.
+
+1. ESSAIS DE BOUT EN BOUT — tests/test_v2_e2e.js — 56/56 [RÉEL]
+   (A : migration 1.9 · B : modes, prompts, dimensions · C : ComfyUI réel ·
+    D : restauration · E : persistance)
+PASS Données 1.9 conservées à l’identique (favoris, compositions, workflows, texte libre, réglages)
+PASS Copie automatique de l’état 1.9 avant toute écriture
+PASS Brouillon 1.9 relu : description et dimensions personnalisées
+PASS Prompt intelligent sélectionné par défaut après migration
+PASS Le texte libre 1.9 est retrouvé intact
+PASS Workflow personnalisé 1.9 toujours dans la liste
+PASS Composition enregistrée 1.9 disponible
+PASS Favoris 1.9 affichés
+PASS Aucune erreur JavaScript (profil migré)
+PASS Mode rapide actif par défaut, page Créer affichée
+PASS Sélecteur ⚡ MODE RAPIDE | 🎛 MODE PRO visible
+PASS Rapide → état partagé : description, cadrage, format, qualité, nombre, photo
+PASS Passage en mode PRO sans aucune réinitialisation (prompt, dimensions, photo, réglages)
+PASS Mode PRO : les menus montrent les choix faits en mode rapide
+PASS PRO → Rapide : expression et dimensions personnalisées reflétées
+PASS 4 changements de mode : état strictement identique
+PASS Intelligent : « yeux fermés » de la description l’emporte sur le menu « Ouverts »
+PASS Intelligent : aucun regard caméra quand les yeux sont fermés
+PASS Intelligent : traduction par dictionnaire (40-year-old woman, brown hair) annoncée comme partielle
+PASS Intelligent : exclusion « sans lunettes » → négatif « glasses » ; paupières fermées en négatif « open eyes »
+PASS Intelligent : la contradiction est expliquée à l’utilisateur
+PASS Guidé : composé à partir des menus, description transmise telle quelle
+PASS « Modifier avant génération » : le texte exact passe en prompt libre, modifiable
+PASS Optimisation SDXL : mots-clés séparés par des virgules + conseil affiché
+PASS Prompt exact transmis affiché
+PASS Formats 1:1, 4:5, 3:4, 2:3, 3:2, 4:3, 16:9, 9:16 disponibles
+PASS Résolutions 832×1040, 1024×1280, 768×1152, 1024×1536 proposées
+PASS 10 pictogrammes de cadrage → format et dimensions adaptés automatiquement
+PASS Pastille 768 × 1152 appliquée
+PASS Vérification réelle /object_info : envoi bloqué si les fichiers du modèle manquent (Krea2 ici)
+PASS Nœud positif détecté automatiquement
+PASS Nœud latent unique → dimensions appliquées automatiquement
+PASS Série de 3 générations successives : 3 images reçues
+PASS Seeds aléatoires toutes différentes
+PASS Dimensions réellement transmises au nœud latent (832 × 1040)
+PASS Le prompt reçu par ComfyUI est exactement le prompt affiché
+PASS Progression affichée 3/3
+PASS Résultats affichés aussi en mode rapide
+PASS Seeds incrémentées 100, 101, 102 (lues dans l’historique ComfyUI)
+PASS Seed fixe 555 sur toute la série
+PASS Prompt libre : transmis tel quel (seuls les espaces de début et fin sont retirés, comme en 1.9)
+PASS « Arrêter après l’image en cours » : série stoppée, images déjà générées conservées
+PASS « Arrêter maintenant » : génération interrompue dans ComfyUI, rien de nouveau envoyé
+PASS Téléchargement groupé : un ZIP valide avec toutes les créations (11)
+PASS Chaque image enregistrée dans Mes portraits
+PASS Vérification des modèles : familles listées, RealVisXL détecté (fichier test), Krea2 absent
+PASS Mode rapide : bouton unique, 2 portraits avec la photo de référence
+PASS Photo de référence réellement envoyée à ComfyUI (oria_reference_1798575424007.png)
+PASS Retouche locale (rayures, bruit, lumière, teint, netteté) appliquée, version ajoutée
+PASS Comparateur avant/après affiché
+PASS Prompt de restauration : identité prioritaire + colorisation
+PASS Traitement génératif ComfyUI : version « IA 1 » ajoutée, original toujours présent
+PASS Photo originale strictement inchangée après les traitements
+PASS Exports PNG et JPEG enregistrés + original copié une seule fois
+PASS Après rechargement : mode PRO, description, cadrage et dimensions conservés
+PASS Aucune erreur JavaScript pendant tous les essais
+
+56/56
+
+2. ESSAIS UNITAIRES — tests/test_v2_unitaires.js — 19/19 [RÉEL, Node.js]
+   Résolution des contradictions (yeux fermés, négations « pas les yeux
+   fermés », « sans sourire », profil, noir et blanc, plein pied sans
+   changement de taille silencieux, textes anglais), dictionnaire FR→EN
+   (âge, ordre des adjectifs, mots inconnus signalés), exclusions, conseils
+   par modèle, retouches locales (rayure supprimée, dominante réduite,
+   agrandissement ×2, original jamais modifié).
+
+3. NON-RÉGRESSION 1.9 [RÉEL]
+   • tests/test_guide.js : poses, FR/EN, modèles, tailles, nœuds — PASS
+   • tests/test_bridge.py : serveur 2.0, Ollama simulé, refus — PASS
+   • Retour arrière : un profil créé et modifié en 2.0 (nouveau format 3:2,
+     composition, prompt intelligent) ouvert dans la 1.9 d'origine :
+     description et composition relues, 0 erreur JavaScript. La 1.9 lit le
+     mode « intelligent » comme « guidé ».
+
+4. SÉCURITÉ DU PONT [RÉEL]
+   Nouvelles routes limitées : /object_info et /queue en lecture,
+   /interrupt et /queue uniquement pour arrêter une génération identifiée.
+   Refusés : vidage de file {"clear":true} (400), identifiant suspect (400),
+   route /free (403), origine externe (403). Toujours limité à 127.0.0.1.
+
+5. INTERFACE [RÉEL, Chromium]
+   Largeurs 1440, 1024, 390 et 344 px, thèmes sombre et clair, modes rapide
+   et PRO : aucun débordement horizontal ni erreur. Aucune clé API demandée.
+
+6. INSTALLATION WINDOWS [SIMULÉ]
+   Install-ORIA.ps1 et Revenir-a-la-1.9.ps1 : syntaxe validée et exécution
+   réelle sous PowerShell 7 (Linux) avec un faux %LOCALAPPDATA% contenant
+   une 1.9 ; seul le raccourci Windows (objet COM) était simulé.
+   • ORIA ouvert → installation refusée proprement : OK
+   • 1re installation : 1.9 sauvegardée, 1.9 intacte, 2.0 copiée,
+     raccourci 2.0 → Start-ORIA.cmd + icône : OK
+   • Réinstallation : ancienne 2.0 sauvegardée, 1.9 non recopiée : OK
+   • Retour 1.9 (présente) : raccourci 1.9 recréé, 1.9 lancée : OK
+   • Retour 1.9 (dossier effacé) : réinstallée depuis la sauvegarde : OK
+
+7. À VÉRIFIER SUR TON ASUS [À FAIRE]
+   • Double-clic sur Install-ORIA.cmd sous Windows 11 et icône du raccourci.
+   • Génération avec tes vrais modèles via Pinokio (Krea2 Turbo intégré ;
+     ajoute tes workflows FLUX, Qwen Image Edit, RealVisXL, SUPIR exportés en
+     « API » depuis ComfyUI) ; « Vérifier mes modèles » sur la RTX 5070 8 Go.
+   • Temps de génération et mémoire vidéo réels (non mesurables ici).
+   • Qualité de la restauration générative (dépend du workflow choisi).
+
+LIMITES CONNUES (DITES HONNÊTEMENT)
+• Sans Ollama, la traduction FR→EN se fait par dictionnaire de mots-clés :
+  l'application l'annonce et liste les mots non traduits.
+• Le prompt n'est pas un contrôle géométrique : un modèle peut ne pas
+  respecter une pose.
+• Les retouches locales sont des filtres classiques, pas de l'IA : elles
+  améliorent sans inventer de détails.

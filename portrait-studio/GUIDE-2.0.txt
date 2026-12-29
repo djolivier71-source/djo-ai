@@ -1,0 +1,74 @@
+﻿ORIA PORTRAIT STUDIO PRO 2.0 — GUIDE RAPIDE
+
+1. DEUX MODES, UNE SEULE APPLICATION
+En haut : ⚡ MODE RAPIDE | 🎛 MODE PRO. Le mode rapide s'ouvre par défaut.
+Les deux modes partagent exactement les mêmes réglages : passer de l'un à
+l'autre ne remet jamais à zéro ta description, tes dimensions, ta photo
+ou tes paramètres. Ce que tu choisis en rapide se retrouve dans les menus
+PRO, et inversement.
+
+2. MODE RAPIDE (page Créer) — 7 étapes, un seul bouton
+ 1 Que veux-tu faire : créer un portrait, améliorer une photo, restaurer
+   une photo ancienne, transformation artistique.
+ 2 Avec ma photo / Sans photo.
+ 3 Décris en français : « homme de 60 ans, cheveux poivre et sel, yeux
+   fermés, sans lunettes ». Ta description est prioritaire.
+ 4 Style photo (12 favoris + les 400 styles), ou style artistique.
+ 5 Cadrage (pictogrammes) ; pose, expression, tête, yeux.
+ 6 Qualité : rapide, équilibrée, HD.  7 Nombre : 1 à 10 images.
+Puis « Générer ». Les images arrivent une par une, à droite.
+« Arrêter après l'image en cours » ou « Arrêter maintenant » : les images
+déjà faites sont gardées. « Tout télécharger (ZIP) » les regroupe.
+Moteur : la liste montre tes workflows ComfyUI. Pour « Avec ma photo »,
+choisis un workflow qui contient un nœud LoadImage (ex. Qwen Image Edit).
+
+3. L'ASSISTANT DE PROMPT (page Prompts, mode PRO)
+• Intelligent (par défaut) : ta description + tous les réglages, en
+  anglais pour ComfyUI. Les contradictions sont résolues et expliquées
+  (ex. « yeux fermés » : le regard caméra est retiré et les paupières
+  closes sont décrites ; le menu « Yeux ouverts » est ignoré).
+  « sans lunettes » devient un terme du prompt négatif.
+• Guidé : composé uniquement à partir des menus (comme la 1.9).
+• Libre : ton texte est envoyé exactement tel quel.
+« Prompt exact transmis à ComfyUI » montre le texte réellement envoyé ;
+« Modifier ce texte avant génération » le copie en prompt libre.
+TRADUCTION : sans Ollama, ORIA utilise un dictionnaire local de mots-clés
+(portrait, cheveux, âges, vêtements, lumière…). Les mots inconnus restent
+en français et sont listés : ce n'est PAS une traduction complète. Pour une
+vraie traduction : Prompts > Traduction locale > Détecter Ollama (si Ollama
+est déjà installé ; rien n'est téléchargé).
+
+4. FORMATS ET DIMENSIONS
+Chaque pictogramme de cadrage choisit un format adapté (buste 4:5, plein
+pied 9:16, cinéma 21:9…). Formats : 1:1, 4:5, 3:4, 2:3, 3:2, 4:3, 16:9,
+9:16, 21:9 et personnalisé. Pastilles : 832×1040, 1024×1280, 768×1152,
+1024×1536… Si ton workflow n'a qu'un seul nœud de taille (latent), les
+dimensions y sont appliquées automatiquement. S'il en a plusieurs, ORIA te
+demande lequel choisir (page ComfyUI).
+
+5. RESTAURER / AMÉLIORER (page Restaurer)
+Deux familles bien séparées :
+• LOCAL · SANS IA : rayures et poussières, bruit, lumière, teint naturel,
+  netteté, agrandissement ×2. Calcul sur ton PC, la forme du visage ne
+  change pas. Bouton « Appliquer les retouches locales ».
+• GÉNÉRATIF · COMFYUI : réparer les dégâts, coloriser, détails, nouveau
+  fond. Cela recrée l'image : les traits peuvent légèrement changer.
+  L'identité est toujours demandée en priorité. Choisis un workflow avec
+  photo (Qwen Image Edit, SUPIR…).
+Le comparateur avant/après (glisser le curseur) compare chaque version à
+l'original. L'original n'est jamais modifié ; exports PNG ou JPEG en
+nouveaux fichiers dans Mes portraits.
+
+6. COMFYUI (mode PRO, page ComfyUI)
+Génération multiple successive (jamais simultanée), seeds aléatoires, fixe
+ou incrémentée depuis une valeur de départ. « Vérifier mes modèles » liste
+ce qui est réellement installé (Krea2, FLUX, Qwen Image Edit, RealVisXL,
+SUPIR) et la mémoire de ta carte. Avant chaque série, ORIA vérifie que les
+nœuds et fichiers du workflow existent : sinon il le dit au lieu d'envoyer.
+Avec 8 Go (RTX 5070 Laptop) : préfère Krea2 Turbo int8, FLUX fp8/GGUF,
+Qwen Image Edit GGUF, RealVisXL ; SUPIR est lourd (tuiles conseillées).
+
+7. EN CAS DE SOUCI
+• « Workflow incomplet » : un modèle ou nœud manque dans ComfyUI.
+• Rien ne se passe : vérifie que ComfyUI tourne (page ComfyUI > Tester la connexion).
+• Retour à la 1.9 : Revenir-a-la-1.9.cmd.

@@ -1,0 +1,5 @@
+{"1":{"class_type":"SaveText","inputs":{"text":"placeholder","filename_prefix":"oria_test/photo","format":"txt"},"_meta":{"title":"ORIA photo — Prompt positive"}},
+ "2":{"class_type":"LoadImage","inputs":{"image":"example.png"},"_meta":{"title":"Photo de référence"}},
+ "8":{"class_type":"ImageInvert","inputs":{"image":["2",0]},"_meta":{"title":"Traitement test"}},
+ "6":{"class_type":"ImageAddNoise","inputs":{"image":["8",0],"seed":3,"strength":0.2},"_meta":{"title":"Bruit (seed)"}},
+ "4":{"class_type":"SaveImage","inputs":{"images":["6",0],"filename_prefix":"oria_test/photo"},"_meta":{"title":"Sortie"}}}

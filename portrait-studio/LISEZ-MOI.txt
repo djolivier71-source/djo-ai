@@ -1,104 +1,39 @@
-ORIA PORTRAIT STUDIO PRO — VERSION 1.9
-Pour Olivier • Windows • 29 décembre 2026
+﻿ORIA PORTRAIT STUDIO PRO — VERSION 2.0
+Pour Olivier • Windows 11 • 29 décembre 2026
 
-INSTALLATION EN 3 ÉTAPES
-1. Ferme l’ancienne application ORIA Portrait Studio ET la console Python
-   qui l’accompagne. ComfyUI peut rester ouvert.
-2. Extrais intégralement ce ZIP puis ouvre ORIA_Portrait_Studio_PRO.
-3. Double-clique sur Install-ORIA.cmd. Le nouveau raccourci Bureau
-   « ORIA Portrait Studio PRO 1.9 » est créé, puis ORIA s’ouvre.
+INSTALLATION (2 MINUTES)
+1. Ferme ORIA 1.9 ET sa console Python (fenêtre noire). ComfyUI/Pinokio
+   peut rester ouvert.
+2. Extrais intégralement ce ZIP (clic droit > Extraire tout).
+3. Double-clique sur Install-ORIA.cmd.
+   → la 1.9 est copiée dans %LOCALAPPDATA%\ORIA\Sauvegardes (elle reste
+     aussi installée, intacte) ;
+   → la 2.0 s'installe dans %LOCALAPPDATA%\ORIA\PortraitStudio20 ;
+   → le raccourci Bureau « ORIA Portrait Studio PRO 2.0 » est créé
+     (le raccourci 1.9 est conservé) ;
+   → ORIA s'ouvre en MODE RAPIDE.
 
-La version 1.8 reste installée à son emplacement d’origine.
-La 1.9 est installée dans %LOCALAPPDATA%\ORIA\PortraitStudio19.
-Les deux versions utilisent le même port local 8765 : ne les lance pas
-simultanément. Sur le même navigateur et avec la même URL, les réglages
-existants, favoris et workflows mémorisés restent accessibles. Le dossier
-de galerie est également conservé. Ne vide pas les données du navigateur.
-Aucune clé API, aucun modèle, aucun nouveau logiciel n’est téléchargé.
-Python 3.8+ déjà installé est requis pour le pont ComfyUI et Ollama ;
-sans Python, le studio et le générateur de prompts s’ouvrent en mode fichier.
+LANCEMENT ENSUITE : un seul lanceur, le raccourci Bureau
+« ORIA Portrait Studio PRO 2.0 » (il ouvre Start-ORIA.cmd). Laisse la
+petite fenêtre noire ouverte pendant l'utilisation.
 
-PREMIER ESSAI — LA TÊTE BASSE ET LES YEUX FERMÉS
-• Clique sur Prompts.
-• Choisis Avec référence ou Sans référence selon ton workflow.
-• Clique sur « Tête basse, yeux fermés ».
-• Le prompt positif anglais est prêt, avec un négatif adapté.
-• Choisis ta description, ton modèle, tes lumières, ton cadrage.
-• Copie le prompt ou clique « Préparer dans ComfyUI ».
-Le regard est automatiquement exclu du prompt si les yeux sont fermés.
-Une mise en garde s'affiche pour certaines contradictions dans le texte
-libre. Un modèle peut toujours ne pas respecter une pose : le texte n'est
-pas un contrôle géométrique et cette version ne modifie aucun modèle.
-Le texte libre en mode Prompt libre est transmis exactement tel qu'écrit.
+TES DONNÉES
+Favoris, compositions, workflows, réglages et galerie (Images\ORIA
+Portrait Studio) sont repris tels quels : même adresse 127.0.0.1:8765,
+même navigateur. Au premier lancement, la 2.0 fait une copie de l'état 1.9
+(Entretien > Mes données > « Revenir aux réglages
+enregistrés lors du passage à la 2.0 »). Ne vide pas les
+données du navigateur. Tu peux aussi « Exporter une sauvegarde » (fichier JSON).
 
-LES NOUVELLES COMMANDES
-• Pose indépendante : inclinaison de la tête, état des yeux, regard,
-  orientation du visage, position du corps, angle de caméra, expression,
-  bouche. La pose précède les autres descriptions dans le prompt.
-• Vignettes schématiques de cadrage : très gros plan, demi-visage,
-  gros plan, tête et épaules, buste, taille, américain, plein pied,
-  plan large, cinéma. Les réglages photo avancés restent disponibles.
-• Modèles : FLUX, Krea2 Turbo, Qwen Image Edit, SDXL/RealVisXL ou générique.
-  Le choix adapte le texte ; il ne charge ni ne choisit un modèle ComfyUI.
-• Crée et enregistre tes propres compositions pour les retrouver plus tard.
+REVENIR À LA 1.9 : double-clique sur Revenir-a-la-1.9.cmd (dans ce dossier
+ou dans %LOCALAPPDATA%\ORIA\PortraitStudio20). Rien n'est supprimé ; la 1.9
+relit les mêmes données. Ne lance jamais les deux versions en même temps.
 
-DIMENSIONS
-                       Rapide       Standard       Haute définition
-Carré 1:1              768 x 768    1024 x 1024    1280 x 1280
-Portrait 4:5           640 x 800     832 x 1040    1024 x 1280
-Portrait 3:4           576 x 768     768 x 1024     960 x 1280
-Portrait 2:3           512 x 768     832 x 1248    1024 x 1536
-Story 9:16             576 x 1024    720 x 1280     864 x 1536
-Paysage 16:9          1024 x 576    1280 x 720     1536 x 864
-Cinéma 21:9           1008 x 432    1344 x 576     1680 x 720
+CE QUE L'INSTALLATION NE FAIT PAS : aucun droit administrateur, aucun
+téléchargement, aucun modèle, aucune clé API, aucun abonnement, aucune
+modification de Python, PyTorch, CUDA, ComfyUI, Pinokio ou de la politique
+d'exécution PowerShell (le paramètre Bypass ne vaut que pour ce script).
+Python 3.8+ déjà présent est requis pour relier ComfyUI ; sans Python, le
+studio s'ouvre seul (prompts et retouches locales).
 
-La taille et le cadrage sont deux choix distincts. Tu peux modifier les
-pixels librement et les copier. L'alignement 8/16/32/64 arrondit les
-dimensions au multiple choisi ; il peut légèrement modifier le ratio.
-Ce sont des suggestions, pas une garantie de compatibilité universelle.
-Pour les 8 Go de VRAM de ton ASUS, commence par Rapide ou Standard.
-Haute définition peut demander davantage de VRAM et de temps.
-
-COMFYUI
-Le bouton « Préparer dans ComfyUI » envoie le prompt guidé anglais,
-ou ton texte libre inchangé, vers le workflow déjà sélectionné.
-Par défaut, aucune dimension du workflow n'est modifiée.
-Pour un workflow texte-image avec un nœud latent vide compatible,
-tu peux cocher « Appliquer mes dimensions » et choisir le nœud latent.
-La copie de la requête est modifiée, jamais le fichier JSON original.
-Pour les workflows avec photo de référence, laisse cette option
-désactivée et règle la résolution dans ComfyUI. Les nœuds personnalisés
-peuvent imposer d'autres contraintes de résolution.
-Le négatif peut ne pas être utilisé selon le modèle : Krea2, FLUX ou
-Qwen notamment. SDXL/RealVisXL peuvent l'exploiter selon le workflow.
-
-TRADUCTION LOCALE (FACULTATIVE)
-• Dans Prompts, ouvre « Traduction locale FR → EN ».
-• Démarre Ollama si nécessaire. Clique sur Détecter Ollama.
-• Sélectionne qwen3:8b s'il est déjà installé, ou un autre modèle texte.
-• Renseigne le sujet et les instructions supplémentaires en français.
-• Clique sur Traduire. Vérifie et corrige le texte anglais proposé.
-Le pont utilise uniquement 127.0.0.1:11434 et les modèles déjà listés.
-Aucun téléchargement de modèle. Aucune clé API. La traduction peut
-être lente ; elle ne force pas l'installation ou l'exécution d'Ollama.
-Les menus intégrés sont bilingues même sans Ollama. Le texte libre
-français non traduit est conservé tel quel dans le prompt anglais.
-Les traductions sont temporaires ; une modification du texte original
-demande une nouvelle traduction. Les compositions gardent l'original.
-
-FONCTIONS PRÉSERVÉES
-400 presets, 40 collections, retouche locale, mode Simple / Expert,
-galerie, exports, identité, favoris, entretien, prompt libre et sélection
-des workflows JSON. Krea2 Turbo et le fichier de workflow original sont
-conservés. La version Android n'est pas modifiée.
-Le guide V1.8 historique est inclus à titre de référence : ses chemins et
-instructions d'installation ne concernent pas cette nouvelle version.
-
-VÉRIFICATIONS
-Tests de syntaxe JavaScript et Python, structure HTML (IDs uniques),
-tests unitaires du générateur (poses, FR/EN, modèles, tailles),
-et essais HTTP du pont Ollama avec réponses simulées.
-L'environnement de préparation ne dispose pas d'un navigateur Chromium
-exécutable ni de ton installation ComfyUI/Ollama Windows : pas de test
-visuel complet, ni de génération réelle sur l'ASUS. Premier essai conseillé
-dans TON workflow habituel avec le bouton Tête basse, yeux fermés.
+Guide d'utilisation : GUIDE-2.0.txt • Rapport d'essais : RAPPORT-TESTS-2.0.txt
