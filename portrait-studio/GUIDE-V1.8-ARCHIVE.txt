@@ -1,0 +1,217 @@
+ORIA PORTRAIT STUDIO PRO — VERSION 1.8
+NOUVEAUTÉS
+• Mes portraits : galerie persistante et dossier dédié à l'utilisateur : %USERPROFILE%\Pictures\ORIA Portrait Studio. Générations ComfyUI enregistrées automatiquement par défaut (option désactivable), exports Studio enregistrés dans la galerie. Ajouter d'anciennes images PNG/JPG/WebP choisies par l'utilisateur, ouvrir au studio, télécharger une copie, déplacer vers Corbeille ORIA après confirmation, ouvrir le dossier dans l'Explorateur Windows. Les anciens fichiers ComfyUI et téléchargements ne sont pas scannés, copiés ou supprimés automatiquement. Les exports du mode Identité restent des téléchargements séparés.
+• Bibliothèque de workflows : Krea2 Turbo intégré, choix de modèle dans ComfyUI, possibilité d'ajouter un workflow API JSON d'un autre modèle déjà installé. Nom du fichier, workflow et nœuds choisis sont mémorisés dans le navigateur local. Retirer un workflow de la liste ne supprime pas le fichier d'origine. Krea2 utilise une nouvelle seed par lancement. Pas de nouveau modèle à télécharger automatiquement : chaque workflow nécessite ses propres modèles et nœuds dans ComfyUI.
+• L'onglet Entretien ne supprime aucun fichier de la galerie ni workflow mémorisé. Nouvelle session ne supprime que les brouillons, la photo temporaire et le journal. Fermer ORIA ET sa console Python avant de lancer les mises à jour pour remplacer le pont local.
+• Studio Simple par défaut : 12 choix visuels directement sur le portrait chargé. Lumière douce, contre-jour simulé, studio noir et blanc, soleil doré, néon, effets créatifs, naturel équilibré. Un clic applique une combinaison de réglages, légèrement adaptée à la luminosité de la photo. Pas de pourcentages à régler. Revenir à l’original, voir l’original / le résultat, exporter PNG en taille originale (max. 4096 px).
+• Studio Expert facultatif : le panneau d'origine et toutes ses commandes restent disponibles. Les deux modes utilisent le même rendu local. Aucun nouveau modèle ni téléchargement. Les simulations 2D ne refont pas un véritable éclairage 3D et ne modifient pas les traits du visage.
+• En mode Prompt libre, deux boutons Effacer vident le prompt positif et le négatif indépendamment, sans effacer le portrait ni les paramètres. Le curseur revient dans le champ vidé ; le brouillon vide reste enregistré.
+• Entretien : effacer l’historique de session (résultats affichés et journal ORIA), vider le cache interne (miniatures calculées et orientation), ou effacer les brouillons et redémarrer une nouvelle session. Les fichiers exportés, les favoris, le thème et l'adresse ComfyUI ne sont jamais supprimés par ces commandes. Le serveur local envoie déjà Cache-Control: no-store. Les fichiers, l’historique serveur, les modèles et le cache VRAM de ComfyUI ne sont pas modifiés. Les workflows enregistrés sont conservés après Nouvelle session (V1.8). Les actions d’effacement sont bloquées pendant une génération suivie par ORIA ; attendre sa fin ou arrêter le suivi (sans annuler le calcul ComfyUI).
+• Interface Graphite / Electric : fonds noirs et gris charbon neutres, titres dégradés cyan-violet-rose, accents lumineux, texte courant lisible. Logo initial conservé. Le thème clair reste disponible.
+• 40 collections photographiques, 400 presets (10 variations par collection).
+• 30 effets locaux, deux couches superposables, intensité de chaque couche de 0 à 100 %.
+• Aperçus photographiques dans les Collections ; filtre Nouveautés, Noir & blanc, Néon & UV.
+• Affichage par signature ou par variante, recherche et favoris.
+• Les prompts français/anglais sont enrichis des nouveaux styles et effets.
+• Prompt libre : bouton dans l'onglet Prompts. Écrire ou coller le texte positif et, facultativement, le négatif. Préparer dans ComfyUI puis sélectionner son workflow et lancer. Le texte libre est envoyé tel quel, sans traduction ni modification ; le mode guidé utilise la version anglaise des réglages. Le brouillon libre reste local dans le navigateur.
+• Workflow ORIA_Krea2_Turbo_API.json fourni séparément dans le dossier extrait, identique au workflow Krea2 déjà testé par Olivier. Fonctionne avec les modèles déjà installés sur son ASUS.
+• Les effets locaux sont des simulations photographiques 2D : pas de reconstruction 3D de lumière ou de modification générative des traits. ComfyUI reste le moteur IA optionnel.
+• Aucune nouvelle dépendance ou modèle nécessaire pour ces effets. Logo conservé, thème sombre Graphite / Electric actualisé.
+• Fermer ORIA et sa console (pas besoin de fermer ComfyUI), extraire intégralement le ZIP et lancer Update-ORIA.cmd. La mise à jour conserve le répertoire d'installation et les réglages enregistrés dans le navigateur.
+• Les workflows API ajoutés depuis la V1.8 restent dans le sélecteur. Les anciens fichiers API peuvent être ajoutés une fois via Ajouter un workflow. Aucun changement de la version Android.
+Le guide historique ci-dessous reste valable pour les fonctions générales ; la bibliothèque PRO contient maintenant 400 presets.
+
+ORIA PORTRAIT STUDIO — V1.0
+Windows PRO + Android Mobile autonome
+20 décembre 2026 • Pour Olivier
+──────────────────────────────────────────────────────────
+
+1. CE QUI EST LIVRÉ
+
+• ORIA_Portrait_Studio_PRO_Windows_V1.0.zip
+  Studio local pour Windows 11 (ASUS, Galaxy Book) : interface claire
+  et sombre facultative, raccourci Bureau, installation sans administrateur,
+  avec pont local ComfyUI optionnel.
+
+• ORIA_Portrait_Studio_Mobile_V1.0.apk
+  Application Android autonome (Android 10 / API 29 minimum).
+  Installation indépendante des applications DJ.O et ORIA existantes.
+  Un seul APK pour le Fold 8 et la tablette Lenovo.
+  L'APK ne déclare aucune permission Internet. Il n'utilise aucun PC.
+
+• ORIA_Portrait_Studio_SOURCES_ET_SIGNATURE_PRIVEE_V1.0.zip
+  Code commun, code natif Android, scripts Windows et scripts de compilation.
+  Contient aussi la clé de signature dédiée et son mot de passe.
+  ARCHIVE STRICTEMENT PRIVÉE : la conserver, ne jamais la partager ni la
+  publier. Elle permet de signer les futures mises à jour du même APK.
+
+2. INSTALLATION WINDOWS
+
+1) Extraire complètement le ZIP Windows dans un dossier de ton choix.
+2) Ouvrir le dossier ORIA_Portrait_Studio_PRO.
+3) Double-cliquer sur Install-ORIA.cmd.
+   Alternative : lancer Install-ORIA.ps1 depuis PowerShell si les scripts
+   sont autorisés sur ton système.
+4) Un raccourci « ORIA Portrait Studio PRO » apparaît sur le Bureau.
+5) L'application démarre. Ne ferme pas la console du pont pendant son usage.
+
+Le programme s'installe dans :
+%LOCALAPPDATA%\ORIA\PortraitStudio
+Pas d'administrateur, pas de modification de ComfyUI, Pinokio, des modèles,
+des paramètres de sécurité Windows ou des autres applications.
+
+Si Python 3.8+ est disponible via py ou python, le lanceur démarre le
+serveur ORIA sur http://127.0.0.1:8765/ et ouvre Edge ou Chrome en mode app.
+Sinon le studio s'ouvre directement dans ton navigateur, hors ligne,
+avec les outils photo et prompts. Le pont ComfyUI demande Python 3.8+.
+Tu peux choisir un Python existant de ton installation IA si nécessaire.
+
+Mise à jour : extraire la nouvelle version, fermer ORIA, puis lancer
+Update-ORIA.cmd ou Update-ORIA.ps1. Les fichiers de programme sont
+remplacés ; les images déjà exportées ne sont pas supprimées.
+Le navigateur conserve favoris et dernier réglage dans son stockage local.
+
+3. INSTALLATION ANDROID — SANS ASUS
+
+1) Télécharger le fichier APK directement depuis ChatGPT sur le Fold 8
+   et la Lenovo, ou le transférer par Quick Share.
+2) Dans Mes fichiers / Fichiers, ouvrir l'APK.
+3) Si Android demande l'autorisation d'installer depuis cette source,
+   autoriser uniquement l'application qui ouvre cette archive.
+4) Installer « ORIA Portrait Studio ». Lancer depuis le tiroir d'applications.
+5) Essayer en mode avion : le studio, les prompts, la bibliothèque, le
+   recadrage et les exports ne nécessitent aucune connexion.
+
+Images exportées : Images / ORIA Portrait Studio
+Textes et recettes : Téléchargements / ORIA Portrait Studio
+
+Pour les mises à jour, NE PAS désinstaller systématiquement l'application.
+Utiliser un nouvel APK du même identifiant fr.oria.portraitstudio signé
+avec la même clé, avec un code de version croissant. Le certificat privé
+est sauvegardé dans l'archive de sources privée.
+
+4. PREMIER TEST PHOTO (5 MINUTES)
+
+• Ouvrir Studio. Une photo fictive de démonstration est incluse.
+• Tester Harcourt Prestige, puis Neon Chromatic, Golden Hour et
+  Analog Memory dans Collections. Sur mobile, le menu Style en cours est
+  également disponible dans Studio.
+• Importer sa propre photo, modifier exposition, contraste, saturation,
+  température, grain, vignettage, lumière principale et secondaire,
+  intensité, direction, flou périphérique et effets.
+• Le bouton Avant / Après active un curseur de comparaison.
+• Choisir le format du cadrage et décaler/zoomer si nécessaire.
+• Exporter JPG, PNG ou WebP. Vérifier le fichier dans la galerie.
+• Sauvegarder les réglages pour les partager ou les réimporter en JSON.
+
+Les 200 presets sont 20 collections photographiques originales × 10
+variantes de contraste, teinte, grain, lumière et ambiance.
+Les miniatures montrent une palette indicative sur la photo de démo.
+Les effets artistiques sont des traitements 2D (pas une simulation
+physique 3D de projecteurs). Le flou périphérique n'isole pas le sujet
+par IA ; la douceur s'applique à l'image, pas uniquement à la peau.
+Le moteur ne recrée pas le visage et ne remplace pas l'environnement.
+La taille d'export est une limite maximale, sans agrandissement génératif ;
+maximum 4096 px sur le côté long. Les originaux ne sont pas écrasés.
+Seuls les exports explicites sont conservés comme nouvelles photos.
+Les favoris, le style et les réglages de couleur récents sont mémorisés
+localement ; la photo de travail n'est pas conservée automatiquement.
+
+5. PROMPTS
+
+• Prompts → Avec référence / Sans référence.
+• Choisir Flux/Krea, Qwen Image Edit, SDXL/RealVisXL ou Générique.
+• Choisir collection, éclairage, environnement, cadrage, orientation,
+  expression, regard, objectif, ouverture, couleurs, effet, peau, coiffure.
+• Copier EN ou FR, ou exporter un TXT bilingue.
+• Les champs rédigés librement ne sont pas traduits automatiquement.
+• « Avec référence » est une consigne de préservation de l'identité :
+  le moteur de génération doit recevoir une référence compatible.
+• Sur mobile, partager ou copier les prompts vers un moteur IA distinct.
+
+6. PHOTO IDENTITÉ
+
+Importer une photo réelle dans le module Identité. Le recadrage utilise
+la photo originale sans aucun effet du studio. Le guide de visage
+n'est pas imprimé. Ajuster le zoom et la position.
+Exporter une photographie 35 × 45 mm (413 × 531 px, 300 ppp) ou une
+planche 10 × 15 cm de six photos (1181 × 1772 px, 300 ppp).
+Imprimer à 100 % / taille réelle, sans redimensionnement automatique.
+Ce mode ne délivre pas d'e-photo homologuée ni de code administratif.
+Pour CNI ou passeport français, photo prise par un professionnel habilité
+ou dans une cabine agréée. Les critères sont détaillés à :
+https://www.service-public.gouv.fr/particuliers/vosdroits/F10619
+
+7. COMFYUI — WINDOWS PRO
+
+• Démarrer l'installation ComfyUI habituelle, comme avant.
+• Dans ORIA, onglet ComfyUI, adresse par défaut 127.0.0.1:8188.
+  Adapter le port si ComfyUI utilise un autre port.
+• Tester la connexion. Le pont ORIA accepte uniquement ComfyUI local.
+• Préparer dans ComfyUI un workflow qui fonctionne déjà avec tes modèles.
+• Exporter le workflow au format API JSON, et non le JSON graphique.
+• Importer ce JSON dans ORIA. Sélectionner le nœud du texte positif
+  (entrée text, prompt, etc.), éventuellement celui du texte négatif.
+• En mode référence, sélectionner aussi un nœud LoadImage si le workflow
+  est prévu pour image-to-image / référence. Puis Lancer dans ComfyUI.
+• ORIA transmet le prompt et, si demandé, la photo importée ; il lit les
+  résultats renvoyés par le workflow. Ouvrir une image au Studio ou la
+  télécharger.
+• ORIA n'installe aucun modèle IA, ne change pas les paramètres du
+  workflow sauvegardé et ne modifie pas les dossiers de ComfyUI.
+• La génération utilise la VRAM et les modèles déjà gérés par ComfyUI.
+  Les formats et la résolution du prompt sont des intentions ; les
+  paramètres réels restent ceux du workflow.
+
+8. IA GÉNÉRATIVE MOBILE : STATUT RÉEL
+
+Cette V1 est un studio photo autonome et un générateur de prompts.
+Elle n'embarque PAS de modèle neuronal générant un visage inédit,
+de relighting 3D ou de transfert d'identité neuronal.
+Il est possible de créer des images sans ASUS avec un moteur local
+compatible distinct (à tester sur les appareils). Deux pistes étudiées :
+• Local Dream : https://github.com/xororz/local-dream
+  Diffusion SD1.5 / SDXL, accélération NPU Snapdragon selon matériel,
+  aussi CPU/GPU selon modèle.
+• Local Diffusion : https://github.com/rmatif/Local-Diffusion
+  Moteur Android fondé sur stable-diffusion.cpp.
+Aucune intégration ni performance de ces moteurs n'a été validée sur
+le Fold 8 ou la tablette Lenovo. Les modèles ne sont pas téléchargés
+dans cette V1 pour éviter un gros téléchargement incompatible.
+Tester le téléphone d'abord, puis la tablette, avant toute intégration.
+
+9. TESTS ET LIMITES DE VALIDATION
+
+• Signature APK vérifiée par apksigner ; archive APK et manifeste vérifiés.
+  Identifiant fr.oria.portraitstudio ; version 1.0, code 100 ; min Android 10.
+• Moteur Web testé avec Chromium en résolution PC et en écran mobile.
+• Import d'image, effets et curseurs, comparaison, formats JPG/PNG/WebP,
+  200 presets uniques, recherche, favoris persistants, prompts bilingues,
+  recette JSON, photo identité et planche vérifiés.
+• JPG 413 × 531 et JPG 1181 × 1772, métadonnées 300 ppp, vérifiés.
+• Pont ComfyUI testé avec un serveur simulé : connexion, upload,
+  envoi du JSON et récupération d'une image. Pas de génération RTX réelle.
+• Mode local file:// testé. Le pont Python a été testé sur Linux.
+• Les appels natifs Android ont été simulés pour l'interface : la caméra,
+  galerie, enregistrement MediaStore et comportement réel sur le Fold/Lenovo
+  restent à essayer sur les appareils. L'APK a été compilé, pas exécuté
+  sur Android dans cet environnement.
+• Le lanceur et l'installation Windows ont été préparés, mais pas exécutés
+  sur ton ASUS ni sur un vrai Windows. Tester le raccourci et le port.
+• La reconstruction à partir des sources requiert Android SDK 35,
+  Build Tools 35.0.0 et un JDK ; les scripts de reconstruction Windows
+  sont fournis, mais le build livré a été réalisé dans l'environnement
+  Linux avec le compilateur ECJ et les outils Android officiels.
+• L'APK est volontairement léger : aucun modèle IA, pas d'abonnement,
+  aucun téléchargement obligatoire, aucune permission Internet.
+
+10. POUR DÉVELOPPER PLUS TARD
+
+Le socle commun est dans web/. Android charge ces mêmes fichiers
+dans une WebView native avec des ponts pour la caméra, le presse-papiers,
+le partage et le stockage. La version PRO utilise un serveur local Python
+standard sans dépendances supplémentaires.
+Les fichiers privés signing/oria-release.p12 + signing/password.txt
+doivent rester ensemble et être gardés confidentiels.
+Ne jamais remplacer cette clé si l'on souhaite mettre à jour l'APK
+existant sans perdre ses données.
