@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title ORIA Portrait Studio PRO 2.1 - laisser cette fenetre ouverte
+title ORIA Portrait Studio PRO 2.2 - laisser cette fenetre ouverte
 cd /d "%~dp0"
 where py.exe >nul 2>nul
 if not errorlevel 1 (

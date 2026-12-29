@@ -6,7 +6,7 @@
 const $=id=>document.getElementById(id);
 const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(v===undefined||v===null||v===false)continue;if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v)}for(const c of kids.flat())if(c!==null&&c!==undefined&&c!==false)e.append(c.nodeType?c:document.createTextNode(String(c)));return e};
 const say=m=>{if(typeof toast==="function")toast(m)};
-const canvas=(w,h)=>{const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+const canvas=(w,h)=>{const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));const g=c.getContext;c.getContext=(t,o)=>g.call(c,t,{willReadFrequently:true,...(o||{})});return c};
 const LS="school22";
 // ---------- Stockage local : IndexedDB pour les originaux, masques et décors importés ----------
 const DB_NAME="oria-photo-scolaire";let dbp=null;
@@ -147,7 +147,7 @@ function renderPanel(){
    el("label",{class:"control"},"Force de l’harmonisation",el("input",{type:"range",id:"scHarmStrength",min:"0",max:"100",value:"70"})),
    el("div",{class:"actions"},el("button",{type:"button",class:"primary",id:"scHarmonize",disabled:P.photos.length<2,onclick:harmonize},"Harmoniser les couleurs de la série"),
     el("button",{type:"button",class:"secondary",id:"scCopyAll",disabled:!p||P.photos.length<2,onclick:()=>{for(const x of P.photos)if(x!==p){pushHistory(x);x.settings={...p.settings,harmonize:x.settings?.harmonize||null}}save();say("Réglages de « "+p.name+" » appliqués à toute la série.");draw()}},"Copier les réglages de la photo affichée à toute la série"),
-    el("button",{type:"button",class:"secondary",id:"scUnharm",onclick:()=>{for(const x of P.photos){pushHistory(x);if(x.settings)x.settings={...x.settings,harmonize:null}}save();draw();say("Harmonisation retirée.")}},"Retirer l’harmonisation")),
+    el("button",{type:"button",class:"secondary",id:"scUnharm",onclick:()=>{for(const x of P.photos){pushHistory(x);if(x.settings)x.settings={...x.settings,harmonize:null}}save();draw().then(()=>{$("scStatus").textContent="Harmonisation retirée."})}},"Retirer l’harmonisation")),
    el("div",{class:"group-title"},"EXPORT DE LA SÉRIE"),
    el("div",{class:"actions"},el("button",{type:"button",class:"primary",id:"scExportZipJpg",disabled:!P.photos.length,onclick:()=>exportSeries("jpg")},"Tout exporter (ZIP JPG)"),el("button",{type:"button",class:"secondary",id:"scExportZipPng",disabled:!P.photos.length,onclick:()=>exportSeries("png")},"Tout exporter (ZIP PNG)")));
  }else if(tab==="impression"){
@@ -191,11 +191,12 @@ function download(bytes,name,type){const url=URL.createObjectURL(new Blob([bytes
 async function exportOne(p,ext){if(busy)return;busy=true;try{$("scStatus").textContent="Export en pleine définition…";const {canvas:c}=await render(p,0);const bytes=await blobOf(c,ext);const name=schoolExportName(P.meta,P.photos.indexOf(p)+1,ext);download(bytes,name,ext==="png"?"image/png":"image/jpeg");window.oriaSchoolLastExport={name,bytes:bytes.length,w:c.width,h:c.height};$("scStatus").textContent="Copie exportée : "+name+" ("+c.width+" × "+c.height+"). L’original n’est pas modifié."}catch(e){say("Export impossible : "+e.message)}finally{busy=false}}
 async function exportSeries(ext){if(busy)return;busy=true;try{const files=[];let i=0;for(const p of P.photos){i++;$("scStatus").textContent="Export "+i+"/"+P.photos.length+"…";const {canvas:c}=await render(p,0);files.push({name:schoolExportName(P.meta,i,ext),data:await blobOf(c,ext)})}
  const zip=window.oriaV2?.makeZip?window.oriaV2.makeZip(files):null;if(!zip)throw Error("Compression indisponible.");const name=schoolExportName(P.meta,0,"zip").replace("_000_","_serie_");download(new Uint8Array(await zip.arrayBuffer()),name,"application/zip");window.oriaSchoolLastExport={name,count:files.length};$("scStatus").textContent=files.length+" copie(s) exportée(s) dans "+name+"."}catch(e){say("Export impossible : "+e.message)}finally{busy=false}}
-async function harmonize(){
+async function harmonize(){try{await harmonizeRun()}catch(e){$("scStatus").textContent="Erreur d’harmonisation : "+e.message}}
+async function harmonizeRun(){
  const ref=P.photos.find(x=>x.id===$("scRef").value);if(!ref)return;const strength=+$("scHarmStrength").value/100;
  $("scStatus").textContent="Harmonisation…";const rc=(await render({...ref,decor:null,settings:{...ref.settings,harmonize:null}},500)).canvas;const rs=schoolStats(rc.getContext("2d").getImageData(0,0,rc.width,rc.height));
  let n=0;for(const x of P.photos){if(x===ref)continue;pushHistory(x);const c=(await render({...x,decor:null,settings:{...x.settings,harmonize:null}},500)).canvas;const st=schoolStats(c.getContext("2d").getImageData(0,0,c.width,c.height));x.settings={...x.settings,harmonize:schoolHarmonizeParams(st,rs,strength)};n++}
- save();draw();$("scStatus").textContent=n+" photo(s) harmonisée(s) sur « "+ref.name+" ». Les visages et les formes ne sont pas modifiés (gains de couleur globaux).";
+ save();await draw();$("scStatus").textContent=n+" photo(s) harmonisée(s) sur « "+ref.name+" ». Les visages et les formes ne sont pas modifiés (gains de couleur globaux).";
 }
 // ---------- Planches ----------
 async function buildSheet(scale=1){

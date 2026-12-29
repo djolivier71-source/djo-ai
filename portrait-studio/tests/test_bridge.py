@@ -37,7 +37,9 @@ try:
     assert post("rewrite",{"model":"qwen3:8b","system":"x","prompt":"y"},False)[0]==403
     assert post("unload",{"model":"qwen3:8b"})==(200,{"unloaded":"qwen3:8b","still_loaded":False})
     assert all(x[0] in ("/api/tags","/api/generate","/api/ps") for x in calls)
-    with urllib.request.urlopen("http://127.0.0.1:8765/") as r:assert r.headers["Server"].startswith("ORIA/2.1")
-    print("PASS (SIMULÉ) : serveur 2.1, détection locale, traduction, reformulation (balises <think> retirées, think=false, keep_alive=0), limites de taille, déchargement mémoire, refus modèle non installé et requête sans en-tête.")
+    with urllib.request.urlopen("http://127.0.0.1:8765/") as r:assert r.headers["Server"].startswith("ORIA/2.2")
+    for f in ("school.js","school-core.js","decors.js"):
+        with urllib.request.urlopen("http://127.0.0.1:8765/"+f) as r:assert r.status==200 and "javascript" in r.headers["Content-Type"]
+    print("PASS (SIMULÉ) : serveur 2.2, fichiers Photo scolaire servis, détection locale, traduction, reformulation (balises <think> retirées, think=false, keep_alive=0), limites de taille, déchargement mémoire, refus modèle non installé et requête sans en-tête.")
 finally:
     server.shutdown();server.server_close();ollama_local.request=orig

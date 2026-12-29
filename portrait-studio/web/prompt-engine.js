@@ -257,7 +257,7 @@ function oriaBuildPrompt(s){
  }
  if((mono||zones.length)&&chromatic.length){
   if(splash.auto===false&&!zones.length){monoNote={type:"auto",text:"Tout en noir et blanc demandé : les couleurs ("+chromatic.map(c=>c.zoneFR+" "+c.color.fr).join(", ")+") seront rendues en nuances de gris."}}
-  else for(const c of chromatic){if(selective.some(x=>x.zone===c.zone))continue;const nm=c.menuEye?"irises":c.zone==="hair"?((/(lock of hair|mohawk|dreadlocks|braids|bun|ponytail|highlights|fringe|bangs)/.exec(hairEN||c.item||"")||["hair"])[0]):c.zone==="clothing"||c.zone==="accessory"?(V.oriaTranslateFR(c.item).text||zoneName[c.zone]):zoneName[c.zone];selective.push({zone:c.zone,name:nm,colorEN:c.color.en,hex:c.color.hex,level:c.menuEye?({"Douce":"subtle muted","Vive":"vivid saturated","Lumineuse":"vivid saturated"}[menus.eyeIntensity]||"natural"):"vivid saturated",auto:true})}
+  else for(const c of chromatic){if(selective.some(x=>x.zone===c.zone))continue;const nm=c.menuEye?"irises":c.zone==="hair"?((/(lock of hair|mohawk|dreadlocks|braids|bun|ponytail|highlights|fringe|bangs)/.exec(hairEN||c.item||"")||["hair"])[0]):c.zone==="clothing"||c.zone==="accessory"?(V.oriaTranslateFR(c.item).text||zoneName[c.zone]):zoneName[c.zone];selective.push({zone:c.zone,name:nm,colorEN:c.color.en,hex:c.color.hex,level:c.menuEye?({"Douce":"subtle muted","Vive":"vivid saturated","Lumineuse":"luminous bright"}[menus.eyeIntensity]||"natural"):"vivid saturated",auto:true})}
  }
  if(ap.eye&&selective.some(x=>x.zone==="eyes"&&!x.auto))notes.push({type:"auto",text:"La zone Yeux réglée dans Color Splash est prioritaire sur le menu des iris."});
  const autoSel=selective.filter(x=>x.auto);
@@ -291,7 +291,7 @@ function oriaBuildPrompt(s){
  // Couleur
  let colorLine="";
  if(selective.length){const plural=n=>n!=="lock of hair"&&(/s$|hair$/.test(n)&&n!=="hair"||/eyes|lips/.test(n));
-  const desc=selective.map(x=>{const v=x.keepOriginal?"natural color":(/^(vivid|deep|pastel|muted|bright|metallic|electric|neon)\b/.test(x.colorEN)?x.colorEN:(x.level==="natural"?"":x.level==="subtle muted"?"muted ":"vivid ")+x.colorEN)+" color";return "the "+x.name+" "+(plural(x.name)?"keep their ":"keeps its ")+v.trim()});
+  const desc=selective.map(x=>{const v=x.keepOriginal?"natural color":(/^(vivid|deep|pastel|muted|bright|metallic|electric|neon)\b/.test(x.colorEN)?x.colorEN:(x.level==="natural"?"":x.level==="subtle muted"?"muted ":x.level==="luminous bright"?"luminous bright ":"vivid ")+x.colorEN)+" color";return "the "+x.name+" "+(plural(x.name)?"keep their ":"keeps its ")+v.trim()});
   colorLine="Black-and-white photograph with selective color: the whole image is monochrome greyscale, only "+joinList(desc)+"."+(selective.some(x=>x.name==="irises")?" Color only the irises; keep the pupils, sclera and eyelids monochrome.":"");
  }else if(mono)colorLine="Black-and-white photograph, rich monochrome tonal range, deep blacks and clean highlights.";
  // Sujet

@@ -1,0 +1,61 @@
+﻿ORIA PORTRAIT STUDIO PRO 2.2 — GUIDE COURT
+==========================================
+
+1. STUDIO (Créer en mode Rapide, Prompts en mode PRO)
+- Âge du sujet fictif : catégorie (Bébé → Senior) et/ou âge précis (0 à 100 ans).
+  Ce que tu écris (« femme de 45 ans ») reste prioritaire. Avec une photo réelle,
+  l'âge n'est jamais modifié. Pour un mineur, seules les finitions de peau
+  naturelles sont appliquées.
+- Coiffures : « Crâne rasé + mèche unique » → choisis la position (frontale,
+  sommet, côtés, arrière), la longueur et la couleur de la mèche. Une MÈCHE
+  UNIQUE est isolée ; une CRÊTE est une bande du front à la nuque : le prompt les
+  distingue et exclut l'autre. Autres coupes créatives : undercut, pompadour,
+  chignon haut, macarons, afro, tresses collées, queue haute, mulet, coupe
+  géométrique, carré, pixie, wolf cut.
+- Intensité de la finition de peau et intensité des iris : visibles seulement
+  quand une finition / une couleur d'iris est choisie.
+- ↺ Réinitialiser : sur chaque module (Pose, Coiffure, Visage & peau,
+  Lumière & effets, Color Splash). Seul ce module revient à zéro.
+- Contradictions : un message « ⚠ Contradiction possible » s'affiche (ex. 34 ans
+  + catégorie Enfant, mèche unique + crête, chauve + couleur de cheveux,
+  noir et blanc + lumière colorée). Rien n'est corrigé en silence.
+- Demandes artistiques (double exposition, feuille d'or, papillons, vitrail…)
+  sont gardées entières, même après la reformulation « Intelligent ».
+- Le prompt libre n'est jamais modifié.
+
+2. ORIA PHOTO SCOLAIRE (bouton « Photo scolaire »)
+- Renseigne École, Classe, Année, Lieu, puis « Importer des photos » (plusieurs).
+  L'onglet choisi définit le type : Portrait individuel, Photo de classe,
+  Classe de neige (préréglage neige appliqué).
+- Retouches 100 % locales (sans ComfyUI) : recadrage (portraits), rotation,
+  exposition, balance des blancs (+ Balance auto), contraste, ombres,
+  hautes lumières, saturation, réduction du bruit, netteté.
+  Avant / Avant | Après / Après pour comparer ; Annuler / Rétablir.
+- Photo de classe : pas de recadrage (aucun élève coupé), retouches globales.
+- Traitement en série : harmoniser les couleurs sur une photo de référence,
+  copier les réglages à toute la série, tout exporter en ZIP (JPG ou PNG).
+- Impression : 10×15, 13×18, A4, A3, portrait/paysage, 1 à 30 photos par
+  planche, bandeau école · classe · année · lieu, export 300 dpi ou Imprimer…
+- Les originaux restent intacts ; seules des copies sont exportées.
+- « Effacer les données du projet » supprime les photos importées dans l'appli,
+  les réglages et masques du projet (pas tes fichiers sur le disque, pas les
+  autres modules).
+- Aucun envoi, aucune reconnaissance faciale. L'IA est facultative : « Envoyer
+  une copie vers Restaurer » utilise tes workflows ComfyUI locaux (déconseillé
+  pour des photos scolaires réelles : l'IA peut modifier un visage).
+
+3. ORIA DÉCORS CRÉATIFS (onglet Décors créatifs)
+- 60 décors originaux en 8 collections (Montagne, Chalet, Forêt enneigée,
+  Studio, Ciel & aurores, Graphique moderne, Nature & saisons, Ville & lumières)
+  + « Importer un décor ».
+- Sans détourage, le décor sert de CADRE autour de la photo entière : ce n'est
+  pas un détourage et l'appli le dit.
+- Détourage manuel : « Pré-sélection fond uni » (aide pour fond uni), puis
+  pinceau Garder (élève) / Retirer (fond), puis « Terminer le détourage ».
+- Détourage automatique : proposé SEULEMENT si un moteur local compatible est
+  déjà installé et prêt dans ton ComfyUI (avec son modèle). Les services en
+  ligne (Bria, Recraft…) ne sont jamais utilisés. Rien n'est téléchargé.
+- Flou et luminosité du décor, harmonisation de la lumière, « Appliquer ce
+  décor à toute la série ».
+- Compositions : photo de classe encadrée sur le décor (élèves entiers, mêmes
+  proportions) ou mosaïque des portraits (prénoms facultatifs), export HD 300 dpi.

@@ -1,9 +1,9 @@
-﻿# Retour à ORIA Portrait Studio PRO 2.0. Ne supprime rien : la 2.1 reste installée.
+﻿# Retour à ORIA Portrait Studio PRO 2.0. Ne supprime rien : les versions plus récentes restent installées.
 # Les données (réglages, favoris, workflows, Mes portraits) sont communes : rien n'est perdu.
 $ErrorActionPreference = 'Stop'
 $running = $false
 try { $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:8765/' -TimeoutSec 2; $running = $r.Headers.Server -like 'ORIA/*' } catch {}
-if ($running) { throw 'Ferme ORIA 2.1 et sa console Python avant de revenir à la 2.0.' }
+if ($running) { throw 'Ferme ORIA et sa console Python avant de revenir à la 2.0.' }
 $root = Join-Path $env:LOCALAPPDATA 'ORIA'
 $v20 = Join-Path $root 'PortraitStudio20'
 if (-not (Test-Path (Join-Path $v20 'Start-ORIA.cmd'))) {

@@ -1,0 +1,97 @@
+﻿ORIA PORTRAIT STUDIO PRO 2.2 — RAPPORT DE MISE À JOUR ET D'ESSAIS
+==================================================================
+Base : ZIP « ORIA-PORTRAIT-STUDIO-PRO-2.1-PLUS » fourni par Olivier. Avant toute
+modification, cette base a été validée telle quelle : 14/14 essais Plus,
+16/16 essais 2.1, 19/19 essais 2.0, guide OK, pont OK, et 61/61 essais de bout en
+bout réels (Chromium + ComfyUI + Ollama).
+
+CE QUI CHANGE
+Studio
+- Âge du sujet fictif : catégorie + âge précis (0–100), prioritaire derrière ta
+  description ; jamais appliqué à une photo réelle ; finitions naturelles seules
+  pour un mineur.
+- « Crâne rasé + mèche unique » : position, longueur, couleur ; distincte de la
+  crête (chacune exclut l'autre dans le prompt négatif) ; 12 coupes créatives.
+- Intensité de la finition de peau ; intensité des iris (aussi en couleur
+  sélective noir et blanc).
+- Réinitialisation individuelle : Pose, Coiffure, Visage & peau, Lumière &
+  effets, Color Splash (le reste est conservé).
+- Moteur : contradictions involontaires signalées (âge, mèche/crête, chauve +
+  couleur, mèche + mèches colorées, N&B + lumières/effets colorés, intensité
+  sans effet) ; demandes artistiques protégées comme éléments essentiels, y
+  compris après reformulation Ollama. Le prompt libre n'est jamais modifié.
+- Mode Rapide : âge (2 menus), « Autres coupes » ; réglages de mèche et
+  intensités affichés seulement quand ils servent.
+ORIA Photo scolaire (nouveau) et ORIA Décors Créatifs (nouveau) : voir GUIDE-2.2.
+Installation : PortraitStudio22, sauvegarde de la 2.1 avant mise à jour, même
+raccourci Bureau réorienté, Revenir-a-la-2.1. Copie automatique « backupV21 »
+des réglages au premier lancement.
+
+ESSAIS RÉELLEMENT EFFECTUÉS (dans mon environnement Linux)
+1. Bout en bout 2.2 : 64 réussis / 64 (tests/test_v22_e2e.js).
+   Vrai Chromium, vrai pont ORIA, VRAI ComfyUI (workflows d'essai sans modèle
+   d'image : le texte reçu par ComfyUI est relu dans les fichiers SaveText).
+   - Passage 2.1 PLUS → 2.2 : toutes les clés conservées, backupV21 créé.
+   - Prompts réellement reçus : 34 ans, mèche unique (position/longueur/couleur),
+     crête exclue du négatif, iris lumineux, artistique complet, texte libre exact.
+   - Synchronisation Rapide ⇄ PRO, réinitialisations par module.
+   - Photo scolaire : import multiple ; originaux comparés octet par octet
+     (SHA-256) avant et après retouches/exports ; export neutre identique aux
+     pixels près ; exposition, recadrage 4:5, annuler, avant | après ; neige
+     (visage débouché, aucune zone brûlée, dominante bleue réduite) ; photo de
+     classe exportée aux dimensions d'origine ; harmonisation (écart réduit) ;
+     ZIP de série ; planches 10×15 (1181×1772), 13×18 (1535×2126), A4
+     (2480×3508), A3 (3508×4961), A4 paysage PNG — densité 300 dpi relue dans
+     les fichiers JPEG (JFIF) et PNG (pHYs).
+   - Décors : 60 décors / 8 collections, 60 vignettes différentes ; cadre sans
+     détourage annoncé comme tel ; pré-sélection fond uni + masque manuel :
+     élève intact, fond remplacé ; flou/luminosité ; décor sur toute la série ;
+     décor importé ; composition de classe A4 paysage 3508×2480 avec proportions
+     identiques ; mosaïque HD ; aucun moteur prêt → « indisponible » ; nœuds en
+     ligne Bria/Recraft jamais proposés ; aucune requête Internet pendant le module.
+   - Effacement du projet : photos, originaux importés et masques supprimés ; les
+     autres données intactes ; aucun fichier disque touché ; aucune erreur JS.
+2. Détourage automatique, chemin complet ORIA → ComfyUI → masque : RÉUSSI avec un
+   nœud d'ESSAI (tests/comfy_nodes, non installé chez toi, non livré dans
+   l'application). C'est un moteur SIMULÉ (seuil de couleur) : la qualité d'un
+   vrai moteur (BiRefNet, etc.) n'a pas été testée.
+   Constat réel : ton ComfyUI récent contient le nœud « RemoveBackground » mais
+   il exige un modèle de détourage ; sans ce modèle, ORIA déclare le détourage
+   automatique indisponible et ne télécharge rien.
+3. Non-régression : bout en bout 2.1 : 61/61 (1 non testé, voir plus bas) avec
+   vrai ComfyUI + vrai Ollama (qwen3 0.6B d'essai) ; bout en bout 2.0 : 56/56.
+4. Unitaires : 37/37 (2.2), 14/14 (Plus), 16/16 (2.1), 19/19 (2.0) ; guide OK.
+5. Pont : réussi (SIMULÉ côté Ollama), version 2.2, nouveaux fichiers servis.
+6. Installeur et retours (PowerShell 7 sous Linux, raccourcis simulés) : voir
+   la section INSTALLEUR ci-dessous.
+
+INSTALLEUR (testé depuis le ZIP extrait, PowerShell 7 sous Linux, raccourci simulé)
+- ORIA ouvert → installation refusée proprement, rien de modifié.
+- Installation : 2.1 PLUS et 2.0 sauvegardées dans Sauvegardes (copie 2.1
+  identique octet par octet), 2.1 laissée intacte, 2.2 installée dans
+  PortraitStudio22, MÊME raccourci « ORIA Portrait Studio PRO 2.1 » réorienté
+  vers la 2.2 (logo ORIA conservé), aucun nouveau raccourci.
+- Revenir-a-la-2.1 : raccourci réorienté vers la 2.1 ; 2.1 supprimée → restaurée
+  depuis Sauvegardes ; sans sauvegarde → restaurée depuis Sauvegarde-2.1 du pack.
+- Réinstallation de la 2.2 : l'ancienne 2.2 est d'abord sauvegardée.
+- Revenir-a-la-2.0 : fonctionne toujours.
+- La 2.2 installée démarre (pont + page, aucune erreur) ; la 2.1 PLUS relit un
+  profil utilisé par la 2.2 sans erreur.
+
+ESSAIS NON EFFECTUÉS (à vérifier sur l'ASUS)
+- Exécution sous Windows 11 réel (raccourci .lnk réel, PowerShell 5.1).
+- Ressemblance du visage après une génération IA (nécessite tes vrais modèles).
+- Vraies photos scolaires et vrais visages : seules des photos d'essai
+  synthétiques ont été utilisées (aucune photo d'élève).
+- Impression sur une vraie imprimante (la planche et sa densité 300 dpi sont
+  vérifiées dans le fichier, pas sur papier).
+- Très grandes photos (plus de 24 Mpx) : le traitement est local et peut prendre
+  quelques secondes par photo à l'export.
+- Qualité d'un vrai moteur de détourage automatique (aucun n'est installé).
+
+LIMITES ASSUMÉES
+- Les retouches scolaires sont globales : aucune modification de visage, d'âge,
+  d'origine ou de morphologie, aucun élève ajouté ou retiré.
+- La pré-sélection « fond uni » n'est pas un détourage automatique : elle
+  suppose un fond assez uni et doit être vérifiée au pinceau.
+- Les décors sont générés par le programme (pas de photos de lieux réels).

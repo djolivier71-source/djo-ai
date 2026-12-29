@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Installation ORIA Portrait Studio PRO 2.1
+title Installation ORIA Portrait Studio PRO 2.2
 if not exist "%~dp0web\index.html" (
   echo Extraire entierement le ZIP avant l'installation.
   pause

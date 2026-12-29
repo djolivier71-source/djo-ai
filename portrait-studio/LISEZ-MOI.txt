@@ -1,89 +1,30 @@
-﻿ORIA PORTRAIT STUDIO PRO 2.1 PLUS
-================================
-Mise à jour de la version 2.1 de Claude Code (29 décembre 2026).
-Même raccourci « ORIA Portrait Studio PRO 2.1 », même dossier d'installation
-PortraitStudio21, même logo, mêmes données et même adresse locale. Aucun
-nouveau fournisseur, aucun téléchargement de modèle. L'installeur conserve
-une sauvegarde de la 2.1 existante.
+﻿ORIA PORTRAIT STUDIO PRO 2.2
+============================
+Pour Olivier • Windows 11 • ASUS TUF A16. Base : la 2.1 PLUS que tu m'as fournie.
 
-INSTALLATION
-1. Fermer ORIA et sa console Python (fenêtre noire).
-   ComfyUI et Ollama peuvent rester ouverts.
-2. Extraire entièrement ce ZIP, ouvrir le dossier extrait.
-3. Double-cliquer sur Install-ORIA.cmd. La même icône du bureau est actualisée.
-   L'en-tête et le pied de page affichent désormais 2.1 PLUS.
-Ne pas effacer les anciennes versions ni les données du navigateur avant
-d'avoir vérifié que tout fonctionne.
+INSTALLATION (2 MINUTES)
+1. Ferme ORIA et sa console Python (fenêtre noire). ComfyUI et Ollama peuvent
+   rester ouverts.
+2. Extrais entièrement ce ZIP (clic droit > Extraire tout).
+3. Double-clique sur Install-ORIA.cmd :
+   → la 2.1 PLUS installée est d'abord copiée dans %LOCALAPPDATA%\ORIA\Sauvegardes
+     (elle reste aussi installée, intacte, dans PortraitStudio21) ;
+   → la 2.2 s'installe dans %LOCALAPPDATA%\ORIA\PortraitStudio22 ;
+   → MÊME RACCOURCI BUREAU : « ORIA Portrait Studio PRO 2.1 » garde son nom, sa
+     place et son logo, mais ouvre désormais la 2.2 (l'en-tête affiche 2.2) ;
+   → ORIA s'ouvre.
 
-VISAGE & PEAU : Créer (Rapide) ou Prompts (PRO)
-- Origine : facultative pour une création fictive, désactivée avec référence.
-- Couleur des iris : Préserver par défaut, couleurs naturelles et fantaisie.
-- Texture de base : naturelle, douce, éditoriale ; finition indépendante :
-  hydratée, satinée, humide, mouillée avec gouttes, brume, huilée, mate, texturée.
-- Noir et blanc + iris verts : choisir un style N&B, yeux ouverts, Iris verts.
-  Si l'option automatique de Color Splash est active, le prompt demande
-  que seuls les iris soient colorés (hors autres zones choisies).
-  Les yeux fermés restent prioritaires.
-- Retoucher les iris au masque : choisir une couleur puis cliquer le bouton.
-  Dans Color Splash, choisir la photo ou la dernière création, sélectionner
-  les deux iris au pinceau ou à la baguette ; ajuster intensité/saturation.
-  L'original reste intact ; exporter un nouveau fichier. Les autres zones
-  sont conservées. Pas de reconnaissance automatique du visage.
-- Pour une vraie photo, garder « Préserver » pour les iris et « Libre »
-  pour la finition si aucune transformation n'est souhaitée. Le mode
-  Restauration reste séparé. Pour un effet créatif, utiliser un workflow
-  avec entrée image, comme Qwen Image Edit, et choisir explicitement
-  l'effet voulu. Le modèle peut modifier le visage malgré les consignes :
-  comparer avec l'original.
-- Prompt libre : aucune modification automatique du texte.
+TES DONNÉES : réglages, favoris, compositions, workflows, texte libre, galerie
+« Mes portraits » sont repris tels quels. Au premier lancement, la 2.2 copie
+l'état 2.1 : Entretien > « Revenir aux réglages enregistrés lors du passage à la 2.2 ».
+Ne vide pas les données du navigateur.
 
-VÉRIFICATIONS PLUS
-16 tests du moteur 2.1 + 19 tests 2.0 + 14 tests Plus + test du guide :
-réussis en Node. Test de pont Python simulé réussi. Fichiers JS vérifiés.
-Pas d'exécution de Windows, pas de test visuel Chromium disponible et
-pas d'inférence réelle avec les modèles de l'ASUS dans cet environnement.
-Les choix de peau et d'origine guident le modèle ; la réussite visuelle
-dépend de ComfyUI. La retouche locale des iris utilise un masque manuel.
+REVENIR À LA 2.1 PLUS : Revenir-a-la-2.1.cmd (rien n'est supprimé ; le même
+raccourci rouvre la 2.1). Revenir-a-la-2.0.cmd et Revenir-a-la-1.9.cmd restent là.
+Ne lance jamais deux versions en même temps.
 
---- Documentation originale 2.1 conservée ---
+L'INSTALLATION NE FAIT PAS : aucun droit administrateur, aucun téléchargement,
+aucun modèle, aucune clé API, aucun abonnement, aucune modification de Python,
+PyTorch, CUDA, ComfyUI, Ollama, Pinokio ou de la politique PowerShell.
 
-ORIA PORTRAIT STUDIO PRO — VERSION 2.1 (mise à jour finale)
-Pour Olivier • Windows 11 • ASUS TUF A16 (RTX 5070 Laptop 8 Go, 32 Go RAM)
-
-INSTALLATION / MISE À JOUR (2 MINUTES)
-1. Ferme ORIA 2.0 ET sa console Python (fenêtre noire). ComfyUI, Pinokio
-   et Ollama peuvent rester ouverts.
-2. Extrais intégralement ce ZIP (clic droit > Extraire tout).
-3. Double-clique sur Install-ORIA.cmd.
-   → la 2.0 installée est copiée dans %LOCALAPPDATA%\ORIA\Sauvegardes
-     (elle reste aussi installée, intacte, avec son raccourci) ;
-   → la 2.1 s'installe dans %LOCALAPPDATA%\ORIA\PortraitStudio21 ;
-   → le raccourci Bureau « ORIA Portrait Studio PRO 2.1 » est créé avec le
-     logo ORIA actuel ;
-   → ORIA s'ouvre en MODE RAPIDE.
-
-LANCEMENT ENSUITE : le raccourci Bureau « ORIA Portrait Studio PRO 2.1 ».
-Laisse la petite fenêtre noire ouverte pendant l'utilisation.
-
-TES DONNÉES (rien n'est effacé)
-Réglages, favoris, compositions, workflows, texte libre et galerie
-« Mes portraits » sont repris tels quels (même adresse 127.0.0.1:8765, même
-navigateur, même dossier d'images). Au premier lancement, la 2.1 copie
-l'état 2.0 : Entretien > Mes données > « Revenir aux réglages enregistrés
-lors du passage à la 2.1 ». Ne vide pas les données du navigateur.
-« Exporter une sauvegarde » (fichier JSON) reste disponible.
-
-REVENIR À LA 2.0 : double-clique sur Revenir-a-la-2.0.cmd (dans ce dossier
-ou dans %LOCALAPPDATA%\ORIA\PortraitStudio21). Rien n'est supprimé ; la 2.0
-relit les mêmes données. Si la 2.0 n'est plus installée, elle est réinstallée
-depuis la sauvegarde (ou depuis le dossier Sauvegarde-2.0 de ce pack).
-Revenir-a-la-1.9.cmd reste disponible. Ne lance jamais deux versions en même
-temps.
-
-CE QUE L'INSTALLATION NE FAIT PAS : aucun droit administrateur, aucun
-téléchargement, aucun modèle (ni image, ni Ollama), aucune clé API, aucun
-abonnement, aucune modification de Python, PyTorch, CUDA, ComfyUI, Ollama,
-Pinokio ou de la politique d'exécution PowerShell (Bypass ne vaut que pour
-ce script).
-
-Guide : GUIDE-2.1.txt • Changements et essais : RAPPORT-2.1.txt
+Guide court : GUIDE-2.2.txt • Essais réalisés et non réalisés : RAPPORT-2.2.txt
