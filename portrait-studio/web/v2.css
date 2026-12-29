@@ -135,3 +135,28 @@ label.check.locked{opacity:.85}
 .q-age{margin-top:.6rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .q-lock{margin:.5rem 0;padding:.6rem;border:1px dashed var(--accent,#ff3cac);border-radius:12px}
 .q-creative{display:block;margin:.5rem 0}
+
+/* 2.2 — ORIA PHOTO SCOLAIRE & Décors Créatifs */
+.school-meta{margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+.school-meta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.school-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.school-tabs button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px}
+.school-tabs button.selected{background:linear-gradient(90deg,#ff3cac,#784ba0 55%,#2b86c5);color:#fff;border-color:transparent;box-shadow:0 4px 16px #ff3cac44}
+.school-layout{display:grid;grid-template-columns:200px minmax(0,1fr) 330px;gap:14px;align-items:start}
+.school-thumbs{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto}
+.school-thumb{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:5px;border:1px solid var(--line);background:var(--surface);white-space:normal;text-align:left;font-size:11px;font-weight:500}
+.school-thumb img{width:100%;border-radius:6px;background:#0003;min-height:40px}
+.school-thumb.selected{border-color:#ff3cac;box-shadow:0 0 0 1px #ff3cac}
+.school-thumb.missing{opacity:.5}
+.school-viewbar{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.school-viewbar input{max-width:200px}
+.school-canvas-wrap{position:relative;min-height:360px;height:min(64vh,720px);display:flex;align-items:center;justify-content:center;border-radius:13px;background:repeating-conic-gradient(#2a3546 0 25%,#232d3c 0 50%) 0 0/24px 24px;overflow:hidden}
+.school-canvas-wrap canvas{max-width:100%;max-height:100%;touch-action:none;box-shadow:0 12px 40px #0008}
+.school-panel{max-height:82vh;overflow:auto}
+.decor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:300px;overflow:auto;margin:8px 0}
+.decor-item{display:flex;flex-direction:column;gap:3px;padding:3px;border:1px solid var(--line);background:var(--surface);white-space:normal;font-size:10px;font-weight:500;line-height:1.2;min-height:0}
+.decor-item img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:5px}
+.decor-item.selected{border-color:#ff3cac;box-shadow:0 0 0 2px #ff3cac}
+.mask-tools{border:1px dashed #ff3cac;border-radius:10px;padding:8px;margin:6px 0}
+.school-ai{margin-top:12px}
+@media (max-width:1100px){.school-layout{grid-template-columns:1fr}.school-thumbs{flex-direction:row;max-height:none}.school-thumb{width:110px;flex:none}.school-meta-grid{grid-template-columns:1fr 1fr}}

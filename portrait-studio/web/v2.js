@@ -221,7 +221,7 @@ function makeZip(files){
  const size=central.reduce((s,x)=>s+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
  return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:"application/zip"});
 }
-V2.makeZip=makeZip;
+V2.makeZip=makeZip;V2.loadRestore=f=>loadRestore(f);
 async function zipResults(){
  const items=C()?.results()||[];if(!items.length)return toast("Aucune création à télécharger.");
  const files=[];for(const [i,it] of items.entries()){const ext=(it.filename.match(/\.(png|jpe?g|webp)$/i)?.[1]||"png").toLowerCase();files.push({name:"ORIA_"+String(i+1).padStart(3,"0")+(it.seed!==undefined?"_seed"+it.seed:"")+"."+ext,data:new Uint8Array(await it.blob.arrayBuffer())})}
