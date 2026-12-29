@@ -32,7 +32,7 @@ const TASKS=[["create","✨","Créer un portrait","Nouvelle image, avec ou sans 
 const ART_STYLES=[["oil","Peinture à l’huile","oil painting with visible brushstrokes","peinture à l’huile, touches de pinceau visibles"],["water","Aquarelle","delicate watercolor painting","aquarelle délicate"],["charcoal","Fusain","expressive charcoal drawing on textured paper","dessin au fusain sur papier texturé"],["pencil","Crayon","detailed graphite pencil drawing","dessin détaillé au crayon graphite"],["pop","Pop art","bold pop art screen print with flat vivid colors","sérigraphie pop art aux couleurs vives"],["comic","Illustration BD","clean comic book illustration with ink outlines","illustration de bande dessinée à l’encre"],["impress","Impressionniste","impressionist painting with soft broken color","peinture impressionniste"],["deco","Art déco","elegant art deco poster illustration","affiche art déco élégante"],["pastel","Pastel","soft pastel portrait","portrait au pastel doux"],["engrave","Gravure","fine engraving with cross-hatching","gravure fine en hachures"],["synth","Néon synthwave","neon synthwave digital art","art numérique néon synthwave"],["glass","Vitrail","stained glass artwork","vitrail"]];
 V2.taskPhrase=lang=>{
  if(Q.task!=="art")return null;const a=ART_STYLES.find(x=>x[0]===Q.art)||ART_STYLES[0],fr=lang==="fr";
- return {text:reference?(fr?"Transforme ce portrait en "+a[3]+", en gardant la personne reconnaissable.":"Transform this portrait into a "+a[2]+", keeping the person clearly recognizable."):(fr?"Portrait réalisé en "+a[3]+".":"Portrait rendered as a "+a[2]+"."),finish:fr?"Œuvre de haute qualité, ressemblance fidèle, composition harmonieuse.":"High-quality artwork, faithful likeness, harmonious composition."};
+ return {text:reference?(fr?"Transforme ce portrait en "+a[3]+", en gardant la personne reconnaissable.":"Transform this portrait into a "+a[2]+", keeping the person clearly recognizable."):(fr?"Portrait réalisé en "+a[3]+".":"Portrait rendered as a "+a[2]+"."),finish:fr?"Œuvre de haute qualité, ressemblance fidèle, composition harmonieuse.":"High-quality artwork, faithful likeness, harmonious composition.",mono:["charcoal","pencil","engrave"].includes(a[0])};
 };
 
 /* ---------- 3. Page Créer (mode rapide) ---------- */
@@ -54,6 +54,30 @@ function buildQuick(){
  $("qEngine").addEventListener("change",()=>{if(C()?.selectWorkflow($("qEngine").value,{announce:true}))ensureImageNode();renderQuick()});
  button("qGenerate",quickGenerate);button("qStop",()=>C()?.stopSeries());button("qStopNow",()=>C()?.stopNow());
  button("qEditPro",()=>go("prompts"));button("qZip",()=>zipResults());
+ button("qLevelRules",()=>window.oriaPrompt?.setLevel("rules",{switchMode:false}));button("qLevelOllama",()=>window.oriaPrompt?.setLevel("ollama",{switchMode:false}));
+ buildQuickHair();
+}
+/* 2.1 : coiffure en mode rapide (mêmes réglages que le panneau PRO « Coiffure & couleurs »). */
+const Q_HAIR=[["hair","Coupe",["Préserver","Court","Mi-longs","Long","Crête courte","Crête longue","Rasé","Crâne chauve","Dégradé","Coupe asymétrique","Tresses","Dreadlocks"]],["hairTexture","Texture",null],["hairColor","Couleur",null]];
+const SWATCH={"Noirs":"#151515","Bruns foncés":"#3b2416","Châtains":"#6a4428","Blonds":"#d8b45c","Blond platine":"#ece6d4","Roux":"#b4471c","Auburn":"#8a3b1c","Gris":"#9a9a9a","Poivre et sel":"#7a7a7a","Blancs":"#f0f0f0","Rouge vif":"#e01a1a","Rose":"#f2a0c8","Violet":"#7a2fd0","Bleu électrique":"#1f6bff","Vert":"#14905a","Turquoise":"#18c0b0","Orange":"#f07818","Argent":"#c0c4cc","Arc-en-ciel":"linear-gradient(90deg,#e01a1a,#f2c80f,#1f9a3a,#1f6bff,#7a2fd0)"};
+function buildQuickHair(){
+ const box=$("qHair");box.replaceChildren();
+ for(const [id,title,list] of Q_HAIR){const g=el("div",{class:"chips q-chips"+(id==="hairColor"?" q-swatches":""),role:"group","aria-label":title,"data-field":id});
+  for(const v of list||optionsOf(id)){if(v==="Personnalisée")continue;const lab=v==="Préserver"||v==="Libre"?"Libre":v;const sw=SWATCH[v];g.append(el("button",{type:"button","data-value":v,title:lab,onclick:()=>{setField(id,v);identityPrompt=false;fire($("p_"+id))}},sw?el("span",{class:"sw","aria-hidden":"true",style:"background:"+sw}):null,lab))}
+  if(id==="hairColor"){const pick=el("input",{type:"color",value:$("hairColor1").value,"aria-label":"Couleur personnalisée",oninput:e=>{$("hairColor1").value=e.target.value;setField("hairColor","Personnalisée");fire($("p_hairColor"));fire($("hairColor1"),"input")}});g.append(el("label",{class:"chip-pick","data-value":"Personnalisée"},pick,"Autre couleur"))}
+  box.append(el("p",{class:"small muted q-label",text:title}),g)}
+ const row=el("div",{class:"form-grid q-hair-more"});
+ for(const id of ["hairHighlights","hairOmbre"]){const sel=el("select",{"aria-label":id==="hairHighlights"?"Mèches":"Dégradé de couleur","data-mirror":id,onchange:e=>{setField(id,e.target.value);fire($("p_"+id))}});for(const v of optionsOf(id))sel.append(el("option",{value:v,text:v}));row.append(el("label",{},id==="hairHighlights"?"Mèches":"Dégradé de couleur",sel))}
+ row.append(el("label",{"data-show":"accent"},"Couleur des mèches",el("input",{type:"color",value:$("hairColor2").value,"aria-label":"Couleur des mèches ou du dégradé",oninput:e=>{$("hairColor2").value=e.target.value;fire($("hairColor2"),"input")}})));
+ box.append(row,el("p",{id:"qHairHint",class:"small muted"}));
+}
+function renderQuickHair(){
+ for(const g of $$("#qHair [data-field]"))for(const b of g.querySelectorAll("[data-value]")){const on=b.dataset.value===val(g.dataset.field);b.classList.toggle("selected",on);if(b.tagName==="BUTTON")b.setAttribute("aria-pressed",String(on))}
+ for(const s2 of $$("#qHair [data-mirror]"))s2.value=val(s2.dataset.mirror);
+ const pk=$("qHair").querySelector('input[type=color][aria-label="Couleur personnalisée"]');if(pk&&document.activeElement!==pk)pk.value=$("hairColor1").value;
+ const acc=$("qHair").querySelector('[data-show="accent"]');if(acc)acc.hidden=!(val("hairHighlights")==="Mèches de couleur"||val("hairOmbre")==="Vers une 2e couleur");
+ const bald=val("hair")==="Crâne chauve";for(const id of ["hairTexture","hairColor"]){const g=$("qHair").querySelector('[data-field="'+id+'"]');if(g)g.classList.toggle("disabled",bald)}
+ const sp=oriaHairSpec({...hairMenus()});if($("qHairHint"))$("qHairHint").textContent=bald?"Crâne chauve : texture et couleur ne s’appliquent pas.":sp.en?"Dans le prompt : "+sp.en:"Libre : la coiffure n’est pas imposée (ta description reste prioritaire).";
 }
 function chooseTask(id){
  if(id==="improve"||id==="restore"){applyRestorePreset(id==="improve"?"improve":"old");go("restore");return}
@@ -90,7 +114,8 @@ function renderEngine(){
 function renderQuick(){
  if(!$("qTasks").children.length)buildQuick();
  for(const b of $$("#qTasks [data-task]")){const on=b.dataset.task===Q.task;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on))}
- refreshRef();renderStyles();
+ refreshRef();renderStyles();renderQuickHair();window.oriaSplash?.renderQuick($("qSplash"));
+ const lvl=window.oriaPrompt?.level()||"rules";for(const [id,on] of [["qLevelRules",lvl==="rules"],["qLevelOllama",lvl==="ollama"]]){$(id).classList.toggle("selected",on);$(id).setAttribute("aria-pressed",String(on))}
  if(document.activeElement!==$("qSubject"))$("qSubject").value=$("subject").value;
  for(const b of $$("#qFrames [data-frame]")){const on=b.dataset.frame===val("frame");b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on))}
  for(const g of $$("#qPose [data-field]"))for(const b of g.children){const on=b.dataset.value===val(g.dataset.field);b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on))}
@@ -101,36 +126,40 @@ function renderQuick(){
  for(const b of $$("#qCount [data-count]")){const on=b.dataset.count===count;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on))}
  if(!COUNTS.includes(Number(count))&&!$("qCount").querySelector('[data-count="'+count+'"]'))$("qCount").append(el("button",{type:"button","data-count":count,class:"selected","aria-pressed":"true"},count));
  const task=TASKS.find(t=>t[0]===Q.task),style=Q.task==="art"?(ART_STYLES.find(a=>a[0]===Q.art)||ART_STYLES[0])[1]:(STYLE_FR[$("promptPreset").value]||ORIA_PRESETS.find(p=>p.id===$("promptPreset").value)?.name);
- $("qSummary").replaceChildren(...[["Création",task?.[2]],["Photo",reference?(source&&!isDemo?"avec ta photo":"avec photo (à choisir)"):"sans photo"],["Style",style],["Cadrage",val("frame")],["Taille",cw+" × "+ch+" px"],["Nombre",count+" image"+(count==="1"?"":"s")],["Prompt",({smart:"intelligent",guided:"guidé",free:"libre (texte PRO)"})[promptMode]]].map(([k,v])=>el("li",{},el("span",{text:k}),el("b",{text:v||"—"}))));
+ $("qSummary").replaceChildren(...[["Création",task?.[2]],["Photo",reference?(source&&!isDemo?"avec ta photo":"avec photo (à choisir)"):"sans photo"],["Style",style],["Cadrage",val("frame")],["Taille",cw+" × "+ch+" px"],["Nombre",count+" image"+(count==="1"?"":"s")],["Prompt",(window.oriaPrompt?.level()==="ollama"?"intelligent · Ollama":"intelligent · règles locales")],["Coiffure",val("hair")==="Préserver"&&val("hairColor")==="Libre"?"libre":[val("hair"),val("hairColor")].filter(v=>!["Préserver","Libre"].includes(v)).join(" · ")],["Couleur sélective",window.oriaSplash?.summary()||"non"]].map(([k,v])=>el("li",{},el("span",{text:k}),el("b",{text:v||"—"}))));
  renderEngine();
  const busy=!!C()?.busy();$("qGenerate").disabled=busy||!C();$("qGenerate").textContent=busy?"Génération en cours…":"✨ Générer "+count+" image"+(count==="1"?"":"s");
- $("qPrompt").textContent=activePrompt("en")+($("negativeNode")?.value?"\n\nNégatif : "+activeNegative("en"):"");
+ const qp=window.oriaPrompt;$("qPrompt").textContent=(qp?qp.smart():activePrompt("en"))+($("negativeNode")?.value?"\n\nNégatif : "+(qp?qp.negative():activeNegative("en")):"\n\n(Ce workflow n’a pas de nœud négatif : aucun négatif transmis.)");
  $("qZip").disabled=!(C()?.results().length);
 }
 async function quickGenerate(){
  const c=C();if(!c)return toast("La génération ComfyUI n’est pas disponible ici.");
  if(reference&&(!source||isDemo))return toast("Choisis d’abord ta photo de référence.");
  ensureImageNode();
- try{await c.runSeries({label:Q.task==="art"?"Transformation":"Portrait"})}catch(e){$("qProgressText").textContent=e.message;toast(e.message)}finally{renderQuick()}
+ try{await c.runSeries({label:Q.task==="art"?"Transformation":"Portrait",smart:true})}catch(e){$("qProgressText").textContent=e.message;toast(e.message)}finally{renderQuick()}
 }
 
 /* ---------- 4. Notes du prompt, prompt exact, modification ---------- */
+V2.splashForPrompt=()=>window.oriaSplash?.forPrompt()||null;
 V2.onPromptUpdate=ctx=>{
- const notes=[];
- if(promptMode==="smart"&&ctx){
+ const notes=[];const quickOnly=promptMode!=="smart";if(!ctx&&window.oriaPrompt)ctx=window.oriaPrompt.context();
+ if(ctx){
   const k=ctx.source.kind;
+  if(quickOnly)notes.push(["info","Le mode PRO est en prompt "+(promptMode==="free"?"libre (ton texte est conservé intact)":"guidé")+" ; le mode Rapide utilise le prompt intelligent."]);
+  if(ctx.rewrite)notes.push(["ok","Niveau Intelligent : prompt reformulé par "+ctx.rewrite.model+" (local)"+(ctx.rewrite.missing?.length?", éléments essentiels rajoutés : "+ctx.rewrite.missing.join(", "):"")+"."]);
+  else if(window.oriaPrompt?.level()==="ollama")notes.push(["warn","Niveau Intelligent : la reformulation Ollama sera faite au moment de générer (ou clique « Reformuler maintenant »). En attendant, prompt des règles locales."]);
   if(k==="ollama")notes.push(["ok","Traduction : Ollama (modèle local) — vérifie le texte anglais ci-dessous."]);
   else if(k==="dictionnaire")notes.push([ctx.source.unknown.length?"warn":"ok","Traduction partielle par dictionnaire local (mots-clés de portrait, pas une traduction complète)."+(ctx.source.unknown.length?" Mots gardés en français : "+[...new Set(ctx.source.unknown)].slice(0,10).join(", ")+". Pour tout traduire : Traduction locale Ollama (mode PRO → Prompts).":"")]);
   else if(k==="anglais")notes.push(["ok","Description déjà en anglais : transmise sans traduction."]);
-  for(const n of ctx.notes)notes.push([n.type==="conflit"?"warn":"info",n.text]);
+  for(const n of ctx.notes)notes.push([n.type==="conflit"?"warn":"info",n.text,n.splash]);
   if(ctx.excl.length)notes.push(["info","Exclusions comprises : "+ctx.excl.join(", ")+" (ajoutées au prompt négatif)."]);
   const words=activePrompt("en").split(/\s+/).length;
   for(const t of oriaModelTips($("promptModel").value,{reference,words,hasNegative:!!$("negativeNode")?.value}))notes.push(["tip",t]);
  }
  if(promptMode==="free")notes.push(["info","Prompt libre : transmis exactement tel qu’écrit, sans traduction ni ajout."]);
- if(Q.task==="art"&&promptMode!=="free")notes.push(["info","Transformation artistique active ("+(ART_STYLES.find(a=>a[0]===Q.art)||ART_STYLES[0])[1]+"), choisie dans Créer."]);
- const render=box=>{if(!box)return;box.replaceChildren(...notes.map(([t,x])=>el("p",{class:"note "+t,text:x})))};
- render($("smartNotes"));render($("qNotes"));
+ if(Q.task==="art")notes.push(["info","Transformation artistique active ("+(ART_STYLES.find(a=>a[0]===Q.art)||ART_STYLES[0])[1]+"), choisie dans Créer."]);
+ const render=(box,list)=>{if(!box)return;box.replaceChildren(...list.map(([t,x,sp])=>el("p",{class:"note "+t},x,sp?el("button",{type:"button",class:"link",onclick:()=>{window.oriaSplash?.adopt(sp);go("splash")}},"Régler dans Color Splash →"):null)))};
+ render($("smartNotes"),promptMode==="smart"?notes:notes.filter(n=>/^(Prompt libre|Transformation artistique)/.test(n[1])));render($("qNotes"),notes.filter(n=>!/^Prompt libre/.test(n[1])));
  const pos=activePrompt("en"),neg=activeNegative("en");$("exactPrompt").textContent=pos||"(vide)";
  $("exactNegative").textContent=$("negativeNode")?.value?"Négatif transmis : "+(neg||"(vide)"):"Le workflow choisi n’a pas de nœud négatif sélectionné : aucun négatif n’est transmis.";
  $("editSmart").hidden=promptMode==="free";
@@ -281,11 +310,12 @@ async function checkActiveWorkflow(){
 if($("checkModels")){button("checkModels",checkModels);button("checkWorkflow",checkActiveWorkflow)}
 
 /* ---------- 8. Données : sauvegarde, import, retour à l'état 1.9 ---------- */
-function oriaKeys(){const out={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("oria.")&&k!=="oria.backupV19")out[k]=localStorage.getItem(k)}return out}
-function refreshDataCard(){try{const k=oriaKeys(),size=Object.values(k).reduce((s,v)=>s+v.length,0),b=localStorage.getItem("oria.backupV19");const meta=b?JSON.parse(b):null;$("dataSummary").textContent=Object.keys(k).length+" éléments · "+(size/1024).toFixed(0)+" Ko"+(meta?" · copie 1.9 du "+new Date(meta.date).toLocaleDateString("fr-FR"):"");$("restoreV19").hidden=!meta}catch{$("dataSummary").textContent="Stockage du navigateur inaccessible."}}
-button("exportData",()=>{const blob=new Blob([JSON.stringify({app:"ORIA Portrait Studio",version:"2.0",date:new Date().toISOString(),data:oriaKeys()},null,1)],{type:"application/json"});const url=URL.createObjectURL(blob),a=el("a",{href:url,download:timedName("ORIA_Sauvegarde_donnees","json")});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);toast("Sauvegarde exportée.")});
+function oriaKeys(){const out={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("oria.")&&!/^oria\.backupV(19|20)$/.test(k))out[k]=localStorage.getItem(k)}return out}
+function refreshDataCard(){try{const k=oriaKeys(),size=Object.values(k).reduce((s,v)=>s+v.length,0),b=localStorage.getItem("oria.backupV19");const meta=b?JSON.parse(b):null;$("dataSummary").textContent=Object.keys(k).length+" éléments · "+(size/1024).toFixed(0)+" Ko"+(meta?" · copie 1.9 du "+new Date(meta.date).toLocaleDateString("fr-FR"):"");$("restoreV19").hidden=!meta;const b20=localStorage.getItem("oria.backupV20");const m20=b20?JSON.parse(b20):null;$("restoreV20").hidden=!m20;if(m20)$("dataSummary").textContent+=" · copie 2.0 du "+new Date(m20.date).toLocaleDateString("fr-FR")}catch{$("dataSummary").textContent="Stockage du navigateur inaccessible."}}
+button("exportData",()=>{const blob=new Blob([JSON.stringify({app:"ORIA Portrait Studio",version:"2.1",date:new Date().toISOString(),data:oriaKeys()},null,1)],{type:"application/json"});const url=URL.createObjectURL(blob),a=el("a",{href:url,download:timedName("ORIA_Sauvegarde_donnees","json")});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);toast("Sauvegarde exportée.")});
 button("importData",()=>$("importDataFile").click());
 $("importDataFile").addEventListener("change",async()=>{const f=$("importDataFile").files[0];$("importDataFile").value="";if(!f)return;try{const d=JSON.parse(await f.text());if(d?.app!=="ORIA Portrait Studio"||!d.data||typeof d.data!=="object")throw Error("Ce fichier n’est pas une sauvegarde ORIA.");const entries=Object.entries(d.data).filter(([k,v])=>k.startsWith("oria.")&&typeof v==="string");if(!entries.length)throw Error("Sauvegarde vide.");if(!confirm("Remplacer les réglages actuels par cette sauvegarde ("+entries.length+" éléments) ? Les images de Mes portraits ne sont pas touchées."))return;for(const [k,v] of entries)localStorage.setItem(k,v);location.reload()}catch(e){toast("Import impossible : "+e.message)}});
+button("restoreV20",()=>{try{const b=JSON.parse(localStorage.getItem("oria.backupV20"));if(!b?.keys)throw Error("Aucune copie disponible.");if(!confirm("Revenir aux réglages tels qu’ils étaient au premier lancement de la 2.1 ? Les workflows ajoutés depuis sont conservés."))return;for(const [k,v] of Object.entries(b.keys)){if(k==="oria.workflowLibrary"&&localStorage.getItem(k))continue;localStorage.setItem(k,v)}location.reload()}catch(e){toast(e.message)}});
 button("restoreV19",()=>{try{const b=JSON.parse(localStorage.getItem("oria.backupV19"));if(!b?.keys)throw Error("Aucune copie disponible.");if(!confirm("Revenir aux réglages tels qu’ils étaient au premier lancement de la 2.0 ? Les workflows ajoutés depuis sont conservés."))return;for(const [k,v] of Object.entries(b.keys)){if(k==="oria.workflowLibrary"&&localStorage.getItem(k))continue;localStorage.setItem(k,v)}localStorage.setItem("oria.v2PromptMigrated","true");location.reload()}catch(e){toast(e.message)}});
 
 /* ---------- Démarrage ---------- */

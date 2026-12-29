@@ -59,7 +59,7 @@ async function comfyHistory(id){return (await (await fetch("http://127.0.0.1:818
  check("4 changements de mode : état strictement identique",JSON.stringify(before)===JSON.stringify(await pv()));
  // Prompt intelligent : priorité à la description, contradictions résolues
  const sp=await p.evaluate(()=>({en:activePrompt("en"),neg:activeNegative("en"),notes:document.getElementById("qNotes").textContent}));
- check("Intelligent : « yeux fermés » de la description l’emporte sur le menu « Ouverts »",sp.en.includes("both eyes completely closed")&&!sp.en.includes("both eyes naturally open"),sp.en);
+ check("Intelligent : « yeux fermés » de la description l’emporte sur le menu « Ouverts »",/both eyes completely closed/i.test(sp.en)&&!/both eyes naturally open/i.test(sp.en),sp.en);
  check("Intelligent : aucun regard caméra quand les yeux sont fermés",!/looking directly into the camera|eye contact/.test(sp.en));
  check("Intelligent : traduction par dictionnaire (40-year-old woman, brown hair) annoncée comme partielle",sp.en.includes("40-year-old woman")&&sp.en.includes("brown hair")&&/dictionnaire local/.test(sp.notes),sp.en);
  check("Intelligent : exclusion « sans lunettes » → négatif « glasses » ; paupières fermées en négatif « open eyes »",sp.neg.includes("glasses")&&sp.neg.includes("open eyes"));

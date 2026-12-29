@@ -1,0 +1,183 @@
+﻿ORIA PORTRAIT STUDIO PRO 2.1 — RAPPORT DES CHANGEMENTS ET DES ESSAIS
+29 décembre 2026 • base : la 2.0 fonctionnelle (rien n'a été reconstruit)
+
+=====================================================================
+1. CHANGEMENTS
+=====================================================================
+NOUVEAU
+• web/prompt-engine.js — moteur de prompts : analyse clause par clause
+  (personne, coiffure, vêtements, accessoires, lieu, exclusions), traduction
+  FR→EN par dictionnaire photographique local (557 expressions et mots ;
+  ce n'est PAS une traduction complète : les mots inconnus sont signalés),
+  priorité aux demandes explicites, résolution expliquée des
+  contradictions, couleur sélective automatique (noir et blanc + couleur),
+  formulation adaptée par famille (Flux, Krea2, Qwen Image Edit,
+  SDXL/RealVisXL), prompt négatif, contrôle des éléments essentiels.
+• Trois niveaux : Rapide (règles locales), Intelligent (Ollama local,
+  Qwen3 8B conseillé, think désactivé, keep_alive 0 puis déchargement
+  explicite avant ComfyUI), Manuel (prompt libre).
+• Module Coiffures : court à long, crêtes, rasé, chauve, dégradé,
+  asymétrique, tresses, dreadlocks, personnalisée ; 5 textures, couleurs naturelles et
+  fantaisie, couleur personnalisée, mèches, dégradé (mode Rapide étape 7 et
+  mode PRO « Coiffure & couleurs »).
+• web/splash.js — Color Splash Studio : 7 zones, couleur/intensité/
+  saturation par zone ; méthode A par prompt, méthode B locale avec masque
+  (baguette par couleur, arrière-plan depuis les bords, pinceau, gomme,
+  inverser, annuler, adoucissement), export PNG/JPEG, original intact.
+• Pont : routes /api/oria/ollama/rewrite et /unload (en-tête obligatoire,
+  127.0.0.1 uniquement, limites de taille, modèle installé exigé).
+• Copie automatique de l'état 2.0 au premier lancement (oria.backupV20) et
+  bouton « Revenir aux réglages enregistrés lors du passage à la 2.1 ».
+• Nombre de générations conservé après redémarrage.
+• Installateur 2.1 (sauvegarde de la 2.0, dossier PortraitStudio21,
+  raccourci au logo ORIA), Revenir-a-la-2.0.cmd, Sauvegarde-2.0 dans le pack.
+CORRIGÉ (trouvé par les essais)
+• « regard vers l'objectif » + yeux fermés : le regard est désormais retiré
+  et signalé ; avant, il restait à moitié traduit (« gaze vers the
+  objectif »).
+• « noir » n'est plus pris pour la négation « no » (« No ir » en 2.0).
+• Ordre des adjectifs (« short vivid red mohawk »), articles, « wearing a
+  blue evening gown ».
+• Après reformulation par un petit modèle qui oubliait la couleur
+  sélective, la phrase complète est réintroduite (pas seulement un mot).
+INCHANGÉ
+• Logo, interface, 400 styles, restauration, ComfyUI, galerie, compositions,
+  workflows, prompt libre (jamais modifié automatiquement).
+• ORIA PRO, ORIA EASY et les applications DJ.O ne sont pas touchés.
+
+=====================================================================
+2. CE QUI A ÉTÉ RÉELLEMENT EXÉCUTÉ (et ce qui ne l'a pas été)
+=====================================================================
+RÉEL : navigateur Chromium, pont ORIA 2.1, ComfyUI 0.50 réel (CPU, sans
+modèle d'image : workflows d'essai faits de nœuds de base). Le contenu
+reçu par ComfyUI est relu dans les fichiers écrits par des nœuds SaveText
+(prompts positif ET négatif) et dans l'historique ComfyUI (dimensions du
+nœud latent, seeds, photo envoyée, image de sortie).
+RÉEL : Ollama 0.40 (Linux, CPU) avec Qwen3 0.6B (fichier GGUF officiel
+Qwen, 639 Mo, téléchargé uniquement dans le bac à sable d'essai, jamais
+sur ton PC). Le modèle 8B conseillé n'a pas été testé ici : même chaîne,
+meilleure qualité attendue.
+SIMULÉ : tests/test_bridge.py (Ollama imité) pour les cas d'erreur.
+NON TESTÉ ICI : qualité visuelle et ressemblance du visage avec de vrais
+modèles (Flux, Krea2, Qwen Image Edit, RealVisXL) et vitesse sur la
+RTX 5070 : à vérifier sur l'ASUS.
+AUCUNE génération payante, aucune clé API, aucun service facturable.
+
+=====================================================================
+3. RÉSULTATS
+=====================================================================
+tests/test_v21_e2e.js (réel, ComfyUI + Ollama) ...... 61 / 61, 1 non testé
+tests/test_v2_e2e.js (non-régression 2.0, réel) ..... 56 / 56
+tests/test_v21_unitaires.js (moteur 2.1) ............ 16 / 16
+tests/test_v2_unitaires.js (retouches locales) ...... 19 / 19
+tests/test_guide.js (poses, tailles, nœuds) ......... réussi
+tests/test_bridge.py (pont, Ollama simulé) .......... réussi
+Installateur (PowerShell 7, raccourci Windows imité, %LOCALAPPDATA% de test) :
+  refus si ORIA est ouvert ; 2.0 sauvegardée une seule fois et laissée
+  intacte (empreintes identiques) ; 2.1 installée ; raccourci « ORIA
+  Portrait Studio PRO 2.1 » avec ORIA_Studio_V12.ico ; réinstallation =
+  copie de la 2.1 précédente.
+Retour à la 2.0 : 2.0 présente ✓ ; 2.0 supprimée → restaurée depuis
+  Sauvegardes, identique à l'octet ✓ ; sans sauvegarde → depuis le pack ✓.
+  Retour à la 1.9 depuis la 2.1 ✓.
+Compatibilité arrière : la 2.0 réelle rouvre un profil modifié par la 2.1
+  sans erreur et sans effacer les réglages 2.1.
+Affichage : 1440 px, 390 px et 344 px sans débordement, thèmes sombre/clair.
+
+Détail des 61 essais réels :
+## A. Conservation des paramètres 2.0 et des portraits
+PASS Toutes les clés 2.0 conservées à l’identique (favoris, compositions, workflows, texte libre, réglages)
+PASS Copie automatique de l’état 2.0 (oria.backupV20) avant toute écriture
+PASS Brouillon 2.0 relu : description, coiffure « Bouclé », dimensions 1024 × 1280, mode PRO
+PASS Workflow personnalisé 2.0 toujours disponible
+PASS Composition 2.0 disponible
+PASS Texte libre 2.0 intact
+PASS Ancien portrait de Mes portraits toujours affiché
+PASS Aucune erreur JavaScript (profil 2.0 migré)
+PASS Workflow d’essai : nœuds positif et négatif détectés
+
+## B. Portrait tête basse, yeux complètement fermés (mode Rapide, envoi réel)
+PASS Génération réelle reçue (1 image)
+PASS ComfyUI a reçu : tête basse + yeux complètement fermés
+PASS ComfyUI a reçu : aucun regard vers l’objectif (texte contradictoire neutralisé)
+PASS ComfyUI a reçu : négatif « open eyes, visible pupils »
+PASS ComfyUI a reçu : description reformulée en anglais (aucun mot français)
+PASS Le prompt affiché = le prompt reçu par ComfyUI
+PASS La contradiction est expliquée à l’utilisateur
+
+## C. Crête courte rouge sur portrait noir et blanc
+PASS ComfyUI a reçu : noir et blanc + couleur sélective
+PASS ComfyUI a reçu : la crête rouge est conservée (jamais supprimée)
+PASS ComfyUI a reçu : négatif sans « red » ni interdiction générale de la couleur
+PASS Proposition automatique affichée avec accès à Color Splash
+PASS Le preset noir et blanc n’a pas effacé la couleur demandée (priorité utilisateur)
+
+## D. Portrait avec uniquement les yeux en couleur
+PASS Méthode A — ComfyUI a reçu : seuls les yeux en couleur
+PASS Méthode A — négatif interdit le fond coloré, pas la couleur des yeux
+PASS Méthode B — baguette : l’œil cliqué reste bleu
+PASS Méthode B — le reste (peau, fond) est en noir et blanc
+PASS Correction manuelle — la gomme retire la zone du masque
+PASS Correction manuelle — le pinceau ajoute une zone (joue en couleur)
+PASS Annuler rétablit le masque précédent
+PASS Nouvelle couleur choisie appliquée à la zone (bleu → vert)
+PASS Intensité 0 % : la zone repasse en noir et blanc
+PASS Détection automatique de l’arrière-plan (depuis les bords) : 73 % (attendu ≈ 73 %)
+PASS Export PNG et JPEG Color Splash enregistrés dans Mes portraits
+PASS Original intact (vue Original en couleur)
+
+## E. Portrait en plein pied
+PASS ComfyUI a reçu : plein pied, corps entier et pieds visibles
+PASS Dimensions réellement appliquées au nœud latent : 720 × 1280 (9:16)
+PASS Vêtement reformulé (« wearing a blue evening gown ») ; « sans bijoux » → négatif
+
+## F. Génération multiple avec variations de seed
+PASS 4 images successives reçues, 4 seeds différentes
+PASS Seeds incrémentées 500, 501, 502 (lues dans ComfyUI)
+
+## G. Passage Rapide → PRO → Rapide sans perte
+PASS État rapide complet (description, photo, coiffure violette, pose, style, cadrage, 3 images, Color Splash lèvres)
+PASS Passage en PRO : strictement le même état (y compris workflow et Color Splash)
+PASS Mode PRO : les menus affichent la coiffure et la pose choisies en rapide
+PASS Page Color Splash : zone « Lèvres » présente
+PASS Retour en rapide : modifications PRO conservées (dégradé, éclairage)
+PASS Retour en rapide : rien d’autre n’a changé
+PASS 6 changements de mode supplémentaires : état identique
+PASS Photo de référence : jamais stockée dans le navigateur (à rechoisir après redémarrage, par confidentialité)
+PASS Après rechargement : coiffure, couleurs, pose, cadrage, nombre, workflow et Color Splash conservés
+
+## H. Restauration d’une ancienne photographie · I. Identité avec un workflow compatible
+PASS Workflow avec photo : entrée image choisie automatiquement
+PASS Identité — ComfyUI a reçu une consigne Qwen qui préserve l’identité en premier
+PASS Identité — la photo de référence est réellement envoyée (oria_reference_1798581045241.png)
+PASS Identité — l’image reçue par ComfyUI a la taille de la photo d’origine (aucune déformation à l’envoi) (900, 1200) (900, 1200)
+NON TESTÉ Identité — ressemblance du visage après génération IA — nécessite un vrai modèle (Qwen Image Edit) : à vérifier sur l’ASUS
+PASS Restauration locale (rayures, bruit, lumière, teint, netteté) : version ajoutée, original conservé
+PASS Restauration générative — ComfyUI a reçu identité + colorisation
+
+## J. Prompt libre PRO jamais modifié automatiquement
+PASS Le mode Rapide envoie le prompt intelligent (pas le texte libre)
+PASS Le texte libre PRO est resté exactement tel quel
+PASS Depuis le mode PRO (libre), ComfyUI reçoit le texte exact, sans traduction ni ajout
+
+## K. Niveau Intelligent : Ollama + Qwen3
+PASS Ollama détecté, modèle Qwen3 choisi automatiquement (qwen3:0.6b-test)
+PASS ComfyUI a reçu le prompt reformulé par Qwen3 (et non celui des règles)
+PASS Reformulation : crête, rouge et couleur sélective toujours présents (contrôle automatique)
+PASS Mémoire du modèle de langage libérée avant/après génération (aucun modèle chargé)
+PASS Aucune erreur JavaScript pendant tous les essais
+
+61 réussis / 61 · 1 non testé(s) (expliqué)
+
+=====================================================================
+4. À VÉRIFIER SUR TON ASUS
+=====================================================================
+1. Install-ORIA.cmd, puis le raccourci « ORIA Portrait Studio PRO 2.1 ».
+2. Mode Rapide : « jeune homme », style Noir & blanc studio, Crête courte +
+   Rouge vif → la note « couleur sélective appliquée » ; génère avec ton
+   workflow habituel et regarde « Voir le prompt exact envoyé ».
+3. Color Splash, méthode B, sur une de tes photos : baguette sur un œil,
+   correction au pinceau, export.
+4. Si tu veux le niveau Intelligent : installe Ollama, « ollama pull
+   qwen3:8b », bouton « Intelligent (Ollama) ».
+5. En cas de souci : Revenir-a-la-2.0.cmd (rien n'est supprimé).

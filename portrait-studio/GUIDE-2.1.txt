@@ -1,0 +1,71 @@
+﻿ORIA PORTRAIT STUDIO PRO 2.1 — CE QUI CHANGE ET COMMENT S'EN SERVIR
+Tout ce que tu connais de la 2.0 est conservé (logo, interface, modes
+Rapide/PRO, 400 styles, restauration, ComfyUI, galerie, compositions).
+
+1. LE MOTEUR DE PROMPTS INTELLIGENT
+Tu écris en français ; ComfyUI reçoit un prompt anglais professionnel.
+• Traduction et reformulation : « homme de 60 ans, cheveux poivre et sel
+  courts » → « A 60-year-old man with short salt-and-pepper hair ».
+• Priorités : ce que tu demandes explicitement passe avant les styles.
+  Exemple : yeux fermés + « regard vers l'objectif » → le regard est retiré
+  et ORIA te dit pourquoi. Rien n'est jamais retiré en silence.
+• Contradictions : noir et blanc + crête rouge → ORIA propose la couleur
+  sélective (voir 4) au lieu d'effacer le rouge.
+• Adapté au modèle : phrases naturelles (Flux, Krea2), mots-clés pondérés
+  (SDXL, RealVisXL), consignes d'édition qui préservent l'identité (Qwen
+  Image Edit). Le prompt négatif est calculé quand le workflow a un nœud
+  négatif ; pour Flux/Krea les exclusions sont aussi écrites en clair.
+• « Voir le prompt exact envoyé » : c'est le texte réellement transmis.
+• Mode Rapide : prompt intelligent par défaut.
+  Mode PRO : Intelligent, Guidé ou Libre. En Libre, ton texte est envoyé
+  tel quel, sans aucune modification automatique.
+
+2. TROIS NIVEAUX D'OPTIMISATION (100 % local, aucune clé API)
+• ⚡ Rapide : règles + dictionnaire photographique local. Instantané.
+• 🧠 Intelligent (Ollama) : reformulation par un modèle de langage installé
+  sur ton PC. Conseillé : Qwen3 8B. ORIA ne télécharge rien : si tu le
+  souhaites, installe Ollama puis tape une fois « ollama pull qwen3:8b »
+  (environ 5 Go). Avant chaque génération ComfyUI, ORIA libère la mémoire
+  du modèle de langage (keep_alive 0 + déchargement) pour laisser les 8 Go
+  de VRAM à ComfyUI. Après la reformulation, ORIA vérifie que les détails
+  essentiels (crête, couleur, yeux fermés…) sont toujours là et les remet
+  sinon. Sans Ollama, ORIA reste au niveau Rapide.
+• ✍ Manuel : contrôle total (prompt libre).
+
+3. COIFFURES (mode Rapide étape 7, mode PRO « Coiffure & couleurs »)
+Coupe : court, mi-longs, long, crête courte ou longue, rasé, crâne chauve,
+dégradé, coupe asymétrique, tresses, dreadlocks, personnalisée.
+Texture : lisses, ondulés, bouclés, frisés, crépus.
+Couleur : naturelles, fantaisie (rouge vif, rose, violet, bleu électrique,
+vert, turquoise, orange, argent, arc-en-ciel) ou « Autre couleur » (pipette).
+Mèches et dégradé de couleur (avec seconde couleur).
+Tout est facultatif ; ce que tu écris dans la description reste prioritaire.
+
+4. COLOR SPLASH STUDIO (couleur sélective) — menu « Color Splash »
+Zones : cheveux, yeux, lèvres, vêtements, accessoires, arrière-plan, objet
+personnalisé. Pour chaque zone : couleur d'origine ou nouvelle couleur,
+intensité, saturation.
+• Méthode A — génération par prompt : coche « Utiliser ces zones dans le
+  prompt » puis « Générer avec ComfyUI » (ou depuis le mode Rapide, étape 8).
+  Le résultat dépend du modèle.
+• Méthode B — retouche locale avec masque, sur ta photo, ta référence ou ta
+  dernière création : la baguette sélectionne les pixels de couleur voisine
+  (ce n'est pas une IA de reconnaissance du visage) ; « Détecter
+  l'arrière-plan » part des bords de l'image ; corrige au pinceau et à la
+  gomme, « Inverser », « Annuler », adoucissement du bord. Tout le reste
+  passe en noir et blanc (contraste réglable). Export PNG/JPEG dans Mes
+  portraits ; l'original n'est jamais modifié.
+
+5. RAPIDE ↔ PRO : RIEN NE SE PERD
+Description, photo de référence, coiffure et couleurs, pose et expression,
+position de la tête, yeux, style et lumière, cadrage et dimensions, nombre
+de générations, workflow et réglages Color Splash sont partagés et
+conservés après redémarrage. Seule la photo de référence est à rechoisir
+après redémarrage (elle n'est jamais stockée, par confidentialité).
+
+6. CONSEILS POUR TON ASUS (RTX 5070 Laptop 8 Go)
+• Qualité « Équilibrée » (832 × 1040) pour les essais, HD ensuite.
+• N'utilise pas Ollama et une génération en même temps : ORIA libère le
+  modèle de langage automatiquement avant ComfyUI.
+• Identité : utilise un workflow avec photo (Qwen Image Edit) et
+  « Avec ma photo ».

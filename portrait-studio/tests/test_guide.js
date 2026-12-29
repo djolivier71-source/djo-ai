@@ -1,11 +1,12 @@
 "use strict";
 const assert=require("node:assert/strict"), fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 const root=path.join(__dirname,"../web"),source=fs.readFileSync(path.join(root,"app.js"),"utf8");
-const ctx=vm.createContext({console,assert,window:{},document:{}});
+const ctx=vm.createContext({console,assert,window:{},document:{},storage:{get:(k,d)=>d,set:()=>{}},localStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{},key:()=>null,length:0}});
 const fields=source.slice(source.indexOf("const fields=["),source.indexOf("let guideReady="));
-const prompt=source.slice(source.indexOf("function makePrompt(language"),source.indexOf("function refreshPromptClearButtons"));
+const hairFns=source.slice(source.indexOf("const HAIR_IDS="),source.indexOf("function hairMenus(){"))+source.slice(source.indexOf("function hairMenus(){")).split("\n")[0]+"\n";
+const prompt=hairFns+source.slice(source.indexOf("function makePrompt(language"),source.indexOf("function refreshPromptClearButtons"));
 const pure=fs.readFileSync(path.join(root,"portrait-guide.js"),"utf8");
-const presets=fs.readFileSync(path.join(root,"presets.js"),"utf8");
+const presets=fs.readFileSync(path.join(root,"presets.js"),"utf8")+"\n"+fs.readFileSync(path.join(root,"v2-prompt.js"),"utf8").replace(/^"use strict";/,"")+"\n"+fs.readFileSync(path.join(root,"prompt-engine.js"),"utf8").replace(/^"use strict";/,"")+"\nvar ORIA_HAIR=window.ORIA_HAIR,oriaHairSpec=window.oriaHairSpec;";
 const test=`
 const data={};
 const $=id=>data[id]||=( {value:""} );

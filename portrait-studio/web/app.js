@@ -16,9 +16,9 @@ if(!storage.get("v2PromptMigrated",false)){const old=storage.get("promptMode",nu
 let promptMode=["smart","guided","free"].includes(storage.get("promptMode","smart"))?storage.get("promptMode","smart"):"smart",freePrompt=storage.get("freePrompt",null),freeNegative=storage.get("freeNegative",null);
 function getNegative(language,opt={}){const fr=language==="fr";const st={...poseState(),...(opt.ov||{})};const pose=identityPrompt?"":oriaPoseNegative(st,fr);const excl=!fr&&opt.excl?.length?opt.excl.join(", ")+", ":"";const eyeDetail=(identityPrompt||st.eyes!=="Fermés")?(fr?"pupilles asymétriques, strabisme, yeux flous, ":"asymmetrical pupils, crossed eyes, blurry eyes, "):"";return excl+(pose?pose+", ":"")+eyeDetail+(identityPrompt?(language==="fr"?"sourire, profil, ombres, filtre, arrière-plan chargé, retouche, ":"smile, profile, shadows, filter, busy background, retouching, "):"")+(language==="fr"?frNegative:enNegative)}
 function activePrompt(language){return promptMode==="free"?(freePrompt??"").trim():promptMode==="smart"?smartPrompt(language):makePrompt(language)}
-function activeNegative(language){return promptMode==="free"?(freeNegative??"").trim():promptMode==="smart"?getNegative(language,smartContext()):getNegative(language)}
+function activeNegative(language){return promptMode==="free"?(freeNegative??"").trim():promptMode==="smart"?smartNegative(language):getNegative(language)}
 function updateComfyPromptPreview(){const el=$("comfyPromptPreview");if(!el)return;el.hidden=false;el.textContent=({free:"Prompt libre envoyé tel quel : ",smart:"Prompt intelligent transmis (EN) : ",guided:"Prompt guidé transmis (EN) : "})[promptMode]+(activePrompt("en")||"(vide)")}
-function changePromptMode(mode){promptMode=mode;if(mode==="free"&&freePrompt===null){freePrompt=activePromptFor("smart",lang);freeNegative=getNegative(lang,smartContext());storage.set("freePrompt",freePrompt);storage.set("freeNegative",freeNegative)}storage.set("promptMode",mode);updatePrompt()}
+function changePromptMode(mode){promptMode=mode;if(mode==="free"&&freePrompt===null){freePrompt=activePromptFor("smart",lang);freeNegative=smartNegative(lang);storage.set("freePrompt",freePrompt);storage.set("freeNegative",freeNegative)}storage.set("promptMode",mode);updatePrompt()}
 
 const toast=msg=>{let t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),3300)};
 function button(id,fn){$(id).addEventListener("click",fn)}
@@ -121,13 +121,21 @@ const fields=[
 ["effect","Effet principal",ORIA_EFFECTS],
 ["effect2","Effet secondaire",ORIA_EFFECTS],
 ["skin","Peau",[["Naturelle","natural unretouched skin texture, realistic pores"],["Douce","subtle natural skin smoothing, preserved texture"],["Éditoriale","refined editorial skin texture, no plastic effect"]]],
-["hair","Coiffure",[["Préserver","preserve the existing hairstyle"],["Court","short hair"],["Ondulé","wavy hair"],["Bouclé","curly hair"],["Long","long flowing hair"],["Attaché","tied-back hair"],["Coiffé en arrière","slicked-back hair"],["Frange","hair with bangs"],["Rasé","shaved head"],["Au naturel","natural hairstyle"]]],
+["hair","Coupe",[["Préserver","preserve the existing hairstyle"],["Court","short hair"],["Mi-longs","shoulder-length hair"],["Long","long flowing hair"],["Crête courte","short mohawk with shaved sides"],["Crête longue","tall long mohawk with shaved sides"],["Rasé","buzz-cut shaved hair"],["Crâne chauve","completely bald clean-shaven head"],["Dégradé","skin fade haircut with short sides"],["Coupe asymétrique","asymmetrical haircut"],["Tresses","braided hair"],["Dreadlocks","dreadlocks"],["Ondulé","wavy hair"],["Bouclé","curly hair"],["Attaché","tied-back hair"],["Coiffé en arrière","slicked-back hair"],["Frange","hair with bangs"],["Au naturel","natural hairstyle"],["Personnalisée",""]]],
+["hairTexture","Texture",Object.keys(ORIA_HAIR.HAIR_TEXTURE).map(k=>[k,ORIA_HAIR.HAIR_TEXTURE[k]])],
+["hairColor","Couleur des cheveux",Object.keys(ORIA_HAIR.HAIR_COLOR).map(k=>[k,ORIA_HAIR.HAIR_COLOR[k][0]])],
+["hairHighlights","Mèches",Object.keys(ORIA_HAIR.HAIR_HIGHLIGHT).map(k=>[k,ORIA_HAIR.HAIR_HIGHLIGHT[k]])],
+["hairOmbre","Dégradé de couleur",Object.keys(ORIA_HAIR.HAIR_OMBRE).map(k=>[k,ORIA_HAIR.HAIR_OMBRE[k]])],
 ["ratio","Format",Object.keys(ORIA_RATIOS).map(r=>[r,r+" composition"])]
 ];
 fields.push(...ORIA_POSE_FIELDS);
 let guideReady=false,customSize=false,translated=null;
 const poseIds=["head","eyes","gaze","orientation","expression","body","camera","mouth","frame"];
-for(const [id,title,opts] of fields){const label=document.createElement("label");label.textContent=title;const sel=document.createElement("select");sel.id="p_"+id;fillSelect(sel,opts.map(o=>o[0]));sel.addEventListener("change",()=>{identityPrompt=false;if(id==="frame"){const f=ORIA_FRAMES.find(x=>x[0]===sel.value);if(f){setField("ratio",f[2]);if(sel.value==="Profil")setField("orientation","Profil gauche");refreshSize(true)}}if(id==="ratio")refreshSize(true);if(id==="orientation"&&val("frame")==="Profil"&&!sel.value.startsWith("Profil"))setField("frame","Tête et épaules");updatePrompt()});label.append(sel);(poseIds.includes(id)?$("poseFields"):id==="ratio"?$("sizeFields"):$("promptFields")).append(label)}
+const HAIR_IDS=["hair","hairTexture","hairColor","hairHighlights","hairOmbre"];
+// 2.1 : réglages complémentaires de la coiffure (texte libre et couleurs du sélecteur).
+function hairExtra(){return {custom:$("hairCustom")?.value||"",color1:$("hairColor1")?.value||"#d01c1c",color2:$("hairColor2")?.value||"#1f6bff"}}
+function hairMenus(){const h={...hairExtra()};for(const id of HAIR_IDS)h[id]=$("p_"+id)?.value;return h}
+for(const [id,title,opts] of fields){const label=document.createElement("label");label.textContent=title;const sel=document.createElement("select");sel.id="p_"+id;fillSelect(sel,opts.map(o=>o[0]));sel.addEventListener("change",()=>{identityPrompt=false;if(id==="frame"){const f=ORIA_FRAMES.find(x=>x[0]===sel.value);if(f){setField("ratio",f[2]);if(sel.value==="Profil")setField("orientation","Profil gauche");refreshSize(true)}}if(id==="ratio")refreshSize(true);if(id==="orientation"&&val("frame")==="Profil"&&!sel.value.startsWith("Profil"))setField("frame","Tête et épaules");updatePrompt()});label.append(sel);(poseIds.includes(id)?$("poseFields"):id==="ratio"?$("sizeFields"):HAIR_IDS.includes(id)?$("hairFields"):$("promptFields")).append(label)}
 const newSelect=(id,label,options)=>{const l=document.createElement("label");l.textContent=label;const e=document.createElement("select");e.id=id;fillSelect(e,options);l.append(e);$("sizeFields").append(l);return e};
 const qualitySelect=newSelect("sizeQuality","Qualité",ORIA_RES_LABELS.map((x,i)=>[String(i),x]));
 qualitySelect.value="1";
@@ -160,7 +168,7 @@ function refreshPoseUI(){
  for(const b of $$("[data-frame]")){const yes=b.dataset.frame===val("frame");b.classList.toggle("selected",yes);b.setAttribute("aria-pressed",String(yes))}
  updateSizeUI();
 }
-function snapshotGuide(){return {fields:Object.fromEntries(fields.map(([id])=>[id,val(id)])),model:$("promptModel").value,preset:$("promptPreset").value,subject:$("subject").value,extra:$("extra").value,reference,quality:qualitySelect.value,alignment:alignSelect.value,size:readSize(),customSize}}
+function snapshotGuide(){return {fields:Object.fromEntries(fields.map(([id])=>[id,val(id)])),model:$("promptModel").value,preset:$("promptPreset").value,subject:$("subject").value,extra:$("extra").value,reference,quality:qualitySelect.value,alignment:alignSelect.value,size:readSize(),customSize,hairExtra:hairExtra()}}
 function saveGuideDraft(){storage.set("guideDraft19",snapshotGuide())}
 function restoreGuide(d){
  if(!d||typeof d!=="object")return;
@@ -169,6 +177,7 @@ function restoreGuide(d){
  $("subject").value=typeof d.subject==="string"?d.subject:"";$("extra").value=typeof d.extra==="string"?d.extra:"";
  if(typeof d.reference==="boolean"){reference=d.reference;storage.set("referenceMode",reference);$$("[data-ref]").forEach(b=>b.classList.toggle("selected",(b.dataset.ref==="yes")===reference))}
  if(Array.isArray(d.size)&&validSize(...d.size)){$("genWidth").value=d.size[0];$("genHeight").value=d.size[1];customSize=!!d.customSize}else setRecommendedSize();
+ if(d.hairExtra&&typeof d.hairExtra==="object"){for(const [k,id] of [["custom","hairCustom"],["color1","hairColor1"],["color2","hairColor2"]])if(typeof d.hairExtra[k]==="string"&&$(id))$(id).value=d.hairExtra[k]}
  translated=null;$("translationPreview").hidden=true;$("translationStatus").textContent="";identityPrompt=false;
 }
 function restoreGuideDraft(){const d=storage.get("guideDraft19",null);if(d)restoreGuide(d);else setRecommendedSize()}
@@ -215,7 +224,7 @@ async function localOllama(path,body){
  const r=await fetch("/api/oria/ollama/"+path,{method:"POST",headers:{"X-ORIA-Local":"1","Content-Type":"application/json"},body:JSON.stringify(body)});
  const d=await r.json();if(!r.ok)throw Error(d.error||"Ollama indisponible");return d;
 }
-button("scanOllama",async()=>{const b=$("scanOllama"),sel=$("ollamaModel");b.disabled=true;$("translationStatus").textContent="Recherche de modèles Ollama déjà installés…";try{const d=await localOllama("models",{});fillSelect(sel,d.models.map(m=>[m,m]));if(d.models.includes("qwen3:8b"))sel.value="qwen3:8b";sel.disabled=!d.models.length;$("translatePrompt").disabled=!d.models.length;$("translationStatus").textContent=d.models.length?"Modèles locaux disponibles. Choisis le modèle de texte.":"Aucun modèle local détecté. Aucun téléchargement lancé."}catch(e){$("translationStatus").textContent=e.message;sel.disabled=true;$("translatePrompt").disabled=true}finally{b.disabled=false}});
+button("scanOllama",async()=>{const b=$("scanOllama"),sel=$("ollamaModel");b.disabled=true;$("translationStatus").textContent="Recherche de modèles Ollama déjà installés…";try{const d=await localOllama("models",{});fillSelect(sel,d.models.map(m=>[m,m]));const pref=storage.get("ollamaModel21","");sel.value=d.models.includes(pref)?pref:preferredOllamaModel(d.models);sel.disabled=!d.models.length;$("translatePrompt").disabled=!d.models.length;$("translationStatus").textContent=d.models.length?"Modèles locaux disponibles. Choisis le modèle de texte.":"Aucun modèle local détecté. Aucun téléchargement lancé.";setRewriteStatus(d.models.length?("Modèle local : "+sel.value+(/qwen3[:_ -]?8b/i.test(sel.value)?" (conseillé)":" — Qwen3 8B non trouvé, ce modèle sera utilisé")+"."):"Ollama répond mais aucun modèle n’est installé. Qwen3 8B (environ 5 Go) peut être installé par toi avec « ollama pull qwen3:8b » ; ORIA ne télécharge rien.")}catch(e){$("translationStatus").textContent=e.message;sel.disabled=true;$("translatePrompt").disabled=true;setRewriteStatus(e.message+" Le niveau Rapide (règles locales) reste disponible.")}finally{b.disabled=false}});
 button("translatePrompt",async()=>{const subject=$("subject").value,extra=$("extra").value;if(promptMode==="free")return toast("Passe en Prompt intelligent ou guidé pour traduire les deux descriptions.");if(!subject.trim()&&!extra.trim())return toast("Renseigne d’abord une description libre.");const b=$("translatePrompt");b.disabled=true;$("translationStatus").textContent="Traduction locale… cela peut prendre un moment. Aucun envoi vers Internet.";try{const d=await localOllama("translate",{model:$("ollamaModel").value,subject,extra});if($("subject").value!==subject||$("extra").value!==extra)throw Error("Le texte a changé pendant la traduction. Relance-la.");translated={subject:d.subject,extra:d.extra};$("subjectEN").value=d.subject;$("extraEN").value=d.extra;$("translationPreview").hidden=false;$("translationStatus").textContent="Traduction disponible. Vérifie le texte anglais avant de générer.";updatePrompt()}catch(e){$("translationStatus").textContent=e.message}finally{b.disabled=false}});
 for(const [id,key]of [["subjectEN","subject"],["extraEN","extra"]])input(id,()=>{if(translated){translated[key]=$(id).value;updatePrompt()}});
 fillSelect($("promptPreset"),ORIA_PRESETS.map(p=>[p.id,p.name]));
@@ -245,7 +254,8 @@ function makePrompt(language,opt={}){
  if(val("frame")==="Profil")pose.unshift(phrase("orientation"));
  const [w,h]=readSize(),ratio=validSize(w,h)?displayRatio(w,h):val("ratio");
  const format=fr?"Composition "+(ratio===val("ratio")?ratio:ratio+" (format personnalisé)"):"Image aspect ratio "+ratio;
- const photo=["place","light","primary","secondary","lens","aperture","effect","effect2","skin","hair"].filter(id=>!(id==="hair"&&val(id)==="Préserver"&&!reference)&&!(id==="secondary"&&val("primary")==="Monochrome")&&!(id==="effect2"&&val("effect2")===val("effect"))).map(phrase).filter(Boolean);
+ const hairSpec=oriaHairSpec({...hairMenus(),hair:val("hair")});
+ const photo=["place","light","primary","secondary","lens","aperture","effect","effect2","skin","hair"].filter(id=>!(id==="hair"&&val(id)==="Préserver"&&!reference&&!hairSpec.en)&&!(id==="secondary"&&val("primary")==="Monochrome")&&!(id==="effect2"&&val("effect2")===val("effect"))).map(id=>id==="hair"?(fr?["Coupe : "+val("hair"),...["hairTexture","hairColor","hairHighlights","hairOmbre"].filter(k=>!["Libre","Aucune","Aucun"].includes(val(k))).map(k=>fields.find(f=>f[0]===k)[1].toLowerCase()+" : "+val(k))].join(", "):(hairSpec.en||phrase("hair"))):phrase(id)).filter(Boolean);
  // Collection descriptions may include competing lighting, setting or framing.
  // Keep the tonal variant, not the fixed collection prose; the selected controls are authoritative.
  const selectedColors=colorLabels(p);const useCollection=val("place")===p.place&&val("light")===p.light&&val("primary")===selectedColors[0]&&val("secondary")===selectedColors[1]&&val("effect")===p.effect;
@@ -259,29 +269,63 @@ function makePrompt(language,opt={}){
  return [lead,subject,direction,format+".",photo.join(", ")+".",signature?signature+".":"",model==="Krea2 Turbo"&&!fr?"Fine-art editorial portrait, coherent photographic lighting.":"",finish,extra].filter(Boolean).join(" ");
 }
 // Prompt intelligent : description personnelle + tous les réglages, contradictions résolues.
-function smartContext(){
+// 2.1 : le prompt intelligent est construit par prompt-engine.js (analyse, priorités, familles de modèles).
+let promptLevel=storage.get("promptLevel","rules")==="ollama"?"ollama":"rules",rewrite=storage.get("rewrite21",null),rewriteBusy=false,ollamaUsed=false;
+function presetSignature(ov={}){const v=id=>ov[id]!==undefined?ov[id]:$("p_"+id).value;const p=ORIA_PRESETS.find(x=>x.id===$("promptPreset").value)||ORIA_PRESETS[0];const c=colorLabels(p);const use=v("place")===p.place&&v("light")===p.light&&v("primary")===c[0]&&v("secondary")===c[1]&&v("effect")===p.effect;return p.en.split(". ").slice(use?0:1).join(". ").replace(/intimate close-up,?\s*/gi,"").trim()}
+function engineState(){
  const menus=Object.fromEntries(fields.map(([id])=>[id,$("p_"+id).value]));
- const text=$("subject").value+" . "+$("extra").value,res=oriaResolve(text,menus);
- let subject,extra,source;
- if(translated){subject=translated.subject;extra=translated.extra;source={kind:"ollama",unknown:[]}}
- else{const a=oriaTranslateFR($("subject").value),b=oriaTranslateFR($("extra").value);subject=a.text;extra=b.text;source={kind:[a.source,b.source].includes("dictionnaire")?"dictionnaire":(a.source==="anglais"||b.source==="anglais")?"anglais":"vide",unknown:[...a.unknown,...b.unknown]}}
- return {ov:res.overrides,notes:res.notes,subject,extra,source,excl:oriaExclusions(text),menus};
+ const [w,h]=readSize(),ratio=validSize(w,h)?displayRatio(w,h):menus.ratio;
+ const task=window.oriaV2?.taskPhrase?.("en")||null;
+ return {model:$("promptModel").value,reference,identity:identityPrompt,subjectFR:$("subject").value,extraFR:$("extra").value,translated,menus,hair:hairExtra(),
+  splash:window.oriaV2?.splashForPrompt?.()||null,size:{w,h,ratio},signature:presetSignature(),task,artMonochrome:!!task?.mono,hasNegative:!!$("negativeNode")?.value,
+  phrase:(id,v)=>{const f=fields.find(x=>x[0]===id);return f?.[2].find(x=>x[0]===v)?.[1]||""}};
 }
-function smartPrompt(language,ctx){const c=ctx||smartContext();return language==="fr"?makePrompt("fr",{ov:c.ov}):makePrompt("en",{ov:c.ov,subject:c.subject,extra:c.extra})}
+function smartContext(){
+ const b=oriaBuildPrompt(engineState());
+ const key=b.positive+"|"+$("promptModel").value;const rw=promptLevel==="ollama"&&rewrite&&rewrite.key===key?rewrite:null;
+ return {...b,ov:b.overrides,excl:b.exclusions,key,rewrite:rw,source:{kind:b.source,unknown:b.unknown}};
+}
+function smartPrompt(language,ctx){const c=ctx||smartContext();if(language==="fr")return makePrompt("fr",{ov:c.ov});return c.rewrite?c.rewrite.text:c.positive}
+function smartNegative(language,ctx){const c=ctx||smartContext();return language==="fr"?getNegative("fr",{ov:c.ov,excl:c.excl}):c.negative}
 function activePromptFor(mode,language){return mode==="smart"?smartPrompt(language):mode==="guided"?makePrompt(language):(freePrompt??"").trim()}
+// Niveau « Intelligent » : reformulation par le modèle de langage local (Ollama), puis libération de la mémoire.
+function ollamaPost(path,body){return fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-ORIA-Local":"1"},body:JSON.stringify(body)}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||("Erreur "+r.status));return d})}
+function preferredOllamaModel(list){return list.find(m=>/qwen3[:_ -]?8b/i.test(m))||list.find(m=>/qwen3/i.test(m))||list.find(m=>/qwen/i.test(m))||list[0]||""}
+async function ollamaRewrite({silent=false}={}){
+ if(rewriteBusy)return false;const ctx=smartContext();if(ctx.rewrite)return true;
+ const model=$("ollamaModel").value;if(!model){if(!silent)toast("Aucun modèle Ollama détecté : clique « Détecter Ollama ».");return false}
+ rewriteBusy=true;setRewriteStatus("Reformulation par "+model+" en cours… (modèle local, aucune donnée envoyée sur Internet)");
+ try{const brief=oriaRewriteBrief(ctx,$("promptModel").value);const d=await ollamaPost("/api/oria/ollama/rewrite",{model,system:brief.system,prompt:brief.prompt});ollamaUsed=true;
+  const kept=oriaEnsureKept(String(d.text||"").replace(/^["'\s]+|["'\s]+$/g,""),ctx.mustKeep,ctx.sections?.colorLine);if(!kept.text)throw Error("Réponse vide du modèle local.");
+  rewrite={key:ctx.key,text:kept.text,model,missing:kept.missing,date:Date.now()};storage.set("rewrite21",rewrite);
+  setRewriteStatus("Reformulé par "+model+(kept.missing.length?" — éléments rajoutés car oubliés par le modèle : "+kept.missing.join(", "):" — tous les éléments essentiels sont présents")+".");updatePrompt();return true}
+ catch(e){setRewriteStatus("Reformulation impossible : "+e.message+" Le prompt des règles locales reste utilisé.");return false}
+ finally{rewriteBusy=false}
+}
+async function releaseOllama(){if(!ollamaUsed)return;const model=rewrite?.model||$("ollamaModel").value;if(!model)return;try{await ollamaPost("/api/oria/ollama/unload",{model});ollamaUsed=false}catch{}}
+function setRewriteStatus(t){if($("rewriteStatus"))$("rewriteStatus").textContent=t}
+async function prepareSmartPrompt(){if(promptLevel==="ollama"){await ollamaRewrite({silent:true})}await releaseOllama()}
+function setPromptLevel(l,{switchMode=true}={}){promptLevel=l==="ollama"?"ollama":"rules";storage.set("promptLevel",promptLevel);if(switchMode&&promptMode!=="smart")changePromptMode("smart");else updatePrompt();if(promptLevel==="ollama"&&!$("ollamaModel").value)$("scanOllama")?.click()}
+window.oriaPrompt={smart:()=>smartPrompt("en"),negative:()=>smartNegative("en"),context:()=>smartContext(),prepare:prepareSmartPrompt,rewrite:ollamaRewrite,level:()=>promptLevel,setLevel:setPromptLevel};
 function refreshPromptClearButtons(){
  const free=promptMode==="free";
  $("clearPrompt").hidden=!free;$("clearNegative").hidden=!free;
  $("clearPrompt").disabled=!free||!$("promptOut").value;
  $("clearNegative").disabled=!free||!$("negativeOut").value;
 }
-function updatePrompt(){if(!$("p_place"))return;$("langEN").classList.toggle("selected",lang==="en");$("langFR").classList.toggle("selected",lang==="fr");const free=promptMode==="free",smart=promptMode==="smart";$("modeSmart").classList.toggle("selected",smart);$("modeGuided").classList.toggle("selected",promptMode==="guided");$("modeFree").classList.toggle("selected",free);for(const id of ["modeSmart","modeGuided","modeFree"])$(id).setAttribute("aria-pressed",String($(id).classList.contains("selected")));$("langEN").disabled=free;$("langFR").disabled=free;$("promptOut").readOnly=!free;$("negativeOut").readOnly=!free;$("useGuided").hidden=!free;$("promptModeHelp").textContent=free?"Écris ou colle ton prompt. Il est envoyé tel quel, sans traduction automatique ni ajout de preset.":smart?"Ta description est enrichie avec tous les réglages ; elle est prioritaire en cas de contradiction. ComfyUI reçoit la version anglaise.":"Le texte est composé uniquement à partir des menus (ta description est ajoutée telle quelle). ComfyUI reçoit la version anglaise.";if(free&&freePrompt===null){freePrompt=makePrompt(lang);freeNegative=getNegative(lang)}const sctx=smart?smartContext():null;$("promptOut").value=free?freePrompt:smart?smartPrompt(lang,sctx):makePrompt(lang);$("negativeOut").value=free?freeNegative:smart?getNegative(lang,sctx):getNegative(lang);refreshPromptClearButtons();updateComfyPromptPreview();refreshPoseUI();if(guideReady)saveGuideDraft();if(window.oriaV2)window.oriaV2.onPromptUpdate(sctx);
+function updatePrompt(){if(!$("p_place"))return;$("langEN").classList.toggle("selected",lang==="en");$("langFR").classList.toggle("selected",lang==="fr");const free=promptMode==="free",smart=promptMode==="smart";$("modeSmart").classList.toggle("selected",smart);$("modeGuided").classList.toggle("selected",promptMode==="guided");$("modeFree").classList.toggle("selected",free);for(const id of ["modeSmart","modeGuided","modeFree"])$(id).setAttribute("aria-pressed",String($(id).classList.contains("selected")));$("langEN").disabled=free;$("langFR").disabled=free;$("promptOut").readOnly=!free;$("negativeOut").readOnly=!free;$("useGuided").hidden=!free;$("promptModeHelp").textContent=free?"Écris ou colle ton prompt. Il est envoyé tel quel, sans traduction automatique ni ajout de preset.":smart?"Ta description est enrichie avec tous les réglages ; elle est prioritaire en cas de contradiction. ComfyUI reçoit la version anglaise.":"Le texte est composé uniquement à partir des menus (ta description est ajoutée telle quelle). ComfyUI reçoit la version anglaise.";if(free&&freePrompt===null){freePrompt=makePrompt(lang);freeNegative=getNegative(lang)}const sctx=smart?smartContext():null;$("promptOut").value=free?freePrompt:smart?smartPrompt(lang,sctx):makePrompt(lang);$("negativeOut").value=free?freeNegative:smart?smartNegative(lang,sctx):getNegative(lang);for(const [id,on] of [["levelRules",smart&&promptLevel==="rules"],["levelOllama",smart&&promptLevel==="ollama"],["levelManual",free]])if($(id)){$(id).classList.toggle("selected",on);$(id).setAttribute("aria-pressed",String(on))}if($("ollamaLevelBox"))$("ollamaLevelBox").hidden=!(smart&&promptLevel==="ollama");refreshPromptClearButtons();updateComfyPromptPreview();refreshPoseUI();refreshHairUI();if(guideReady)saveGuideDraft();if(window.oriaV2)window.oriaV2.onPromptUpdate(sctx);
 const light=val("light");const pos={"Éclairage sculpté":[29,22,82,37,"Source principale directionnelle, appoint latéral faible."],"Rembrandt":[28,22,79,56,"Source à environ 45° surélevée, appoint discret."],"Softbox":[45,18,74,63,"Grande source douce, appoint diffus."],"Papillon":[50,15,50,73,"Lumière principale frontale et surélevée."],"Split":[11,48,90,48,"Sources latérales pour diviser le visage en deux."],"Contre-jour":[50,10,75,70,"Source au-dessus ou derrière, appoint frontal."],"Clamshell":[50,18,50,75,"Deux sources douces, au-dessus et au-dessous du regard."]};
 let q=pos[light]||[29,23,78,56,"Position indicative de la source principale et du remplissage."];$("keyLamp").style.left=q[0]+"%";$("keyLamp").style.top=q[1]+"%";$("fillLamp").style.left=q[2]+"%";$("fillLamp").style.top=q[3]+"%";$("lightExplanation").textContent=identityPrompt?"Éclairage frontal uniforme, sans ombre.":q[4]}
+button("levelRules",()=>setPromptLevel("rules"));button("levelOllama",()=>setPromptLevel("ollama"));button("levelManual",()=>changePromptMode("free"));
+$("ollamaModel").addEventListener("change",()=>{storage.set("ollamaModel21",$("ollamaModel").value);updatePrompt()});
+button("rewriteNow",()=>{rewrite=null;ollamaRewrite()});button("levelScan",()=>$("scanOllama").click());
+for(const id of ["hairCustom","hairColor1","hairColor2"])$(id).addEventListener("input",()=>{identityPrompt=false;refreshHairUI();updatePrompt()});
+function refreshHairUI(){const h=hairMenus();$("hairCustomLabel").hidden=h.hair!=="Personnalisée";$("hairColor1Label").hidden=h.hairColor!=="Personnalisée";$("hairColor2Label").hidden=!(h.hairHighlights==="Mèches de couleur"||h.hairOmbre==="Vers une 2e couleur");const bald=h.hair==="Crâne chauve";for(const id of ["hairTexture","hairColor","hairHighlights","hairOmbre"])$("p_"+id).disabled=bald;const sp=oriaHairSpec(h);$("hairHint").textContent=bald?"Crâne chauve : texture et couleur ne s’appliquent pas.":sp.en?"Prompt : "+sp.en+(sp.chromatic&&val("primary")==="Monochrome"?" — noir et blanc actif : la couleur sera gardée en couleur sélective.":""):"Facultatif : ce que tu écris dans la description reste prioritaire."}
+for(const id of HAIR_IDS)$("p_"+id).addEventListener("change",refreshHairUI);
 button("modeSmart",()=>changePromptMode("smart"));button("modeGuided",()=>changePromptMode("guided"));button("modeFree",()=>changePromptMode("free"));
 button("clearPrompt",()=>{if(promptMode!=="free")return;freePrompt="";storage.set("freePrompt","");updatePrompt();$("promptOut").focus()});
 button("clearNegative",()=>{if(promptMode!=="free")return;freeNegative="";storage.set("freeNegative","");updatePrompt();$("negativeOut").focus()});
-button("useGuided",()=>{freePrompt=smartPrompt(lang);freeNegative=getNegative(lang,smartContext());storage.set("freePrompt",freePrompt);storage.set("freeNegative",freeNegative);updatePrompt()});
+button("useGuided",()=>{freePrompt=smartPrompt(lang);freeNegative=smartNegative(lang);storage.set("freePrompt",freePrompt);storage.set("freeNegative",freeNegative);updatePrompt()});
 input("promptOut",()=>{if(promptMode==="free"){freePrompt=$("promptOut").value;storage.set("freePrompt",freePrompt);refreshPromptClearButtons();updateComfyPromptPreview()}});
 input("negativeOut",()=>{if(promptMode==="free"){freeNegative=$("negativeOut").value;storage.set("freeNegative",freeNegative);refreshPromptClearButtons()}});
 button("sendToComfy",()=>{if(!activePrompt("en"))return toast("Écris d’abord ton prompt.");go("comfy")});
@@ -407,7 +451,11 @@ if(!mobile){
   const count=Number(opts.count??countEl.value),mode=opts.seedMode||seedEl.value,start=opts.seedStart??($("seedStart")?.value.trim()===""?null:Number($("seedStart")?.value));
   if(!Number.isInteger(count)||count<1||count>10)throw Error("Choisis entre 1 et 10 générations.");
   if(start!==null&&!(Number.isInteger(start)&&start>=0&&start<=4294967295))throw Error("Seed de départ : nombre entier de 0 à 4294967295.");
-  const prompt=(opts.prompt??activePrompt("en")).trim();if(!prompt)throw Error("Le prompt est vide.");
+  // 2.1 : le mode Rapide utilise toujours le prompt intelligent ; niveau Intelligent → reformulation Ollama puis libération de sa mémoire.
+  const useSmart=opts.smart||(opts.prompt===undefined&&promptMode==="smart");
+  if(useSmart){series={preparing:true};try{await prepareSmartPrompt()}finally{series=null}}
+  const prompt=(opts.prompt??(opts.smart?smartPrompt("en"):activePrompt("en"))).trim();if(!prompt)throw Error("Le prompt est vide.");
+  if(opts.smart&&opts.negative===undefined)opts.negative=smartNegative("en");
   const token=++pollToken;series={token,count,done:0,stopAfter:false,current:null};let completed=0,images=0;const t0=Date.now();
   const controls=["generateComfy","generationCount","generationSeed","comfyUrl","workflowPicker"].map($).filter(Boolean);controls.forEach(e=>e.disabled=true);$("stopPolling").hidden=false;$("stopNow").hidden=false;window.oriaV2?.onSeriesState(true);
   try{const base=JSON.parse(JSON.stringify(workflow));assign(base,positive,prompt);if(negative)assign(base,negative,opts.negative??activeNegative("en"));if(!im)applySelectedSize(base,im);
@@ -479,3 +527,5 @@ setField("orientation","De face");setField("expression","Naturelle");setField("g
 initGallery();initSimpleStudio();if(studioMode==="simple"&&!draft){selected=null;simpleStyleId="original";edit={...defaults};reflectEdit();renderQuick()}
 loadImage(ORIA_DEMO,"Photo de démonstration",true).catch(()=>{});
 if(location.hash)go(location.hash.slice(1));
+// 2.1 : le nombre de générations est conservé (rapide, PRO et après redémarrage).
+(()=>{const gc=$("generationCount");if(!gc)return;const sv=storage.get("generationCount21",null);if(sv&&[...gc.options].some(o=>o.value===String(sv)))gc.value=String(sv);gc.addEventListener("change",()=>storage.set("generationCount21",gc.value))})();

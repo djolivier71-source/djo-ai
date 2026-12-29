@@ -1,39 +1,40 @@
-﻿ORIA PORTRAIT STUDIO PRO — VERSION 2.0
-Pour Olivier • Windows 11 • 29 décembre 2026
+﻿ORIA PORTRAIT STUDIO PRO — VERSION 2.1 (mise à jour finale)
+Pour Olivier • Windows 11 • ASUS TUF A16 (RTX 5070 Laptop 8 Go, 32 Go RAM)
 
-INSTALLATION (2 MINUTES)
-1. Ferme ORIA 1.9 ET sa console Python (fenêtre noire). ComfyUI/Pinokio
-   peut rester ouvert.
+INSTALLATION / MISE À JOUR (2 MINUTES)
+1. Ferme ORIA 2.0 ET sa console Python (fenêtre noire). ComfyUI, Pinokio
+   et Ollama peuvent rester ouverts.
 2. Extrais intégralement ce ZIP (clic droit > Extraire tout).
 3. Double-clique sur Install-ORIA.cmd.
-   → la 1.9 est copiée dans %LOCALAPPDATA%\ORIA\Sauvegardes (elle reste
-     aussi installée, intacte) ;
-   → la 2.0 s'installe dans %LOCALAPPDATA%\ORIA\PortraitStudio20 ;
-   → le raccourci Bureau « ORIA Portrait Studio PRO 2.0 » est créé
-     (le raccourci 1.9 est conservé) ;
+   → la 2.0 installée est copiée dans %LOCALAPPDATA%\ORIA\Sauvegardes
+     (elle reste aussi installée, intacte, avec son raccourci) ;
+   → la 2.1 s'installe dans %LOCALAPPDATA%\ORIA\PortraitStudio21 ;
+   → le raccourci Bureau « ORIA Portrait Studio PRO 2.1 » est créé avec le
+     logo ORIA actuel ;
    → ORIA s'ouvre en MODE RAPIDE.
 
-LANCEMENT ENSUITE : un seul lanceur, le raccourci Bureau
-« ORIA Portrait Studio PRO 2.0 » (il ouvre Start-ORIA.cmd). Laisse la
-petite fenêtre noire ouverte pendant l'utilisation.
+LANCEMENT ENSUITE : le raccourci Bureau « ORIA Portrait Studio PRO 2.1 ».
+Laisse la petite fenêtre noire ouverte pendant l'utilisation.
 
-TES DONNÉES
-Favoris, compositions, workflows, réglages et galerie (Images\ORIA
-Portrait Studio) sont repris tels quels : même adresse 127.0.0.1:8765,
-même navigateur. Au premier lancement, la 2.0 fait une copie de l'état 1.9
-(Entretien > Mes données > « Revenir aux réglages
-enregistrés lors du passage à la 2.0 »). Ne vide pas les
-données du navigateur. Tu peux aussi « Exporter une sauvegarde » (fichier JSON).
+TES DONNÉES (rien n'est effacé)
+Réglages, favoris, compositions, workflows, texte libre et galerie
+« Mes portraits » sont repris tels quels (même adresse 127.0.0.1:8765, même
+navigateur, même dossier d'images). Au premier lancement, la 2.1 copie
+l'état 2.0 : Entretien > Mes données > « Revenir aux réglages enregistrés
+lors du passage à la 2.1 ». Ne vide pas les données du navigateur.
+« Exporter une sauvegarde » (fichier JSON) reste disponible.
 
-REVENIR À LA 1.9 : double-clique sur Revenir-a-la-1.9.cmd (dans ce dossier
-ou dans %LOCALAPPDATA%\ORIA\PortraitStudio20). Rien n'est supprimé ; la 1.9
-relit les mêmes données. Ne lance jamais les deux versions en même temps.
+REVENIR À LA 2.0 : double-clique sur Revenir-a-la-2.0.cmd (dans ce dossier
+ou dans %LOCALAPPDATA%\ORIA\PortraitStudio21). Rien n'est supprimé ; la 2.0
+relit les mêmes données. Si la 2.0 n'est plus installée, elle est réinstallée
+depuis la sauvegarde (ou depuis le dossier Sauvegarde-2.0 de ce pack).
+Revenir-a-la-1.9.cmd reste disponible. Ne lance jamais deux versions en même
+temps.
 
 CE QUE L'INSTALLATION NE FAIT PAS : aucun droit administrateur, aucun
-téléchargement, aucun modèle, aucune clé API, aucun abonnement, aucune
-modification de Python, PyTorch, CUDA, ComfyUI, Pinokio ou de la politique
-d'exécution PowerShell (le paramètre Bypass ne vaut que pour ce script).
-Python 3.8+ déjà présent est requis pour relier ComfyUI ; sans Python, le
-studio s'ouvre seul (prompts et retouches locales).
+téléchargement, aucun modèle (ni image, ni Ollama), aucune clé API, aucun
+abonnement, aucune modification de Python, PyTorch, CUDA, ComfyUI, Ollama,
+Pinokio ou de la politique d'exécution PowerShell (Bypass ne vaut que pour
+ce script).
 
-Guide d'utilisation : GUIDE-2.0.txt • Rapport d'essais : RAPPORT-TESTS-2.0.txt
+Guide : GUIDE-2.1.txt • Changements et essais : RAPPORT-2.1.txt

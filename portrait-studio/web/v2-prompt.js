@@ -6,6 +6,13 @@
  if(!Object.keys(keys).length)return;const meta={from:"1.9",date:new Date().toISOString(),keys};
  try{localStorage.setItem("oria.backupV19",JSON.stringify(meta))}catch{const lite={...meta,keys:{...keys},skipped:["oria.workflowLibrary"]};delete lite.keys["oria.workflowLibrary"];try{localStorage.setItem("oria.backupV19",JSON.stringify(lite))}catch{}}
 }catch{}})();
+// 2.1 : même principe au premier lancement de la 2.1 sur un profil 2.0 (copie « oria.backupV20 »).
+(()=>{try{if(typeof localStorage==="undefined"||!localStorage.getItem("oria.v2PromptMigrated")||localStorage.getItem("oria.backupV20")||localStorage.getItem("oria.v21Migrated"))return;
+ const keys={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("oria.")&&!/^oria\.backupV(19|20)$/.test(k))keys[k]=localStorage.getItem(k)}
+ const meta={from:"2.0",date:new Date().toISOString(),keys};
+ try{localStorage.setItem("oria.backupV20",JSON.stringify(meta))}catch{const lite={...meta,keys:{...keys},skipped:["oria.workflowLibrary"]};delete lite.keys["oria.workflowLibrary"];try{localStorage.setItem("oria.backupV20",JSON.stringify(lite))}catch{}}
+ localStorage.setItem("oria.v21Migrated","true");
+}catch{}})();
 // ORIA Portrait Studio 2.0 — assistant de prompts (fonctions pures, testables sans navigateur).
 // 1) Traduction FR → EN par DICTIONNAIRE de mots-clés : partielle, jamais présentée comme complète.
 // 2) Détection des intentions explicites du texte libre (priorité à l'utilisateur sur les menus).
@@ -27,6 +34,8 @@ const ORIA_FR_PHRASES = {
  "petite fille":"little girl","petit garcon":"little boy","jeune homme":"young man","jeune femme":"young woman","cheveux poivre et sel":"salt-and-pepper hair","poivre et sel":"salt-and-pepper","t-shirt":"t-shirt","tee-shirt":"t-shirt",
  "photo ancienne":"old photograph","vieille photo":"old photograph","en studio":"in a studio","a l'exterieur":"outdoors","en exterieur":"outdoors","a l'interieur":"indoors","en interieur":"indoors","au bord de la mer":"by the sea","sous la pluie":"in the rain",
  "dans la neige":"in the snow","de nuit":"at night","la nuit":"at night","en ville":"in the city","bras croises":"arms crossed","mains jointes":"hands clasped","les mains":"hands","pull en laine":"wool sweater","costume sombre":"dark suit"
+ // 2.1 : coiffures, vêtements, maquillage, accessoires, lieux et objets fréquents.
+ ,"regard vers l'objectif":"looking into the camera","regard vers la camera":"looking into the camera","regard camera":"looking into the camera","regarde l'objectif":"looking into the camera","regarde la camera":"looking into the camera","regard au loin":"gazing into the distance","crete courte":"short mohawk","crete longue":"long mohawk","crete iroquoise":"mohawk","cheveux rases":"shaved hair","crane rase":"shaved head","crane chauve":"bald head","rase sur les cotes":"shaved on the sides","coupe degradee":"fade haircut","degrade americain":"skin fade","coupe asymetrique":"asymmetrical haircut","coupe au bol":"bowl cut","cheveux mi-longs":"shoulder-length hair","mi-longs":"A:shoulder-length","carre plongeant":"angled bob","coupe courte":"short haircut","chignon bas":"low bun","chignon haut":"high bun","raie sur le cote":"side part","raie au milieu":"center part","meches blondes":"blond highlights","rouge a levres":"lipstick","fard a paupieres":"eyeshadow","trait d'eye-liner":"eyeliner","barbe de trois jours":"stubble","barbe courte":"short beard","barbe longue":"long beard","lunettes de soleil":"sunglasses","lunettes rondes":"round glasses","veste en cuir":"leather jacket","blouson en cuir":"leather jacket","chemise blanche":"white shirt","robe de soiree":"evening gown","col roule":"turtleneck","pull a col roule":"turtleneck sweater","noeud papillon":"bow tie","chapeau de paille":"straw hat","boucle d'oreille":"earring","collier de perles":"pearl necklace","bord de mer":"seaside","champ de lavande":"lavender field","champ de ble":"wheat field","rue pavee":"cobblestone street","toit d'immeuble":"rooftop","fond colore":"colored background","fond de studio":"studio backdrop","lumiere tamisee":"dim light","lumiere doree":"golden light","en noir et blanc":"in black and white","couleur selective":"selective color","seul les yeux":"only the eyes","seuls les yeux":"only the eyes","peau mate":"olive skin","peau claire":"fair skin","peau foncee":"dark skin","peau noire":"dark skin","yeux verts":"green eyes","yeux bleus":"blue eyes","yeux marron":"brown eyes","yeux noisette":"hazel eyes","yeux gris":"grey eyes"
 };
 // Mots isolés : [traduction, type] — type N nom, A adjectif (placé avant le nom en anglais), X autre.
 const ORIA_FR_WORDS = {
@@ -61,6 +70,18 @@ const ORIA_FR_WORDS = {
  de:["","X"],du:["","X"],des:["","X"],"d'":["","X"],son:["his","X"],sa:["her","X"],ses:["their","X"],qui:["who","X"],est:["is","X"],"a":["has","X"],
  sans:["without","X"],pas:["no","X"],ni:["nor","X"],sourit:["smiling","X"],rit:["laughing","X"],riant:["laughing","X"],ferme:["closed","A"],fermes:["closed","A"],fermee:["closed","A"],fermees:["closed","A"],ouvert:["open","A"],ouverts:["open","A"]
 };
+
+// 2.1 : vocabulaire supplémentaire (fusionné dans le dictionnaire ci-dessus).
+Object.assign(ORIA_FR_WORDS,{
+ crete:["mohawk","N"],iroquoise:["mohawk","N"],rase:["shaved","A"],rases:["shaved","A"],rasee:["shaved","A"],chauve:["bald","A"],crane:["head","N"],dreadlocks:["dreadlocks","N"],dreads:["dreadlocks","N"],nattes:["braids","N"],natte:["braid","N"],afro:["afro","N"],carre:["bob haircut","N"],degrade:["fade","N"],asymetrique:["asymmetrical","A"],meches:["highlights","N"],meche:["strand","N"],coupe:["haircut","N"],coiffure:["hairstyle","N"],ondules:["wavy","A"],ondulee:["wavy","A"],ondulees:["wavy","A"],ondule:["wavy","A"],lisses:["straight","A"],lisse:["sleek","A"],crepus:["coily","A"],epais:["thick","A"],epaisse:["thick","A"],fins:["fine","A"],
+ platine:["platinum","A"],roux:["copper-red","A"],rousse:["red-haired","A"],auburn:["auburn","A"],bordeaux:["burgundy","A"],turquoise:["turquoise","A"],fuchsia:["fuchsia","A"],mauve:["mauve","A"],argente:["silver","A"],argentes:["silver","A"],cuivre:["copper","A"],cuivres:["copper","A"],emeraude:["emerald","A"],marine:["navy","A"],pastel:["pastel","A"],vif:["vivid","A"],vive:["vivid","A"],vifs:["vivid","A"],fluo:["neon","A"],metallise:["metallic","A"],
+ maquillage:["makeup","N"],levres:["lips","N"],iris:["irises","N"],cils:["eyelashes","N"],paupieres:["eyelids","N"],tatouage:["tattoo","N"],tatouages:["tattoos","N"],piercing:["piercing","N"],cicatrice:["scar","N"],grains:["freckles","N"],peau:["skin","N"],teint:["complexion","N"],rides:["wrinkles","N"],
+ cravate:["tie","N"],echarpe:["scarf","N"],gilet:["vest","N"],blouson:["jacket","N"],sweat:["sweatshirt","N"],jupe:["skirt","N"],pantalon:["trousers","N"],baskets:["sneakers","N"],bottes:["boots","N"],gants:["gloves","N"],casquette:["cap","N"],beret:["beret","N"],kimono:["kimono","N"],tenue:["outfit","N"],cuir:["leather","N"],laine:["wool","N"],soie:["silk","N"],lin:["linen","N"],denim:["denim","N"],dentelle:["lace","N"],velours:["velvet","N"],
+ bague:["ring","N"],montre:["watch","N"],sac:["bag","N"],parapluie:["umbrella","N"],ruban:["ribbon","N"],bandeau:["headband","N"],fleur:["flower","N"],fleurs:["flowers","N"],bouquet:["bouquet","N"],perles:["pearls","N"],
+ mariee:["bride","N"],marie:["groom","N"],adolescent:["teenager","N"],adolescente:["teenage girl","N"],bebe:["baby","N"],musicien:["musician","N"],danseuse:["dancer","N"],danseur:["dancer","N"],artiste:["artist","N"],punk:["punk","A"],rock:["rock","A"],elegant:["elegant","A"],elegante:["elegant","A"],
+ champ:["field","N"],lac:["lake","N"],mer:["sea","N"],neige:["snow","N"],pluie:["rain","N"],brume:["mist","N"],automne:["autumn","N"],hiver:["winter","N"],ete:["summer","N"],printemps:["spring","N"],atelier:["workshop","N"],scene:["stage","N"],concert:["concert","N"],
+ nuance:["tone","N"],nuances:["tones","N"],couleur:["color","N"],couleurs:["colors","N"],seul:["only","X"],seule:["only","X"],seuls:["only","X"],seulement:["only","X"],uniquement:["only","X"],reste:["rest","N"],porte:["wearing","X"],portant:["wearing","X"],habille:["dressed in","X"],habillee:["dressed in","X"],vetu:["dressed in","X"],vetue:["dressed in","X"],tient:["holding","X"]
+});
 const ORIA_EN_HINT = /\b(the|with|and|wearing|woman|man|hair|eyes|portrait of|looking|smiling|background|light)\b/gi;
 const ORIA_FR_HINT = /\b(le|la|les|une?|des|avec|et|cheveux|yeux|homme|femme|fond|lumiere|regard|tete)\b/gi;
 
@@ -82,7 +103,7 @@ function oriaTranslateFR(text){
   const orig=origSegs[si];
   while((m=re.exec(s))){
    if(m[1]!==undefined){toks.push({t:m[1],k:"A"});continue}
-   if(m[2]!==undefined){toks.push({t:m[2],k:"N"});continue}
+   if(m[2]!==undefined){toks.push(m[2].startsWith("A:")?{t:m[2].slice(2),k:"A"}:{t:m[2],k:"N"});continue}
    let w=m[3];if(!w)continue;
    if(/^(l|d|qu|j|n|s|c)'$/.test(w)){const e=ORIA_FR_WORDS[w];if(e&&e[0])toks.push({t:e[0],k:"X"});continue}
    const e=ORIA_FR_WORDS[w];
@@ -91,7 +112,13 @@ function oriaTranslateFR(text){
    else{const mo=orig.match(new RegExp("[\\p{L}\\d'-]+","gu"))?.find(x=>ORIA_FOLD(x)===w)||w;unknown.add(mo);toks.push({t:mo,k:"U"})}
   }
   // Nom suivi d'adjectifs : en anglais les adjectifs passent devant le nom.
-  for(let i=0;i<toks.length;i++){if(toks[i].k==="N"){let j=i+1;const adj=[];while(j<toks.length&&(toks[j].k==="A"||(toks[j].t==="and"&&toks[j+1]?.k==="A"))){if(toks[j].k==="A")adj.push(toks[j]);j++}if(adj.length){toks.splice(i,j-i,...adj,{...toks[i],k:"n"});i+=adj.length}}}
+  for(let i=0;i<toks.length;i++){if(toks[i].k==="N"){let j=i+1;const adj=[];while(j<toks.length&&(toks[j].k==="A"||(toks[j].t==="and"&&toks[j+1]?.k==="A"))){if(toks[j].k==="A")adj.push(toks[j]);j++}if(adj.length){
+   // Ordre anglais : longueur/taille, puis texture, puis couleur ; « short mohawk » + rouge → « short red mohawk ».
+   const rank=t=>/^(short|long|tall|low|high|small|big|thick|fine|shoulder-length|little)$/.test(t)?0:/^(curly|wavy|straight|coily|sleek|tightly|shaved|bald)/.test(t)?1:/^(\d+-year-old|young|elderly|old|mature)/.test(t)?-1:2;
+   adj.sort((a,b)=>rank(a.t)-rank(b.t));
+   const n=toks[i],mm=/^(short|long|tall|low|high|small|big|thick|fine)\s+(.+)$/.exec(n.t);
+   const repl=mm?[{t:mm[1],k:"A"},...adj,{t:mm[2],k:"n"}]:[...adj,{...n,k:"n"}];
+   toks.splice(i,j-i,...repl);i+=repl.length-1}}}
   // Article "the" avant un nom générique en début de groupe : "a" est plus naturel dans un prompt.
   return toks.map(x=>x.t).join(" ").replace(/\b(a|the)\s+(a|the)\b/g,"$1").replace(/\ba ([aeiou])/g,"an $1").replace(/\s+/g," ").trim();
  });
@@ -165,7 +192,7 @@ function oriaResolve(text,menus){
 // "sans lunettes", "pas de bijoux", "without glasses" → termes à exclure (prompt négatif).
 function oriaExclusions(text){
  const t=ORIA_FOLD(text||""),out=[];
- const re=/\b(?:sans|pas de|pas d'|aucun|aucune|without|no)\s*([a-z' -]{2,40}?)(?=[,.;:!?]|\bet\b|\band\b|$)/g;let m;
+ const re=/(?:\b(?:sans|pas de|aucun|aucune|without|no)\s+|\bpas d')([a-z' -]{2,40}?)(?=[,.;:!?]|\bet\b|\band\b|$)/g;let m;
  while((m=re.exec(t))){const w=m[1].trim();if(!w||/^(sourire|regard|smile|smiling|filtre)$/.test(w))continue;const tr=oriaTranslateFR(w);out.push(tr.text||w)}
  return [...new Set(out)].slice(0,8);
 }
@@ -178,4 +205,4 @@ function oriaModelTips(model,{reference,words,hasNegative}){
  if(!hasNegative&&/SDXL/.test(model))tips.push("Aucun nœud négatif sélectionné : le prompt négatif ne sera pas envoyé.");
  return tips;
 }
-if(typeof module!=="undefined")module.exports={oriaTranslateFR,oriaResolve,oriaExclusions,oriaModelTips,ORIA_FOLD};
+if(typeof module!=="undefined")module.exports={oriaTranslateFR,oriaResolve,oriaExclusions,oriaModelTips,ORIA_FOLD,ORIA_TEXT_RULES};

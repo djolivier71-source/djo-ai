@@ -1,8 +1,8 @@
-﻿# Retour à ORIA Portrait Studio PRO 1.9. Ne supprime rien : la 2.0 reste installée.
+﻿# Retour à ORIA Portrait Studio PRO 1.9. Ne supprime rien : la 2.0 et la 2.1 restent installées.
 $ErrorActionPreference = 'Stop'
 $running = $false
 try { $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:8765/' -TimeoutSec 2; $running = $r.Headers.Server -like 'ORIA/*' } catch {}
-if ($running) { throw 'Ferme ORIA 2.0 et sa console Python avant de revenir à la 1.9.' }
+if ($running) { throw 'Ferme ORIA et sa console Python avant de revenir à la 1.9.' }
 $root = Join-Path $env:LOCALAPPDATA 'ORIA'
 $old = Join-Path $root 'PortraitStudio19'
 if (-not (Test-Path (Join-Path $old 'Start-ORIA.cmd'))) {

@@ -8,7 +8,12 @@ calls=[]
 def fake(path,data=None,timeout=0):
     calls.append((path,data))
     if path=="/api/tags":return {"models":[{"name":"qwen3:8b"},{"name":"example-cloud"},{"name":"remote:cloud"}]}
+    if path=="/api/ps":return {"models":[]}
     assert path=="/api/generate" and data["model"]=="qwen3:8b"
+    if data.get("keep_alive")==0 and "prompt" not in data:return {"done":True}
+    if data.get("system")=="x":
+        assert data.get("think") is False and data["keep_alive"]==0
+        return {"response":"<think>raisonnement</think>A portrait of a man with a short red mohawk."}
     return {"response":"English translation"}
 ollama_local.request=fake
 server=http.server.ThreadingHTTPServer(("127.0.0.1",8765),bridge.Handler)
@@ -26,7 +31,13 @@ try:
     assert post("models",{},False)[0]==403
     assert post("translate",{"model":"not-installed","subject":"a","extra":""})[0]==400
     assert post("translate",{"model":"qwen3:8b","subject":"un homme","extra":""})==(200,{"subject":"English translation","extra":""})
-    assert all(x[0] in ("/api/tags","/api/generate") for x in calls)
-    print("PASS : serveur 2.0, détection locale simulée, traduction simulée, refus modèle non installé et requête sans en-tête.")
+    assert post("rewrite",{"model":"qwen3:8b","system":"x","prompt":"y"})==(200,{"text":"A portrait of a man with a short red mohawk.","model":"qwen3:8b"})
+    assert post("rewrite",{"model":"not-installed","system":"x","prompt":"y"})[0]==400
+    assert post("rewrite",{"model":"qwen3:8b","system":"x","prompt":"y"*13000})[0]==400
+    assert post("rewrite",{"model":"qwen3:8b","system":"x","prompt":"y"},False)[0]==403
+    assert post("unload",{"model":"qwen3:8b"})==(200,{"unloaded":"qwen3:8b","still_loaded":False})
+    assert all(x[0] in ("/api/tags","/api/generate","/api/ps") for x in calls)
+    with urllib.request.urlopen("http://127.0.0.1:8765/") as r:assert r.headers["Server"].startswith("ORIA/2.1")
+    print("PASS (SIMULÉ) : serveur 2.1, détection locale, traduction, reformulation (balises <think> retirées, think=false, keep_alive=0), limites de taille, déchargement mémoire, refus modèle non installé et requête sans en-tête.")
 finally:
     server.shutdown();server.server_close();ollama_local.request=orig

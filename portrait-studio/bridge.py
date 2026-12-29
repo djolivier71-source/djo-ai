@@ -9,9 +9,9 @@ APP_DIR=Path(__file__).resolve().parent
 WEB_DIR=APP_DIR/"web"
 PORT=8765
 MAX_BODY=55*1024*1024
-STATIC={"portrait-guide.js":"application/javascript; charset=utf-8","gallery.js":"application/javascript; charset=utf-8","krea-workflow.js":"application/javascript; charset=utf-8","simple.js":"application/javascript; charset=utf-8","effects.js":"application/javascript; charset=utf-8","oria-studio-logo.png":"image/png","index.html":"text/html; charset=utf-8","style.css":"text/css; charset=utf-8","presets.js":"application/javascript; charset=utf-8","app.js":"application/javascript; charset=utf-8","demo.jpg":"image/jpeg","demo-data.js":"application/javascript; charset=utf-8","v2.js":"application/javascript; charset=utf-8","v2-prompt.js":"application/javascript; charset=utf-8","restore.js":"application/javascript; charset=utf-8","v2.css":"text/css; charset=utf-8"}
+STATIC={"portrait-guide.js":"application/javascript; charset=utf-8","gallery.js":"application/javascript; charset=utf-8","krea-workflow.js":"application/javascript; charset=utf-8","simple.js":"application/javascript; charset=utf-8","effects.js":"application/javascript; charset=utf-8","oria-studio-logo.png":"image/png","index.html":"text/html; charset=utf-8","style.css":"text/css; charset=utf-8","presets.js":"application/javascript; charset=utf-8","app.js":"application/javascript; charset=utf-8","demo.jpg":"image/jpeg","demo-data.js":"application/javascript; charset=utf-8","v2.js":"application/javascript; charset=utf-8","v2-prompt.js":"application/javascript; charset=utf-8","restore.js":"application/javascript; charset=utf-8","v2.css":"text/css; charset=utf-8","prompt-engine.js":"application/javascript; charset=utf-8","splash.js":"application/javascript; charset=utf-8"}
 class Handler(http.server.BaseHTTPRequestHandler):
-    server_version="ORIA/2.0"
+    server_version="ORIA/2.1"
     def _headers(self,code,content_type,length):
         self.send_response(code);self.send_header("Content-Type",content_type);self.send_header("Content-Length",str(length));self.send_header("Cache-Control","no-store");self.send_header("X-Content-Type-Options","nosniff");self.send_header("Cross-Origin-Resource-Policy","same-origin");self.send_header("Referrer-Policy","no-referrer");self.end_headers()
     def _send(self,code,body,ct="application/json; charset=utf-8"):
@@ -33,7 +33,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._valid_host():return self._error(403,"Hôte refusé")
         if self.path.startswith("/api/oria/gallery"):return gallery_local.handle(self,"POST",urllib.parse.urlsplit(self.path))
-        if self.path in ("/api/oria/ollama/models","/api/oria/ollama/translate"):return ollama_local.handle(self,self.path.rsplit("/",1)[1])
+        if self.path in ("/api/oria/ollama/models","/api/oria/ollama/translate","/api/oria/ollama/rewrite","/api/oria/ollama/unload"):return ollama_local.handle(self,self.path.rsplit("/",1)[1])
         if not self.path.startswith("/api/comfy/"):return self._error(404,"Route inconnue")
         return self.proxy("POST")
     def proxy(self,method):
@@ -98,11 +98,11 @@ if __name__=="__main__":
         if "--no-browser" not in sys.argv:
             try:
                 with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/",timeout=1) as r:
-                    if r.headers.get("Server","").startswith("ORIA/2.0"):open_app()
-                    else:print("Une autre version d’ORIA est ouverte : ferme sa console (fenêtre noire) puis relance la 2.0.")
+                    if r.headers.get("Server","").startswith("ORIA/2.1"):open_app()
+                    else:print("Une autre version d’ORIA est ouverte : ferme sa console (fenêtre noire) puis relance la 2.1.")
             except OSError:pass
         sys.exit(1)
-    print("ORIA Portrait Studio PRO 2.0 — http://127.0.0.1:8765/ — Fermer cette fenêtre pour arrêter.")
+    print("ORIA Portrait Studio PRO 2.1 — http://127.0.0.1:8765/ — Fermer cette fenêtre pour arrêter.")
     if "--no-browser" not in sys.argv:threading.Timer(.5,open_app).start()
     try:server.serve_forever()
     except KeyboardInterrupt:pass

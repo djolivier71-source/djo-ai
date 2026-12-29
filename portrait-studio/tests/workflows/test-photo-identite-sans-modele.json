@@ -1,0 +1,3 @@
+{"1":{"class_type":"SaveText","inputs":{"text":"placeholder","filename_prefix":"oria_test/idpos","format":"txt"},"_meta":{"title":"ORIA identité — Prompt positive"}},
+ "2":{"class_type":"LoadImage","inputs":{"image":"example.png"},"_meta":{"title":"Photo de référence"}},
+ "4":{"class_type":"SaveImage","inputs":{"images":["2",0],"filename_prefix":"oria_test/identite"},"_meta":{"title":"Sortie (photo reçue telle quelle)"}}}

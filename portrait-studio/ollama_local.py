@@ -26,6 +26,12 @@ def models():
                    and ":cloud" not in (m.get("name") or m.get("model")).lower()
                    and not m.get("remote_host") and not m.get("remote_model")})
 
+def strip_thinking(text):
+    """Retire un éventuel bloc de réflexion <think>…</think> (Qwen3) et les guillemets d'encadrement."""
+    import re
+    text=re.sub(r"<think>.*?</think>","",str(text or ""),flags=re.S).strip()
+    return text.strip().strip('"').strip()
+
 def handle(handler, action):
     port=8765
     origin=handler.headers.get("Origin")
@@ -62,6 +68,24 @@ def handle(handler, action):
                 value=answer.get("response","").strip()
                 if not value:raise ValueError("Traduction vide. Essaie un autre modèle local.")
                 result[key]=value
+        elif action=="rewrite":
+            # 2.1 : reformulation du prompt par un modèle local déjà installé (Qwen3 8B conseillé). Aucun téléchargement.
+            model,system,prompt=payload.get("model"),payload.get("system"),payload.get("prompt")
+            if model not in available:raise ValueError("Sélectionne un modèle déjà installé localement.")
+            if not isinstance(system,str) or not isinstance(prompt,str) or len(system)>4000 or len(prompt)>12000 or not prompt.strip():
+                raise ValueError("Consigne invalide.")
+            answer=request("/api/generate",{"model":model,"stream":False,"think":False,"system":system,"prompt":prompt,
+                "keep_alive":0,"options":{"temperature":0.2,"num_predict":700}},timeout=240)
+            text=strip_thinking(answer.get("response",""))
+            if not text:raise ValueError("Réponse vide. Essaie un autre modèle local.")
+            result={"text":text,"model":model}
+        elif action=="unload":
+            # Libère la mémoire (VRAM/RAM) du modèle de langage avant la génération ComfyUI.
+            model=payload.get("model")
+            if model not in available:raise ValueError("Modèle inconnu.")
+            request("/api/generate",{"model":model,"keep_alive":0},timeout=30)
+            loaded=[m.get("name") for m in request("/api/ps").get("models",[]) if isinstance(m,dict)]
+            result={"unloaded":model,"still_loaded":model in loaded}
         else:return handler._error(404,"Route inconnue.")
         return handler._send(200,json.dumps(result,ensure_ascii=False))
     except (OSError,urllib.error.URLError,TimeoutError):
