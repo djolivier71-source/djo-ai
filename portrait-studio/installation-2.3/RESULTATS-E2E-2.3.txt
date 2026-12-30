@@ -1,0 +1,84 @@
+﻿# Essais ORIA PRO 2.3 / NOMADE 1.0 — 2026-12-30T03:17:05.296Z
+Réussis : 68 · Échecs : 0 · Non testés : 0
+
+## A. Interface : navigation latérale, panneaux réglables, sections repliables
+PASS Édition affichée : PRO 2.3
+PASS Navigation latérale : tous les modules présents (14 entrées)
+PASS Navigation repliée en icônes (≤ 64 px) et état mémorisé
+PASS Navigation repliée : aucun module inaccessible
+PASS Photo scolaire : poignée de redimensionnement du panneau
+PASS Panneau élargi par glisser (+60 px) et largeur mémorisée
+PASS Mode PRO : page Identité accessible depuis la navigation (plus de menu tronqué)
+PASS Section repliable puis dépliée
+
+## B. Décors Studio PRO + détourage automatique local (moteur ORIA CPU)
+PASS Entrée « Décors Studio » de la navigation → onglet Décors
+PASS Décors photographiques HD : 54 photos + 10 fonds studio (≥ 40 demandés)
+PASS Grille de décors affichée (64 vignettes)
+PASS Décor photo en définition d’impression (2048 × 2048)
+PASS Détourage CPU Rapide réel (MODNet ONNX, sans ComfyUI) : 2.1 s, sujet 55 %
+PASS Masque enregistré avec le nom du moteur
+PASS Détourage CPU Précis réel : 6.1 s, sujet 55 %
+PASS Décor photo appliqué derrière le sujet détouré
+PASS Réglages décor (flou, profondeur de champ, température, luminosité) enregistrés
+PASS Export JPG avec décor relu : 2550 × 3188 px
+PASS Original conservé octet pour octet après détourage, décor et export
+PASS Aucun texte « null/undefined » dans le module Décors
+
+## C. Moteur ComfyUI « easy imageRemBg » — SIMULATION : nœud d’essai à la signature identique, vrai ComfyUI
+PASS Nœud détecté et entrées correctes (modèle par défaut RMBG-1.4, aperçu masqué, fond « none »)
+PASS Moteur affiché « non vérifié » tant qu’aucun test réel n’a réussi
+PASS RMBG-2.0 (dépôt restreint) : échec signalé clairement en français
+PASS RMBG-1.4 : test réel du chemin ORIA → ComfyUI → masque réussi
+PASS Détourage via ComfyUI sur la photo : masque reçu et enregistré
+PASS Erreurs ComfyUI traduites (entrée invalide, mémoire GPU)
+
+## D. ORIA Weather Studio + Filtres professionnels : export réel
+PASS Aperçus : 14 effets météo et 16 filtres pro
+PASS Pile d’effets : neige abondante + Cinéma 35 mm
+PASS Export en pleine définition (2550 × 3188 = source 2550 × 3188)
+PASS Les effets modifient réellement les pixels exportés (écart moyen 18.0/255)
+PASS Fichier étiqueté « CREATIF » (composition créative, non documentaire)
+PASS Annuler : retour à 1 effet
+PASS Réinitialiser : pile vide
+PASS Intensité 0 % : image identique à l’original (écart 0.00)
+PASS LUT .cube importée dans la pile
+PASS Aucun texte « null/undefined » sur la page Météo & Filtres
+
+## E. ORIA Photo Live — surveillance réelle d’un dossier (boîtier Canon NON connecté : à tester sur place)
+PASS Nouvelles photos détectées automatiquement (2/2)
+PASS RAW CR2 : aperçu JPEG intégré extrait et affiché (1024×1536)
+PASS Contrôle indicatif netteté / exposition calculé
+PASS Original copié automatiquement dans la sauvegarde, identique octet pour octet
+PASS Validation : copie numérotée rangée par séance / classe (Seance_Essai/CM2 A/001_IMG_0001.JPG)
+PASS Rejet : aucune suppression, le CR2 reste dans le dossier d’EOS Utility
+PASS Transfert vers Photo scolaire (CR2 → aperçu JPEG, RAW conservé)
+PASS Journal de séance écrit sur le disque
+PASS Pont Live : lecture hors du dossier surveillé refusée
+PASS Pont Live : copie d’un chemin hors dossier refusée
+PASS Bouton EOS Utility présent (non trouvé sur cette machine Linux : normal)
+PASS Aucun déclenchement ni visée en direct proposés (non testés avec le boîtier)
+
+## F. Photo scolaire 2.3 : tri, doublons, flou, album PDF, sauvegarde / restauration
+PASS Analyse netteté/exposition de toutes les photos
+PASS Doublon détecté (même photo importée deux fois)
+PASS Album PDF réel : 2 page(s), 2066 Ko
+PASS Sauvegarde vers un dossier (clé USB) : 7 fichiers réellement écrits
+PASS Sauvegarde du projet (ZIP) avec les originaux
+PASS Restauration : fusion sans rien effacer (3 → 3 photos)
+PASS Intensité de correction neige réglable (50 % < 150 %)
+PASS Aucune erreur JavaScript (PRO)
+
+## G. ORIA NOMADE 1.0 — sans ComfyUI ni Ollama ; Agnès : SIMULATION de l’API (aucun appel payant)
+PASS Édition NOMADE 1.0 affichée
+PASS ComfyUI non proposé dans NOMADE
+PASS Logo NOMADE distinct
+PASS Fonctions photo locales disponibles (Live, Scolaire, Décors, Météo & Filtres)
+PASS Moteur de détourage CPU disponible sans GPU
+PASS Coût affiché avant génération (2K : $0.018)
+PASS Confirmation refusée → aucune requête envoyée
+PASS Une seule requête, champs conformes à la documentation (model, size, ratio, return_base64)
+PASS Clé transmise uniquement à Agnès (en-tête Authorization)
+PASS Erreur serveur : aucun nouvel essai automatique (1 seule requête)
+PASS Clé non mémorisée par défaut
+PASS Aucune erreur JavaScript (NOMADE)

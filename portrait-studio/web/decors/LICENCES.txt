@@ -1,0 +1,64 @@
+﻿ORIA Décors Studio PRO 2.3 — licences des décors
+
+Photographies (p01 à p54) :
+Source : panoramas HDRI de Poly Haven (https://polyhaven.com), publiés sous licence CC0 1.0
+(domaine public : usage commercial et professionnel autorisé, sans attribution obligatoire).
+Copie utilisée : jeu de données Hugging Face « Azily/polyhaven_outdoor » (versions 8K tonemappées).
+ORIA a calculé pour chaque décor une vue en perspective (2048 × 2048 px, 300 dpi) à partir du panorama.
+
+p01  Plaine alpine au soleil  —  Poly Haven « alps_field »  —  CC0 1.0
+p02  Prairie et sommets  —  Poly Haven « champagne_castle_1 »  —  CC0 1.0
+p03  Colline sous ciel voilé  —  Poly Haven « montorfano »  —  CC0 1.0
+p04  Crête des Alpes italiennes  —  Poly Haven « pizzo_pernice »  —  CC0 1.0
+p05  Alpage et sapins  —  Poly Haven « immenstadter_horn »  —  CC0 1.0
+p06  Rochers et pins  —  Poly Haven « gamrig »  —  CC0 1.0
+p07  Chalet en bois  —  Poly Haven « wooden_motel »  —  CC0 1.0
+p08  Sous-bois rocheux  —  Poly Haven « felsenlabyrinth »  —  CC0 1.0
+p09  Chemin forestier enneigé  —  Poly Haven « snowy_forest_path_01 »  —  CC0 1.0
+p10  Sapins sous la neige  —  Poly Haven « snowy_forest_path_01 »  —  CC0 1.0
+p11  Allée d'arbres givrés  —  Poly Haven « snowy_forest_path_02 »  —  CC0 1.0
+p12  Grand arbre dans la neige  —  Poly Haven « snowy_park_01 »  —  CC0 1.0
+p13  Champ de neige, ciel bleu  —  Poly Haven « snowy_field »  —  CC0 1.0
+p14  Plateau enneigé  —  Poly Haven « horn-koppe_snow »  —  CC0 1.0
+p15  Neige au soleil d'hiver  —  Poly Haven « passendorf_snow »  —  CC0 1.0
+p16  Colline enneigée  —  Poly Haven « snowy_hillside »  —  CC0 1.0
+p17  Rive hivernale  —  Poly Haven « winter_river »  —  CC0 1.0
+p18  Lac gelé au couchant  —  Poly Haven « winter_lake_01 »  —  CC0 1.0
+p19  Forêt de pins, neige fondante  —  Poly Haven « snowy_forest »  —  CC0 1.0
+p20  Tours de verre  —  Poly Haven « canary_wharf »  —  CC0 1.0
+p21  Architecture contemporaine au crépuscule  —  Poly Haven « neuer_zollhof »  —  CC0 1.0
+p22  Place urbaine moderne  —  Poly Haven « potsdamer_platz »  —  CC0 1.0
+p23  Façade vitrée  —  Poly Haven « modern_buildings »  —  CC0 1.0
+p24  Grande verrière  —  Poly Haven « paul_lobe_haus »  —  CC0 1.0
+p25  Salle de concert classique  —  Poly Haven « konzerthaus »  —  CC0 1.0
+p26  Port et immeubles  —  Poly Haven « dusseldorf_bridge »  —  CC0 1.0
+p27  Skyline de nuit  —  Poly Haven « shanghai_bund »  —  CC0 1.0
+p28  Lumières dorées de la ville  —  Poly Haven « shanghai_bund »  —  CC0 1.0
+p29  Rue pavée la nuit  —  Poly Haven « cobblestone_street_night »  —  CC0 1.0
+p30  Bâtiment illuminé  —  Poly Haven « modern_buildings_night »  —  CC0 1.0
+p31  Grande place de nuit  —  Poly Haven « st_peters_square_night »  —  CC0 1.0
+p32  Palais illuminé  —  Poly Haven « zwinger_night »  —  CC0 1.0
+p33  Toit-terrasse au crépuscule  —  Poly Haven « rooftop_night »  —  CC0 1.0
+p34  Quai au coucher du soleil  —  Poly Haven « venice_sunset »  —  CC0 1.0
+p35  Canal et briques  —  Poly Haven « hamburg_canal »  —  CC0 1.0
+p36  Voie lactée  —  Poly Haven « rogland_clear_night »  —  CC0 1.0
+p37  Nuit étoilée  —  Poly Haven « qwantani_night »  —  CC0 1.0
+p38  Forêt d'automne  —  Poly Haven « autumn_forest_01 »  —  CC0 1.0
+p39  Pins dans la brume  —  Poly Haven « misty_pines »  —  CC0 1.0
+p40  Forêt moussue  —  Poly Haven « mossy_forest »  —  CC0 1.0
+p41  Lever de soleil sur le lac  —  Poly Haven « lakeside_sunrise »  —  CC0 1.0
+p42  Matin brumeux  —  Poly Haven « kloofendal_misty_morning »  —  CC0 1.0
+p43  Jardin à la française  —  Poly Haven « symmetrical_garden »  —  CC0 1.0
+p44  Plage de sable  —  Poly Haven « spiaggia_di_mondello »  —  CC0 1.0
+p45  Ciel d'orage au couchant  —  Poly Haven « cedar_bridge_sunset_1 »  —  CC0 1.0
+p46  Parc en automne  —  Poly Haven « autumn_park »  —  CC0 1.0
+p47  Champ fleuri  —  Poly Haven « wildflower_field »  —  CC0 1.0
+p48  Allée du campus au soleil  —  Poly Haven « quadrangle_sunny »  —  CC0 1.0
+p49  Pelouse du campus  —  Poly Haven « quadrangle_cloudy »  —  CC0 1.0
+p50  Parvis d'établissement  —  Poly Haven « irish_institute »  —  CC0 1.0
+p51  Cour au crépuscule  —  Poly Haven « evening_museum_courtyard »  —  CC0 1.0
+p52  Terrain de sport  —  Poly Haven « suburban_football_field »  —  CC0 1.0
+p54  Parc et kiosque  —  Poly Haven « altanka »  —  CC0 1.0
+p55  Esplanade et pelouse  —  Poly Haven « museumplein »  —  CC0 1.0
+
+Studio prestige (s01 à s10) : fonds peints générés par ORIA (bruit procédural), aucune photo d'origine, libres d'usage.

@@ -46,7 +46,7 @@ def authorize(handler,method):
     # No cross-origin writes, no arbitrary local path, no remote access.
     site=handler.headers.get("Sec-Fetch-Site")
     origin=handler.headers.get("Origin")
-    allowed=("http://127.0.0.1:8765","http://localhost:8765")
+    allowed=handler.allowed_origins() if hasattr(handler,"allowed_origins") else ("http://127.0.0.1:8765","http://localhost:8765")
     if site not in (None,"same-origin","none") or (origin and origin not in allowed):
         return False
     if method=="POST" and handler.headers.get("X-ORIA-Local")!="1":

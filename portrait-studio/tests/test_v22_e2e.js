@@ -30,7 +30,7 @@ const F=n=>path.join(WORK,n);
   const bk=JSON.parse(st["oria.backupV21"]||"{}");check("Copie automatique de l’état 2.1 (oria.backupV21) créée avant toute écriture",bk.from==="2.1"&&Object.keys(seed).filter(k=>!/backupV/.test(k)).every(k=>bk.keys?.[k]===seed[k]),JSON.stringify(Object.keys(bk.keys||{})));
   check("Texte libre 2.1 intact à l’ouverture",await p.inputValue("#promptOut")==="texte libre 2.1 PLUS");
   await p.click("nav [data-page=maintenance]");check("Bouton « Revenir aux réglages … 2.2 » proposé dans Entretien",await p.isVisible("#restoreV21"));
-  check("En-tête : version 2.2",/2\.2/.test(await p.textContent("#edition")));
+  check("En-tête : version 2.2 ou ultérieure (2.3)",/2\.[23]/.test(await p.textContent("#edition")));
   check("Aucune erreur JavaScript (profil 2.1 PLUS migré)",!errs.length,errs.join(" | "));await ctx.close();
  }
  // ===================== Profil neuf =====================
@@ -148,7 +148,9 @@ const F=n=>path.join(WORK,n);
  hs=await origHash();check("Après retouches et exports : originaux toujours identiques",hs.every((h,i)=>h===sha(fs.readFileSync(F(files[i])))));
  // ===================== F. Décors créatifs =====================
  section("F. ORIA Décors Créatifs");
- await p.click("[data-stab=decors]");await sleep(1500);
+ await p.click(".school-tabs [data-stab=decors]");await sleep(1500);
+ // 2.3 : les 60 illustrations 2.2 sont regroupées sous le filtre « Illustrations 2.2 » (les photos HD 2.3 ont leurs propres collections).
+ await p.evaluate(()=>[...document.querySelectorAll("#scPanel button")].find(b=>b.textContent.trim()==="Illustrations 2.2")?.click());await sleep(800);
  const dinfo=await p.evaluate(()=>({n:ORIA_DECORS.length,cols:ORIA_DECOR_COLLECTIONS,thumbs:[...document.querySelectorAll(".decor-item img")].map(i=>i.src)}));
  check("60 décors originaux en collections (Montagne, Chalet, Forêt enneigée, Studio…)",dinfo.n===60&&["Montagne","Chalet","Forêt enneigée","Studio"].every(c=>dinfo.cols.includes(c))&&dinfo.cols.length>=8,JSON.stringify(dinfo.cols));
  check("60 vignettes toutes différentes",dinfo.thumbs.length===60&&new Set(dinfo.thumbs).size===60);
@@ -166,7 +168,7 @@ const F=n=>path.join(WORK,n);
  await p.click("#scDecorAll");check("Décor appliqué à toute la série",await p.evaluate(()=>oriaSchool.state().photos.every(x=>x.decor?.id==="d27")));
  await p.setInputFiles("#scDecorFile",F("photo-ancienne.jpg"));await sleep(800);check("Import d’un décor personnalisé",await p.evaluate(()=>oriaSchool.state().customDecors.length===1&&document.querySelectorAll(".decor-item").length>=1));
  // Compositions
- await p.click(".school-thumb >> nth=2");await sleep(300);await p.selectOption("#scCompose","classe");await sleep(800);
+ await p.click(".school-thumb >> nth=2");await sleep(300);await p.evaluate(()=>document.querySelectorAll("#scPanel details.fold").forEach(d=>{if(!d.open)d.open=true}));await sleep(200);await p.selectOption("#scCompose","classe");await sleep(800);
  const cc=await dl("#scComposeExport");const dcc=await decode(cc.buf);const lc=await p.evaluate(()=>window.oriaSchoolLastComposition);
  check("Composition de classe A4 paysage 300 dpi (3508 × 2480)",dcc.w===3508&&dcc.h===2480,dcc.w+"×"+dcc.h);
  check("Photo de classe placée entière, proportions identiques (aucun élève déformé)",Math.abs(lc.drawnW/lc.drawnH-lc.srcW/lc.srcH)<.002&&Math.abs(lc.srcW/lc.srcH-1.5)<.01,JSON.stringify(lc));

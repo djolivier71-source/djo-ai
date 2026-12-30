@@ -37,9 +37,17 @@ try:
     assert post("rewrite",{"model":"qwen3:8b","system":"x","prompt":"y"},False)[0]==403
     assert post("unload",{"model":"qwen3:8b"})==(200,{"unloaded":"qwen3:8b","still_loaded":False})
     assert all(x[0] in ("/api/tags","/api/generate","/api/ps") for x in calls)
-    with urllib.request.urlopen("http://127.0.0.1:8765/") as r:assert r.headers["Server"].startswith("ORIA/2.2")
-    for f in ("school.js","school-core.js","decors.js"):
-        with urllib.request.urlopen("http://127.0.0.1:8765/"+f) as r:assert r.status==200 and "javascript" in r.headers["Content-Type"]
-    print("PASS (SIMULÉ) : serveur 2.2, fichiers Photo scolaire servis, détection locale, traduction, reformulation (balises <think> retirées, think=false, keep_alive=0), limites de taille, déchargement mémoire, refus modèle non installé et requête sans en-tête.")
+    with urllib.request.urlopen("http://127.0.0.1:8765/") as r:assert r.headers["Server"].startswith("ORIA/2.3")
+    for f in ("school.js","school-core.js","decors.js","fx-core.js","fx-studio.js","media-core.js","cutout.js","decors-photo.js","live.js","layout.js","nomade.js","vendor/ort/ort.wasm.min.js","vendor/ort/ort-wasm-simd-threaded.mjs"):
+        with urllib.request.urlopen("http://127.0.0.1:8765/"+f) as r:assert r.status==200 and "javascript" in r.headers["Content-Type"],f
+    for f,ct in (("v23.css","text/css"),("decors/p01.jpg","image/jpeg"),("decors/vignettes/s01.jpg","image/jpeg"),("vendor/ort/ort-wasm-simd-threaded.wasm","application/wasm"),("models/modnet_portrait_fp16.onnx","application/octet-stream"),("edition.js","javascript")):
+        with urllib.request.urlopen("http://127.0.0.1:8765/"+f) as r:assert r.status==200 and ct in r.headers["Content-Type"],f
+    for bad in ("decors/../bridge.py","decors/p01.png","models/autre.onnx","vendor/ort/x.wasm","../bridge.py","live_local.py"):
+        try:urllib.request.urlopen("http://127.0.0.1:8765/"+bad);raise AssertionError("servi : "+bad)
+        except urllib.error.HTTPError as e:assert e.code==404,bad
+    with urllib.request.urlopen("http://127.0.0.1:8765/api/oria/live/defaults") as r:assert "pictures" in json.load(r)
+    try:urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8765/api/oria/live/defaults",headers={"Origin":"http://evil.example"}));raise AssertionError("origine acceptée")
+    except urllib.error.HTTPError as e:assert e.code==403
+    print("PASS (SIMULÉ) : serveur 2.3, fichiers 2.3 servis (décors HD, moteur ONNX, modèle) avec motifs stricts, chemins hors liste refusés, pont Photo Live protégé par l’origine, fichiers Photo scolaire servis, détection locale, traduction, reformulation (balises <think> retirées, think=false, keep_alive=0), limites de taille, déchargement mémoire, refus modèle non installé et requête sans en-tête.")
 finally:
     server.shutdown();server.server_close();ollama_local.request=orig

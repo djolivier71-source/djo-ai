@@ -1,0 +1,104 @@
+ORIA PORTRAIT STUDIO PRO 2.3  +  ORIA NOMADE 1.0 — GUIDE RAPIDE
+==================================================================
+
+Deux éditions, une seule application :
+  • ORIA Portrait Studio PRO 2.3 : pour l'ASUS TUF A16 (tout est conservé : Studio, ComfyUI, Ollama…).
+  • ORIA NOMADE 1.0 : pour le Samsung Galaxy Book 4, indépendante de l'ASUS : ni ComfyUI, ni Ollama, ni modèle
+    lourd, ni carte NVIDIA. Toutes les fonctions photo locales sont incluses.
+
+1. INSTALLER
+------------
+Extrais TOUT le ZIP (clic droit > Extraire tout), puis :
+  • Sur l'ASUS : double-clic sur « Installer-ORIA-PRO-2.3.cmd ».
+      - La 2.2 est sauvegardée automatiquement et reste installée.
+      - Le raccourci Bureau « ORIA Portrait Studio PRO 2.1 » (même nom, même logo) ouvre maintenant la 2.3.
+      - Réglages, favoris, workflows, projets Photo scolaire et portraits sont conservés.
+      - Retour à la 2.2 : « Revenir-a-la-2.2.cmd » (dans le pack ou dans le dossier installé).
+  • Sur le Galaxy Book : double-clic sur « Installer-ORIA-NOMADE-1.0.cmd ».
+      - Une seule étape : l'application et un Python privé (officiel, inclus dans le pack) sont installés
+        dans %LOCALAPPDATA%\ORIA\Nomade10. Aucun téléchargement, aucun droit administrateur.
+      - Un raccourci distinct « ORIA NOMADE 1.0 » (logo vert « NOMADE ») est créé sur le Bureau.
+La fenêtre noire qui s'ouvre au lancement doit rester ouverte pendant l'utilisation (c'est le serveur local).
+
+2. NAVIGATION
+-------------
+  • La navigation est maintenant à GAUCHE, groupée en « Créer », « Photo », « Système ».
+  • « « » replie la navigation en icônes (Ctrl+B) ; « » » la déplie. Aucun module ne disparaît.
+  • Les panneaux de droite s'élargissent en glissant la fine poignée sur leur bord gauche (double-clic :
+    largeur d'origine). Les cartes titrées se replient avec ▾ / ▸. Tout est mémorisé.
+  • Mode rapide / Mode PRO : inchangés et synchronisés.
+
+3. DÉCORS STUDIO PRO (Photo > Décors Studio)
+--------------------------------------------
+  1. Importe le portrait (Photo scolaire > Importer, JPEG ou CR2).
+  2. Détourage automatique, 100 % local :
+       - « Rapide » (≈ 2 à 3 s) ou « Précis » (≈ 6 s, contours affinés) : moteur ORIA CPU, sans ComfyUI.
+       - Vérifie le résultat ; corrige au pinceau (garder / effacer) si besoin.
+       - ASUS seulement : moteur ComfyUI facultatif (voir § 7).
+  3. Choisis un décor : 54 photographies HD (montagnes, chalets, neige, forêts, architecture, villes, ciels
+     de nuit, nature, cadres scolaires) + 10 fonds de studio. Licence CC0 : usage professionnel autorisé.
+  4. Réglages : flou, profondeur de champ, zoom / cadrage (perspective), température, luminosité, lumière.
+  5. Exporte (JPG/PNG en pleine définition, 300 dpi). L'original n'est jamais modifié.
+Remarque : aucune photo d'aurore boréale CC0 de qualité suffisante n'était disponible hors ligne ; la collection
+« Ciels de nuit » contient des nuits étoilées réelles. Tu peux importer tes propres décors (« Mes décors »).
+
+4. MÉTÉO & FILTRES (Photo > Météo & Filtres)
+--------------------------------------------
+  • 14 ambiances : grand soleil, ciel couvert, neige légère / abondante, tempête de neige, pluie, brouillard,
+    brume, ciel dramatique, coucher de soleil, heure bleue, nuit, rayons de lumière, givre.
+    Réglages : intensité, taille des particules, densité, profondeur, direction, protection du sujet.
+  • 16 filtres pro : Cinéma 35 mm, Hollywood, Teal & Orange, Harcourt, clair-obscur, éditorial, argentique,
+    vintage, pastel, contraste doux, polaire, bokeh, grain, volumétrique, colorimétrie pro, LUT (.cube).
+  • Clique sur un aperçu pour l'ajouter ; les effets s'empilent (ordre ↑ ↓, case pour désactiver, ✕ pour retirer),
+    chacun avec son intensité 0–100 %. Avant / Avant|Après / Après, Annuler, Rétablir, Tout réinitialiser.
+  • « Protéger le sujet » : le visage et la personne ne sont pas recouverts (détourage local).
+  • Export JPG/PNG en pleine définition : les effets sont réellement appliqués aux pixels exportés.
+IMPORTANT : ce sont des SIMULATIONS photographiques locales (pas d'IA). Les fichiers météo sont nommés
+« ORIA_CREATIF_Meteo_… » : compositions créatives, à ne pas présenter comme des photos documentaires.
+
+5. PHOTO LIVE — CANON EOS 750D (Photo > Photo Live)
+---------------------------------------------------
+ORIA ne pilote pas le boîtier : c'est Canon EOS Utility 3 qui reçoit les photos.
+  1. Branche le 750D (USB ou Wi-Fi), ouvre EOS Utility 3 (bouton « Ouvrir EOS Utility » si installé).
+  2. Dans EOS Utility (Préférences > Dossier de destination), note le dossier des images.
+  3. Dans ORIA : « Choisir… » ce même dossier (ou « Dossier Images »), indique Séance / Classe / Élève,
+     puis « Démarrer la surveillance ».
+  4. Chaque photo prise apparaît automatiquement (JPEG et CR2 ; pour un CR2, l'aperçu JPEG intégré s'affiche).
+     Zoom 100 % (double-clic, glisser pour se déplacer), contrôle indicatif netteté / exposition.
+  5. « Valider » : copie numérotée (001_, 002_…) rangée dans Séance\Classe. « Rejeter » : rien n'est supprimé.
+     Chaque original reçu est copié automatiquement dans la sauvegarde (Images\ORIA_Live par défaut).
+  6. Envoi vers Photo scolaire (avec préréglage facultatif, ex. « Classe de neige »), Décors Studio ou Météo.
+Déclenchement et visée en direct depuis ORIA : NON proposés (pas d'intégration réelle testée) → EOS Utility.
+
+6. PHOTO SCOLAIRE — NOUVEAUTÉS
+------------------------------
+  • Import carte SD (dossier entier, CR2 inclus), tri par jour / activité (date EXIF).
+  • « Tri & contrôle » : détection du flou, de l'exposition et des doublons, zoom 100 %.
+  • Classe de neige : intensité de la correction réglable (0–150 %).
+  • Traitement en série, harmonisation, mosaïques de classe, planches 300 dpi (inchangés, améliorés).
+  • « Album PDF » : album imprimable (couverture, noms, plusieurs photos par page).
+  • « Sauvegarder le projet » : vers une clé USB ou un disque (dossier) ou en ZIP ; « Restaurer » fusionne sans
+    rien effacer. Tout reste sur l'ordinateur : aucun envoi Internet, aucune reconnaissance faciale.
+
+7. ASUS : MOTEUR COMFYUI « easy imageRemBg » (facultatif)
+---------------------------------------------------------
+  • ORIA détecte le nœud mais ne le déclare opérationnel qu'après « Tester le moteur » réussi.
+  • Choisis le modèle : RMBG-1.4 par défaut. RMBG-2.0 est à accès restreint (compte Hugging Face) : c'était
+    très probablement la cause de l'échec en 2.2 (le décor restait un cadre). Les erreurs sont maintenant
+    expliquées en français, avec une barre de progression.
+  • Licences : RMBG-1.4 et RMBG-2.0 (Bria) sont NON commerciales ; pour un usage professionnel, utilise le
+    moteur ORIA CPU (MODNet, Apache-2.0) ou vérifie la licence InSPyReNet / BEN2.
+
+8. NOMADE : IA EN LIGNE AGNÈS (facultatif)
+-----------------------------------------
+  • Menu « IA en ligne ». Saisis TA clé Agnès (aucune clé n'est fournie par ORIA).
+  • Le coût catalogue s'affiche (1K 0,010 $ · 2K 0,018 $ · 3K 0,021 $ · 4K 0,024 $ par image) et une confirmation
+    est demandée avant CHAQUE génération. Une seule requête, aucun nouvel essai automatique.
+  • La clé n'est pas mémorisée par défaut ; si tu coches « Mémoriser », elle est gardée dans le navigateur de ce
+    PC (ce n'est pas un coffre-fort). « Effacer la clé » la supprime. N'envoie jamais de photos d'élèves.
+
+9. EN CAS DE PROBLÈME
+---------------------
+  • « Port déjà utilisé » : ORIA est déjà ouvert ; ferme la fenêtre noire puis relance.
+  • Détourage CPU impossible : lance ORIA par son raccourci (pas en ouvrant index.html directement).
+  • Retour à la 2.2 (ASUS) : Revenir-a-la-2.2.cmd. Les anciennes versions restent dans %LOCALAPPDATA%\ORIA\Sauvegardes.

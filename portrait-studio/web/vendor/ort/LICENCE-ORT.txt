@@ -1,0 +1,3 @@
+ONNX Runtime Web 1.22.0 - Copyright (c) Microsoft Corporation.
+Licence MIT : https://github.com/microsoft/onnxruntime/blob/main/LICENSE
+Fichiers inclus sans modification : ort.wasm.min.js, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm

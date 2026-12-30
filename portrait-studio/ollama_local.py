@@ -33,11 +33,11 @@ def strip_thinking(text):
     return text.strip().strip('"').strip()
 
 def handle(handler, action):
-    port=8765
     origin=handler.headers.get("Origin")
+    allowed=handler.allowed_origins() if hasattr(handler,"allowed_origins") else ("http://127.0.0.1:8765","http://localhost:8765")
     if (handler.headers.get("X-ORIA-Local")!="1" or
         handler.headers.get("Sec-Fetch-Site") not in (None,"same-origin","none") or
-        (origin and origin not in (f"http://127.0.0.1:{port}",f"http://localhost:{port}"))):
+        (origin and origin not in allowed)):
         return handler._error(403,"Origine refusée.")
     try:
         if not handler.headers.get("Content-Type","").startswith("application/json"):

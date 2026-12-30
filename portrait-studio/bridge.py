@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
-"""ORIA PRO: local static host and narrowly scoped loopback ComfyUI proxy.
+"""ORIA Portrait Studio PRO 2.3 / ORIA NOMADE 1.0: local static host, narrowly scoped loopback ComfyUI proxy,
+Photo Live folder watcher (live_local) and local gallery.
 No dependencies, no cloud services, no modification to ComfyUI.
 """
 import http.server, urllib.request, urllib.error, urllib.parse, json, os, re, sys, threading, webbrowser, subprocess, shutil, socket
 from pathlib import Path
-import gallery_local, ollama_local
+import gallery_local, ollama_local, live_local
 APP_DIR=Path(__file__).resolve().parent
 WEB_DIR=APP_DIR/"web"
-PORT=8765
+# Édition : PRO 2.3 (ASUS, port 8765) ou NOMADE 1.0 (Galaxy Book, port 8766, sans ComfyUI ni Ollama obligatoires).
+EDITION="nomade" if ("--nomade" in sys.argv or os.environ.get("ORIA_EDITION","").lower()=="nomade") else "pro"
+VERSION="1.0" if EDITION=="nomade" else "2.3"
+PORT=8766 if EDITION=="nomade" else 8765
+SERVER_TAG=("ORIA-NOMADE/" if EDITION=="nomade" else "ORIA/")+VERSION
 MAX_BODY=55*1024*1024
-STATIC={"portrait-guide.js":"application/javascript; charset=utf-8","gallery.js":"application/javascript; charset=utf-8","krea-workflow.js":"application/javascript; charset=utf-8","simple.js":"application/javascript; charset=utf-8","effects.js":"application/javascript; charset=utf-8","oria-studio-logo.png":"image/png","index.html":"text/html; charset=utf-8","style.css":"text/css; charset=utf-8","presets.js":"application/javascript; charset=utf-8","app.js":"application/javascript; charset=utf-8","demo.jpg":"image/jpeg","demo-data.js":"application/javascript; charset=utf-8","v2.js":"application/javascript; charset=utf-8","v2-prompt.js":"application/javascript; charset=utf-8","restore.js":"application/javascript; charset=utf-8","v2.css":"text/css; charset=utf-8","prompt-engine.js":"application/javascript; charset=utf-8","splash.js":"application/javascript; charset=utf-8","school-core.js":"application/javascript; charset=utf-8","decors.js":"application/javascript; charset=utf-8","school.js":"application/javascript; charset=utf-8"}
+STATIC={"portrait-guide.js":"application/javascript; charset=utf-8","gallery.js":"application/javascript; charset=utf-8","krea-workflow.js":"application/javascript; charset=utf-8","simple.js":"application/javascript; charset=utf-8","effects.js":"application/javascript; charset=utf-8","oria-studio-logo.png":"image/png","index.html":"text/html; charset=utf-8","style.css":"text/css; charset=utf-8","presets.js":"application/javascript; charset=utf-8","app.js":"application/javascript; charset=utf-8","demo.jpg":"image/jpeg","demo-data.js":"application/javascript; charset=utf-8","v2.js":"application/javascript; charset=utf-8","v2-prompt.js":"application/javascript; charset=utf-8","restore.js":"application/javascript; charset=utf-8","v2.css":"text/css; charset=utf-8","prompt-engine.js":"application/javascript; charset=utf-8","splash.js":"application/javascript; charset=utf-8","school-core.js":"application/javascript; charset=utf-8","decors.js":"application/javascript; charset=utf-8","school.js":"application/javascript; charset=utf-8","fx-core.js":"application/javascript; charset=utf-8","fx-studio.js":"application/javascript; charset=utf-8","media-core.js":"application/javascript; charset=utf-8","cutout.js":"application/javascript; charset=utf-8","decors-photo.js":"application/javascript; charset=utf-8","live.js":"application/javascript; charset=utf-8","layout.js":"application/javascript; charset=utf-8","nomade.js":"application/javascript; charset=utf-8","v23.css":"text/css; charset=utf-8","oria-nomade-logo.png":"image/png"}
+# Fichiers binaires servis par motif strict (décors HD, moteur ONNX Runtime, modèle de détourage).
+PATTERNS=[(re.compile(r"decors/(?:vignettes/)?[ps]\d{2}\.jpg"),"image/jpeg"),(re.compile(r"decors/LICENCES\.txt"),"text/plain; charset=utf-8"),(re.compile(r"vendor/ort/ort\.wasm\.min\.js"),"application/javascript; charset=utf-8"),(re.compile(r"vendor/ort/ort-wasm-simd-threaded\.mjs"),"application/javascript; charset=utf-8"),(re.compile(r"vendor/ort/ort-wasm-simd-threaded\.wasm"),"application/wasm"),(re.compile(r"models/modnet_portrait_fp16\.onnx"),"application/octet-stream")]
 class Handler(http.server.BaseHTTPRequestHandler):
-    server_version="ORIA/2.2"
+    server_version=SERVER_TAG
     def _headers(self,code,content_type,length):
         self.send_response(code);self.send_header("Content-Type",content_type);self.send_header("Content-Length",str(length));self.send_header("Cache-Control","no-store");self.send_header("X-Content-Type-Options","nosniff");self.send_header("Cross-Origin-Resource-Policy","same-origin");self.send_header("Referrer-Policy","no-referrer");self.end_headers()
     def _send(self,code,body,ct="application/json; charset=utf-8"):
@@ -19,20 +26,25 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self._headers(code,ct,len(body));self.wfile.write(body)
     def _error(self,code,msg):self._send(code,json.dumps({"error":msg},ensure_ascii=False))
     def _valid_host(self):return self.headers.get("Host") in (f"127.0.0.1:{PORT}",f"localhost:{PORT}")
+    def allowed_origins(self):return (f"http://127.0.0.1:{PORT}",f"http://localhost:{PORT}")
     def do_GET(self):
         if not self._valid_host():return self._error(403,"Hôte refusé")
         parsed=urllib.parse.urlsplit(self.path);path=parsed.path
         if path.startswith("/api/oria/gallery"):return gallery_local.handle(self,"GET",parsed)
+        if path.startswith("/api/oria/live/"):return live_local.handle(self,"GET",parsed)
         if path.startswith("/api/comfy/"):return self.proxy("GET")
         name=path.lstrip("/") or "index.html"
-        if name not in STATIC:return self._error(404,"Fichier introuvable")
+        if name=="edition.js":return self._send(200,"window.ORIA_EDITION="+json.dumps({"id":EDITION,"version":VERSION,"port":PORT})+";","application/javascript; charset=utf-8")
+        ctype=STATIC.get(name) or next((ct for rx,ct in PATTERNS if rx.fullmatch(name)),None)
+        if not ctype:return self._error(404,"Fichier introuvable")
         f=WEB_DIR/name
         if not f.is_file():return self._error(404,"Fichier absent")
-        self._headers(200,STATIC[name],f.stat().st_size)
+        self._headers(200,ctype,f.stat().st_size)
         with f.open("rb") as stream:shutil.copyfileobj(stream,self.wfile)
     def do_POST(self):
         if not self._valid_host():return self._error(403,"Hôte refusé")
         if self.path.startswith("/api/oria/gallery"):return gallery_local.handle(self,"POST",urllib.parse.urlsplit(self.path))
+        if self.path.startswith("/api/oria/live/"):return live_local.handle(self,"POST",urllib.parse.urlsplit(self.path))
         if self.path in ("/api/oria/ollama/models","/api/oria/ollama/translate","/api/oria/ollama/rewrite","/api/oria/ollama/unload"):return ollama_local.handle(self,self.path.rsplit("/",1)[1])
         if not self.path.startswith("/api/comfy/"):return self._error(404,"Route inconnue")
         return self.proxy("POST")
@@ -94,15 +106,15 @@ def open_app():
 if __name__=="__main__":
     try:server=http.server.ThreadingHTTPServer(("127.0.0.1",PORT),Handler)
     except OSError as e:
-        print("Le port ORIA 8765 est déjà utilisé. Si ORIA est déjà lancé, ouvre http://127.0.0.1:8765/ .",e)
+        print(f"Le port ORIA {PORT} est déjà utilisé. Si ORIA est déjà lancé, ouvre http://127.0.0.1:{PORT}/ .",e)
         if "--no-browser" not in sys.argv:
             try:
                 with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/",timeout=1) as r:
-                    if r.headers.get("Server","").startswith("ORIA/2.2"):open_app()
-                    else:print("Une autre version d’ORIA est ouverte : ferme sa console (fenêtre noire) puis relance la 2.2.")
+                    if r.headers.get("Server","").startswith(SERVER_TAG):open_app()
+                    else:print("Une autre version d’ORIA est ouverte sur ce port : ferme sa console (fenêtre noire) puis relance.")
             except OSError:pass
         sys.exit(1)
-    print("ORIA Portrait Studio PRO 2.2 — http://127.0.0.1:8765/ — Fermer cette fenêtre pour arrêter.")
+    print(("ORIA NOMADE 1.0" if EDITION=="nomade" else "ORIA Portrait Studio PRO 2.3")+f" — http://127.0.0.1:{PORT}/ — Fermer cette fenêtre pour arrêter.")
     if "--no-browser" not in sys.argv:threading.Timer(.5,open_app).start()
     try:server.serve_forever()
     except KeyboardInterrupt:pass

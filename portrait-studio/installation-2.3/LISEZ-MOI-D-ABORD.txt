@@ -1,0 +1,22 @@
+ORIA-PRO-2.3-NOMADE-1.0 — LISEZ-MOI D'ABORD
+=============================================
+
+1. Extrais TOUT le ZIP (clic droit > Extraire tout). Ne lance rien depuis l'intérieur du ZIP.
+
+2. Choisis l'installateur selon l'ordinateur :
+     ASUS TUF A16       →  Installer-ORIA-PRO-2.3.cmd      (raccourci existant « ORIA Portrait Studio PRO 2.1 »)
+     Galaxy Book 4      →  Installer-ORIA-NOMADE-1.0.cmd   (nouveau raccourci « ORIA NOMADE 1.0 », logo vert)
+
+3. Revenir à la 2.2 sur l'ASUS : Revenir-a-la-2.2.cmd (rien n'est supprimé, la 2.3 reste installée).
+
+Contenu du pack
+  app\                  application commune aux deux éditions (l'édition est choisie au lancement)
+  runtime\              Python 3.13 officiel (Python Software Foundation), utilisé uniquement par ORIA NOMADE
+  Sauvegarde-2.2\       copie complète du pack 2.2 (avec ses propres retours 2.1 / 2.0 / 1.9)
+  GUIDE-RAPIDE-2.3-NOMADE-1.0.txt   mode d'emploi
+  RAPPORT-TESTS-2.3-NOMADE-1.0.txt  ce qui a été réellement testé, simulé, et ce qui reste à tester chez toi
+  RESULTATS-E2E-2.3.txt             résultats détaillés des essais automatiques
+
+Ce que les installateurs ne font jamais : télécharger, demander les droits administrateur, modifier Python,
+ComfyUI, Ollama, Pinokio, les modèles, la politique d'exécution de Windows, supprimer une ancienne version,
+effacer tes données, contenir une clé API.

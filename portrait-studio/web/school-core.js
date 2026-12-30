@@ -135,12 +135,22 @@ function schoolComposite(subject,decor,mask,{light=0}={}){
  for(let p=0,i=0;p<w*h;p++,i+=4){const m=mask[p];if(m<=0)continue;for(let c=0;c<3;c++)o[i+c]=s[i+c]*g[c]*m+o[i+c]*(1-m)}
  return out;
 }
-// Luminosité et flou d'un décor (flou de boîte séparable, réutilise rBlur si présent).
-function schoolDecorAdjust(im,{blur=0,brightness=0}={}){
- let out=copy(im);
- if(blur>0&&R.rBlur){const f=R.rBlur(out,Math.max(1,Math.round(blur)));for(let i=0;i<f.length;i++)if(i%4!==3)out.data[i]=f[i]}
- if(brightness){const k=1+brightness/100;const d=out.data;for(let i=0;i<d.length;i+=4){d[i]*=k;d[i+1]*=k;d[i+2]*=k}}
+// Réglages du décor (2.3) : flou, profondeur de champ (flou progressif : le haut = le lointain), luminosité,
+// température. Le sujet n'est jamais concerné : seul le décor est modifié.
+function schoolDecorAdjust(im,{blur=0,brightness=0,dof=0,temperature=0}={}){
+ let out=copy(im);const d=out.data,w=im.width,h=im.height;
+ if(blur>0&&R.rBlur){const f=R.rBlur(out,Math.max(1,Math.round(blur)));for(let i=0;i<f.length;i++)if(i%4!==3)d[i]=f[i]}
+ if(dof>0&&R.rBlur){const rad=Math.max(1,Math.round(dof*Math.max(w,h)/1400)),f=R.rBlur(out,rad);
+  for(let y=0;y<h;y++){const v=y/h,k=1-Math.max(0,Math.min(1,(v-.35)/.6));const wt=k*k*(3-2*k);for(let x=0;x<w;x++){const i=(y*w+x)*4;for(let c=0;c<3;c++)d[i+c]=d[i+c]+(f[i+c]-d[i+c])*wt}}}
+ if(brightness||temperature){const k=1+brightness/100,tr=1+temperature*.004,tb=1-temperature*.004;for(let i=0;i<d.length;i+=4){d[i]*=k*tr;d[i+1]*=k;d[i+2]*=k*tb}}
  return out;
+}
+// Perspective du décor : zoom (1 à 2) et hauteur d'horizon / décalage (-1..1). Renvoie le rectangle source à dessiner
+// pour couvrir le cadre cw×ch sans déformation.
+function schoolDecorRect(iw,ih,cw,ch,{zoom=1,shiftX=0,shiftY=0}={}){
+ const z=Math.max(1,Math.min(2.5,zoom||1)),cover=Math.max(cw/iw,ch/ih)*z,sw=cw/cover,sh=ch/cover;
+ const x=(iw-sw)/2*(1+Math.max(-1,Math.min(1,shiftX))),y=(ih-sh)/2*(1+Math.max(-1,Math.min(1,shiftY)));
+ return {x:Math.max(0,Math.min(iw-sw,x)),y:Math.max(0,Math.min(ih-sh,y)),w:sw,h:sh};
 }
 // Sélection par couleurs voisines depuis les bords (aide au détourage MANUEL, à corriger au pinceau).
 // Ce n'est pas un détourage automatique : elle suppose un fond assez uni.
@@ -160,7 +170,7 @@ function schoolFeather(mask,w,h,r=2){
  return out;
 }
 
-const api={SCHOOL_DEFAULTS,SNOW_PRESET,PRINT_FORMATS,SHEET_LAYOUTS,schoolProcess,schoolStats,schoolHarmonizeParams,schoolAutoWhite,schoolPrintSize,schoolSheetLayout,schoolFit,pngWithDpi,pngDpi,jpegWithDpi,jpegDpi,schoolExportName,schoolCaption,schoolSafe,schoolComposite,schoolDecorAdjust,schoolEdgeSelect,schoolFeather,schoolNeutral:neutral};
+const api={SCHOOL_DEFAULTS,SNOW_PRESET,PRINT_FORMATS,SHEET_LAYOUTS,schoolProcess,schoolStats,schoolHarmonizeParams,schoolAutoWhite,schoolPrintSize,schoolSheetLayout,schoolFit,pngWithDpi,pngDpi,jpegWithDpi,jpegDpi,schoolExportName,schoolCaption,schoolSafe,schoolComposite,schoolDecorAdjust,schoolDecorRect,schoolEdgeSelect,schoolFeather,schoolNeutral:neutral};
 Object.assign(root,api);
 if(typeof module!=="undefined")module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);

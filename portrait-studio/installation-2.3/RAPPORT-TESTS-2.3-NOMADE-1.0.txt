@@ -1,0 +1,132 @@
+ORIA PORTRAIT STUDIO PRO 2.3 + ORIA NOMADE 1.0 — RAPPORT DE TESTS
+====================================================================
+
+Légende
+  RÉEL      : exécuté pour de vrai (vrai navigateur Chromium, vrai serveur ORIA, vrais fichiers relus et décodés,
+              vrai ComfyUI pour la partie ComfyUI, vrai PowerShell pour les installateurs).
+  SIMULÉ    : une partie externe est remplacée par une imitation (indiqué à chaque fois).
+  À TESTER  : impossible ici (pas de Windows réel, pas d'ASUS, pas de Galaxy Book, pas de Canon) → chez toi.
+Environnement d'essai : Linux, Chromium (moteur d'Edge), PowerShell 7, ComfyUI réel en mode processeur.
+
+RÉSUMÉ
+------
+  Essais de bout en bout 2.3 / NOMADE (nouveaux)      : 68 / 68 réussis
+  Essais unitaires 2.3 (nouveaux)                     : 50 / 50 réussis
+  Installateurs PRO 2.3 + NOMADE 1.0 (PowerShell)     : 14 / 14 réussis
+  Mise en page : 9 tailles d'écran × 2 modes × 2 éditions, aucun débordement, aucune colonne vide, aucun « null »
+  Non-régression : 2.2 e2e 64/64 · 2.1 e2e 57/57 (2 non testés, déjà expliqués en 2.1 : modèle d’identité réel, Ollama) · 2.0 e2e 56/56 · unitaires 2.0 19/19, 2.1 16/16, 2.2 37/37,
+                   guide OK, Plus 14/14, pont OK
+
+1. INTERFACE (RÉEL)
+-------------------
+  • Navigation latérale groupée (Créer / Photo / Système), repliable en icônes, état mémorisé : tous les modules
+    restent accessibles repliée. Le menu du haut (où « Identité » était tronqué) n'existe plus.
+  • Panneaux de droite réglables à la souris (et au clavier), largeur mémorisée ; cartes repliables.
+  • Tailles testées automatiquement (taille de fenêtre CSS × facteur d'échelle) :
+      1280×720 à 100/125/150 % · 1366×768 à 100/125/150 % · 1920×1080 à 100/125/150 %
+    sur toutes les pages, en mode rapide et en mode PRO, PRO 2.3 et NOMADE 1.0 :
+      aucun défilement horizontal, aucun bouton ou texte qui dépasse de sa carte, aucune colonne vide,
+      aucun texte « null / undefined / NaN ».
+  • Défauts trouvés et corrigés pendant les essais : barre du haut et navigation qui défilaient hors de l'écran,
+    colonne vide dans le Studio en mode PRO, poignée de redimensionnement inactive, sections qui se refermaient.
+  • « null » du module détourage : le panneau a été entièrement réécrit ; contrôle automatique sur toutes les pages
+    et dans le module Décors après détourage → aucune occurrence.
+  À TESTER : rendu réel sous Windows avec ta mise à l'échelle (Paramètres > Affichage) sur l'ASUS et le Galaxy Book.
+
+2. DÉCORS STUDIO PRO (RÉEL)
+---------------------------
+  • 54 photographies réelles HD (2048 × 2048, 300 dpi) + 10 fonds de studio : montagnes, chalets, neige, forêts,
+    architecture, villes, ciels de nuit, nature, cadres scolaires. Source : Poly Haven (CC0, usage professionnel
+    autorisé sans attribution), liste détaillée dans web\decors\LICENCES.txt. Utilisables hors connexion.
+  • LIMITE HONNÊTE : aucune aurore boréale CC0 de qualité n'était disponible → « Ciels de nuit » = nuits étoilées réelles.
+  • Vérifié : décor appliqué derrière le sujet détouré, réglages (flou, profondeur de champ, température, luminosité,
+    zoom/cadrage) enregistrés, export relu (pleine définition), original identique octet pour octet.
+
+3. DÉTOURAGE AUTOMATIQUE
+------------------------
+  a) Moteur ORIA CPU (nouveau, autonome, sans ComfyUI ni GPU) — RÉEL
+     MODNet (Apache-2.0, usage commercial autorisé) + ONNX Runtime Web (MIT), 13 Mo, inclus.
+     Sur une vraie photo de portrait 2550 × 3188 : Rapide ≈ 2,1 s, Précis ≈ 5,9 s (processeur du serveur d'essai),
+     sujet ≈ 55 % de l'image, masque visuellement propre (cheveux, épaules). Les deux modes donnent un résultat cohérent.
+     Contrôles : masque vide, image entière gardée ou masque inversé détectés. Pinceau manuel conservé.
+     LIMITE : modèle spécialisé portrait — moins fiable sur des objets, animaux ou dessins.
+  b) ComfyUI « easy imageRemBg » (ASUS) — SIMULÉ en partie
+     Analyse du vrai code du nœud (ComfyUI-Easy-Use) : entrées rem_mode (RMBG-2.0 / RMBG-1.4 / Inspyrenet / BEN2,
+     défaut RMBG-1.4), image_output, save_prefix, add_background ; sorties IMAGE + MASK.
+     Cause probable de l'échec 2.2 : ORIA prenait la PREMIÈRE option (RMBG-2.0, dépôt à accès restreint chez
+     Hugging Face) au lieu de la valeur par défaut, et l'erreur n'était pas affichée → aucun masque, le décor restait
+     un cadre. Corrigé : valeur par défaut respectée, choix du modèle, aperçu masqué, fond « none », erreurs traduites
+     en français, barre de progression, moteur annoncé « opérationnel » seulement après un test réel réussi.
+     Essai : VRAI ComfyUI avec un nœud d'essai qui reproduit exactement la signature du nœud (sans les vrais modèles) :
+       RMBG-2.0 → message clair « accès restreint » ; RMBG-1.4 → masque reçu ; détourage de la photo via ComfyUI OK.
+     À TESTER sur l'ASUS : « Tester le moteur » avec ton vrai nœud et ses modèles. Licences : RMBG-1.4/2.0 non
+     commerciales (Bria) → pour un usage professionnel, préférer le moteur ORIA CPU.
+
+4. MÉTÉO & FILTRES (RÉEL)
+-------------------------
+  • 14 effets météo et 16 filtres, aperçus sur l'image, pile d'effets, intensité 0–100 %, LUT .cube (trilinéaire),
+    avant/après, annuler/rétablir/réinitialiser, protection du sujet par le détourage local.
+  • Vérifié sur l'export JPG réel : mêmes dimensions que la source (2550 × 3188), pixels réellement modifiés,
+    intensité 0 % = image identique, LUT d'inversion exacte, fichiers « ORIA_CREATIF_Meteo_… ».
+  • Honnêteté : simulation photographique locale (pas d'IA, pas de transformation météo photoréaliste complète) ;
+    étiquetée « composition créative, non documentaire ». Visages protégés par le masque ; original jamais modifié.
+
+5. PHOTO LIVE — CANON EOS 750D
+------------------------------
+  RÉEL (sans appareil) : surveillance d'un vrai dossier sur le disque, arrivée de nouveaux fichiers JPEG et CR2
+    (sous-dossier type « 100CANON »), affichage de la dernière photo, aperçu JPEG intégré du CR2 extrait,
+    contrôle netteté/exposition, copie automatique des originaux (identique octet pour octet), validation avec
+    numérotation 001_ rangée Séance\Classe, rejet sans aucune suppression, journal de séance, transfert vers
+    Photo scolaire, refus des chemins hors du dossier surveillé.
+  CR2 : le fichier d'essai est un vrai conteneur CR2 Canon (EOS 350D, bibliothèque ExifTool) dans lequel un aperçu
+    JPEG a été inséré — la lecture EXIF a aussi été vérifiée sur un vrai CR2 d'EOS 350D. Aucun CR2 de 750D disponible ici.
+  NON PROPOSÉ (non testé avec le boîtier) : déclenchement et visée en direct → ils restent dans EOS Utility.
+  À TESTER chez toi : 750D + EOS Utility 3 → dossier de destination → arrivée des photos dans ORIA ; vrais CR2 du
+    750D ; bouton « Ouvrir EOS Utility » (chemins Canon standards dans Program Files) ; sélecteur de dossier Windows.
+
+6. PHOTO SCOLAIRE (RÉEL)
+------------------------
+  • Tout le 2.2 conservé (suite 2.2 rejouée). Nouveau : intensité neige, flou, doublons, import SD (CR2 inclus),
+    tri jour/activité, album PDF (fichier PDF réel relu), sauvegarde vers un dossier (écriture réelle via l'API
+    dossier du navigateur) ou en ZIP, restauration par fusion sans rien effacer.
+  À TESTER : sauvegarde sur une vraie clé USB sous Windows (choix du dossier de la clé).
+
+7. NOMADE 1.0 (Galaxy Book)
+---------------------------
+  RÉEL : édition NOMADE (port 8766, logo et raccourci distincts), ComfyUI non proposé et jamais interrogé,
+    Photo Live / Scolaire / Décors / Météo & Filtres / détourage CPU disponibles sans GPU.
+  SIMULÉ : Agnès — l'API est imitée par interception réseau (AUCUN appel réel, aucun coût). Vérifié : coût affiché
+    (tarifs catalogue de la documentation officielle), confirmation obligatoire (annuler = aucune requête), une seule
+    requête conforme (model, size, ratio, return_base64), clé envoyée uniquement à apihub.agnes-ai.com, aucun nouvel
+    essai après une erreur, clé non mémorisée par défaut.
+  Python inclus : paquet officiel Python 3.13.17 64 bits (Python Software Foundation, nuget.org), allégé (sans pip),
+    extrait dans le dossier NOMADE uniquement. Vérifié : extraction par l'installateur, présence des modules utilisés.
+  À TESTER sur le Galaxy Book : premier lancement (Python inclus sous Windows réel), mode en ligne avec TA clé
+    (une génération, coût confirmé). Si ton Galaxy Book est un modèle ARM (Snapdragon, « Edge »), Python 64 bits
+    fonctionne en émulation : à confirmer.
+
+8. INSTALLATION ET RETOUR ARRIÈRE (RÉEL, PowerShell)
+---------------------------------------------------
+  PRO 2.3 : 2.2 sauvegardée et intacte (comparaison octet pour octet), même raccourci repointé (même logo),
+    réinstallation (ancienne 2.3 mise de côté), retour à la 2.2 (raccourci repointé, 2.3 conservée), 2.2 absente →
+    réinstallée depuis la copie du pack, refus tant qu'ORIA est ouvert.
+  NOMADE 1.0 : installation sur PC sans ORIA, Python privé extrait, raccourci distinct avec logo NOMADE,
+    aucune version PRO touchée, refus tant qu'ORIA NOMADE est ouvert.
+  SIMULÉ : le raccourci Windows (objet COM) et le lancement final sont remplacés par des traces (pas de Windows ici).
+  À TESTER : double-clic réel sur les .cmd sous Windows.
+
+9. CE QUI N'A PAS ÉTÉ FAIT, VOLONTAIREMENT
+-----------------------------------------
+  • Aucun déploiement, aucune fusion avec main, aucune modification d'ORIA PRO / EASY en ligne ni des applications DJ.O.
+  • Aucune génération payante, aucune clé API dans le code ou les fichiers, aucun abonnement.
+  • Aucun modèle lourd téléchargé ; Python, PyTorch, CUDA, ComfyUI, Pinokio non modifiés.
+  • Aucune photo d'essai livrée dans le pack.
+
+10. ADAPTATIONS DES ANCIENNES SUITES (transparence)
+-------------------------------------------------
+  Les suites 2.0 / 2.1 / 2.2 ont été rejouées sur la 2.3. Trois adaptations, liées à des changements voulus de l'interface :
+  • en-tête : « 2.2 » → « 2.2 ou ultérieure » ;
+  • décors 2.2 : les 60 illustrations sont désormais sous le filtre « Illustrations 2.2 » ;
+  • compositions : la section repliable est ouverte avant de choisir une composition.
+  Environnement : pour la suite 2.0, galerie vide et fichier modèle factice (vide) « RealVisXL » placé dans le ComfyUI
+  d'essai pour la détection des modèles, comme lors des essais 2.0.
